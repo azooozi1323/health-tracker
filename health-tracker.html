@@ -36,7 +36,7 @@ input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--b
 <div id="root"></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
@@ -142,13 +142,27 @@ function vAdmin(){
       await loadMembers();draw()}catch(x){alert("تعذر الحفظ")}});
 }
 
-function login(msg){R.innerHTML=`<div class="center"><h1 style="font-size:28px">Health Tracker</h1><p class="mu">متابعة الوزن والأكل والتمارين</p><button class="btn" id="gb" style="max-width:300px">تسجيل الدخول بحساب Google</button><p class="mu">${msg||""}</p></div>`;
-  $("#gb").onclick=async()=>{const p=new GoogleAuthProvider();try{await signInWithPopup(auth,p)}catch(e){if(e.code=="auth/popup-blocked"||e.code=="auth/operation-not-supported-in-this-environment")signInWithRedirect(auth,p);else if(e.code!="auth/popup-closed-by-user"&&e.code!="auth/cancelled-popup-request")login("تعذر تسجيل الدخول: "+(e.code||""))}}}
+const ERR={"auth/email-already-in-use":"هذا البريد مسجل مسبقاً، سجّل الدخول.","auth/weak-password":"كلمة المرور ضعيفة (٦ أحرف على الأقل).","auth/invalid-email":"البريد غير صحيح.","auth/invalid-credential":"البريد أو كلمة المرور غير صحيحة.","auth/missing-password":"اكتب كلمة المرور.","auth/too-many-requests":"محاولات كثيرة، حاول لاحقاً."};
+function login(msg,mode){mode=mode||"in";const up=mode=="up";
+  R.innerHTML=`<div class="center"><h1 style="font-size:28px">Health Tracker</h1><p class="mu">متابعة الوزن والأكل والتمارين</p>
+  <div style="width:100%;max-width:320px;text-align:right"><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="email" inputmode="email"><label>كلمة المرور</label><input id="pw" type="password" autocomplete="${up?"new-password":"current-password"}">
+  <button class="btn" id="eb">${up?"إنشاء حساب":"دخول"}</button>
+  <p class="mu" style="text-align:center"><a id="sw" style="color:var(--act);cursor:pointer">${up?"لدي حساب":"إنشاء حساب جديد"}</a> · <a id="fp" style="color:var(--act);cursor:pointer">نسيت كلمة المرور</a></p>
+  <p class="mu" style="text-align:center">أو</p><button class="btn" id="gb" style="background:#222c35">الدخول بحساب Google</button></div><p class="mu" id="ms">${esc(msg||"")}</p></div>`;
+  const say=t=>$("#ms").textContent=t,E=()=>$("#em").value.trim(),P=()=>$("#pw").value;
+  $("#sw").onclick=()=>login("",up?"in":"up");
+  $("#eb").onclick=async()=>{if(!E()){say("اكتب البريد.");return}try{if(up){const c=await createUserWithEmailAndPassword(auth,E(),P());await sendEmailVerification(c.user)}else await signInWithEmailAndPassword(auth,E(),P())}catch(e){say(ERR[e.code]||"تعذر الدخول: "+(e.code||""))}};
+  $("#fp").onclick=async()=>{if(!E()){say("اكتب بريدك أولاً ثم اضغط نسيت كلمة المرور.");return}try{await sendPasswordResetEmail(auth,E());say("أرسلنا رابط استعادة كلمة المرور إلى بريدك.")}catch(e){say(ERR[e.code]||"تعذر الإرسال")}};
+  $("#gb").onclick=async()=>{const p=new GoogleAuthProvider();try{await signInWithPopup(auth,p)}catch(e){if(e.code=="auth/popup-blocked"||e.code=="auth/operation-not-supported-in-this-environment")signInWithRedirect(auth,p);else if(e.code!="auth/popup-closed-by-user"&&e.code!="auth/cancelled-popup-request")say("تعذر تسجيل الدخول: "+(e.code||""))}}}
+function verify(){R.innerHTML=`<div class="center"><h1>تحقق من بريدك</h1><p class="mu">أرسلنا رابط تحقق إلى<br><b>${esc(U.email)}</b><br>افتحه ثم اضغط الزر. إذا ما وصل، شوف مجلد الرسائل غير المرغوبة.</p><button class="btn" id="vd" style="max-width:300px">تم التحقق</button><button class="btn s" id="rs" style="margin-top:10px">إعادة إرسال الرابط</button><button class="btn s" id="so3" style="margin-top:10px">خروج</button><p class="mu" id="ms"></p></div>`;
+  $("#vd").onclick=async()=>{await U.reload();await U.getIdToken(true);if(auth.currentUser.emailVerified)start();else $("#ms").textContent="لم يتم التحقق بعد."};
+  $("#rs").onclick=async()=>{try{await sendEmailVerification(U);$("#ms").textContent="تم إرسال الرابط."}catch(e){$("#ms").textContent="انتظر قليلاً ثم أعد المحاولة."}};
+  $("#so3").onclick=()=>signOut(auth)}
 function denied(){R.innerHTML=`<div class="center"><h1>حسابك غير مفعّل</h1><p class="mu">هذا الموقع خاص. تواصل مع المشرف لتفعيل حسابك.<br>${esc(U.email)}</p><button class="btn" id="so" style="max-width:300px">تسجيل خروج</button></div>`;$("#so").onclick=()=>signOut(auth)}
 
-onAuthStateChanged(auth,async u=>{U=u;if(!u){login();return}
-  const em=(u.email||"").toLowerCase();ADM=em===ADMIN;
+async function start(){const u=auth.currentUser;U=u;const em=(u.email||"").toLowerCase();ADM=em===ADMIN;
   if(!ADM){try{const s=await getDoc(doc(db,"allowed",em));if(!s.exists()||!s.data().active){denied();return}}catch(e){denied();return}}
   try{await load()}catch(e){R.innerHTML='<div class="center"><p>تعذر تحميل البيانات. تأكد من الاتصال وقواعد Firestore.</p></div>';return}
-  go("home")});
+  go("home")}
+onAuthStateChanged(auth,u=>{U=u;if(!u){login();return}if(!u.emailVerified){verify();return}start()});
 </script></body></html>

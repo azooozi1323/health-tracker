@@ -42,13 +42,9 @@ input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--b
 .sheet{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.65);z-index:30;display:flex;align-items:flex-end;justify-content:center}.sheet>div{background:var(--cd);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
 .lk{display:inline-block;color:var(--act);font-size:12px;font-weight:700;cursor:pointer;padding:6px 0}
 .note{background:#2f2914;border-radius:8px;padding:7px 9px;font-size:12px;margin-top:6px}
-.app{display:block}
-nav{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;height:auto;display:flex;border:0;border-top:1px solid var(--bd);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20;overflow:visible}
-nav a{flex:1;margin:0 2px;padding:7px 0 5px}
-main{padding-bottom:100px}
 .thumb{width:84px;height:84px}
 input,select{font-size:16px}
-.logo{font-weight:800;font-size:16px;letter-spacing:.6px;color:var(--act);margin-bottom:12px;direction:ltr;text-align:center}.logo span{color:var(--tx)}
+.logo{font:300 13px "IBM Plex Sans Arabic",sans-serif;letter-spacing:4px;color:var(--mu);margin-bottom:14px;direction:ltr;text-align:right}.logo b{font-weight:700;color:var(--act)}.logo.big{font-size:30px;text-align:center;letter-spacing:7px;margin-bottom:10px}.lg{display:block;width:34px;height:3px;border-radius:3px;background:var(--ac);margin:0 auto 16px}
 .sr input{padding:12px 4px;font-size:17px}.sr .w{width:68px}.ck{width:38px;height:38px;line-height:38px;font-size:16px}
 .dlg{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.65);z-index:50;display:flex;align-items:center;justify-content:center;padding:24px}
 .dbox{background:var(--cd);border:1px solid var(--bd);border-radius:20px;padding:20px;width:100%;max-width:340px}
@@ -61,7 +57,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,getDocs,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const ADMIN="azooozi1323@gmail.com";
+const ADMIN="azooozi1323@gmail.com",VER="2.1";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -77,10 +73,11 @@ const T0=()=>iso(new Date());
 const IC={home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',weight:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 10a4 4 0 018 0M12 10l2-2"/>',food:'<path d="M7 3v8a2 2 0 004 0V3M9 11v10M17 3c-2 2-2 8 0 9v9"/>',train:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',lib:'<path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/>',meas:'<path d="M4 17L17 4l3 3L7 20zM9 11l2 2M12 8l2 2"/>',friends:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-5.5 6-5.5s6 2 6 5.5M16 14.5c3 0 5 1.8 5 4.5"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',admin:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/>'};
 const NAME={home:"الرئيسية",weight:"الوزن",food:"الأكل",train:"التمارين",lib:"المكتبة",meas:"القياسات",friends:"الأصدقاء",admin:"الإدارة",more:"المزيد"};
 function shell(body){
-  const MO={plans:"train",pedit:"train",wk:"train",hist:"train",cardio:"train",wsum:"home",ai:"home",meas:"more",lib:"more",friends:"more",fr:"more",admin:"more"},cur=MO[page]||page;
-  const nav=["home","train","food","weight","more"].map(k=>`<a class="${cur==k?"on":""}" data-p="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${NAME[k]}</a>`).join("");
-  R.innerHTML=`<div class="app"><nav>${nav}</nav><main><div class="logo">Abu <span>Hakeem</span></div>${body}</main></div>`;
-  document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>go(a.dataset.p));
+  const ks=["home","weight","train","food","meas","lib","friends"].concat(ADM?["admin"]:[]);
+  const nav=ks.map(k=>`<a class="${({plans:"train",pedit:"train",wk:"train",hist:"train",cardio:"train",wsum:"home",ai:"home",fr:"friends"}[page]||page)==k?"on":""}" data-p="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${NAME[k]}</a>`).join("");
+  R.innerHTML=`<div class="app"><nav>${nav}<a style="margin-top:20px;font-size:10px;font-weight:600;opacity:.6;cursor:default">نسخة ${VER}</a><a id="out" style="margin-top:4px">خروج</a></nav><main><div class="logo">ABU <b>HAKEEM</b></div>${body}</main></div>`;
+  document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>{if(a.dataset.p=="lib")pick=null;go(a.dataset.p)});
+  $("#out").onclick=()=>signOut(auth);
 }
 function vMore(){
   const it=[["meas","القياسات"],["lib","مكتبة التمارين"],["friends","الأصدقاء"],["cardio","الكارديو والنادي"],["wsum","ملخص الأسبوع"],["ai","تحليل بالذكاء الاصطناعي"]].concat(ADM?[["admin","الإدارة"]]:[]);
@@ -535,7 +532,7 @@ function vAdmin(){
 
 const ERR={"auth/email-already-in-use":"هذا البريد مسجل مسبقاً، سجّل الدخول.","auth/weak-password":"كلمة المرور ضعيفة (٦ أحرف على الأقل).","auth/invalid-email":"البريد غير صحيح.","auth/invalid-credential":"البريد أو كلمة المرور غير صحيحة.","auth/missing-password":"اكتب كلمة المرور.","auth/too-many-requests":"محاولات كثيرة، حاول لاحقاً."};
 function login(msg,mode){mode=mode||"in";const up=mode=="up";
-  R.innerHTML=`<div class="center"><div class="logo" style="font-size:36px;margin-bottom:6px">Abu <span>Hakeem</span></div><p class="mu">متابعة الوزن والأكل والتمارين</p>
+  R.innerHTML=`<div class="center"><div class="logo big">ABU <b>HAKEEM</b></div><i class="lg"></i><p class="mu">متابعة الوزن والأكل والتمارين</p>
   <div style="width:100%;max-width:320px;text-align:right"><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="email" inputmode="email"><label>كلمة المرور</label><input id="pw" type="password" autocomplete="${up?"new-password":"current-password"}">
   <button class="btn" id="eb">${up?"إنشاء حساب":"دخول"}</button>
   <p class="mu" style="text-align:center"><a id="sw" style="color:var(--act);cursor:pointer">${up?"لدي حساب":"إنشاء حساب جديد"}</a> · <a id="fp" style="color:var(--act);cursor:pointer">نسيت كلمة المرور</a></p>

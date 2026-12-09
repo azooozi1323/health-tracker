@@ -57,7 +57,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,getDocs,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const ADMIN="azooozi1323@gmail.com",VER="2.4";
+const ADMIN="azooozi1323@gmail.com",VER="2.5";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -139,19 +139,23 @@ function vWeight(){
 }
 
 async function saveFood(){await setDoc(doc(db,`users/${U.uid}/food/${date}`),{items:food.items,adh:food.adh||""});foods[date]=food;touch()}
+function recentFoods(){const m={};Object.keys(foods).sort().reverse().slice(0,60).forEach((d,ix)=>(foods[d].items||[]).forEach(i=>{const k=[i.n,i.p,i.c,i.f,i.k].join("|");(m[k]=m[k]||{n:i.n,p:i.p,c:i.c,f:i.f,k:i.k,cnt:0,ix}).cnt++}));
+  return Object.values(m).sort((a,b)=>b.cnt-a.cnt||a.ix-b.ix).slice(0,10)}
+const score=d=>(trained(d)?40:0)+({y:40,p:20}[(foods[d]||{}).adh]||0)+(((days[d]||{}).w>0)?20:0);
 function vFood(){
-  const t=tot(),left=Math.round(plan.kcal-t.k),ML=["الفطور","الغداء","العشاء","وجبة خفيفة"];
+  const RF=recentFoods(),t=tot(),left=Math.round(plan.kcal-t.k),ML=["الفطور","الغداء","العشاء","وجبة خفيفة"];
   shell(`<h1>الأكل</h1><div class="sub">سجّل ما أكلت وتابع خطتك</div>
   <div class="card nv"><a id="pv">›</a><b>${date==T0()?"اليوم":fmt(date)}</b><a id="nx" style="${date>=T0()?"opacity:.3":""}">‹</a></div>
   <div class="card"><div class="row" style="align-items:center">${ring(t.k,plan.kcal,"var(--act)","","")}<div style="flex:2"><div class="mu">${left>=0?"المتبقي":"تجاوزت بمقدار"}</div><div style="font-size:26px;font-weight:700;color:${left>=0?"var(--act)":"var(--rd)"}">${Math.abs(left)}</div><div class="mu">الهدف ${plan.kcal} · أكلت ${Math.round(t.k)}</div></div></div></div>
   <div class="card">${bar("بروتين",t.p,plan.p,"var(--am)")}${bar("كارب",t.c,plan.c,"var(--act)")}${bar("دهون",t.f,plan.f,"#ff9f7a")}</div>
   <div class="card"><h2>التزامك بالأكل اليوم</h2><div class="row">${["y","p","n"].map(k=>`<button class="btn s ${food.adh==k?"on":""}" data-adh="${k}">${ADS[k]}</button>`).join("")}</div></div>
   <div class="card"><h2>ما أكلته</h2>${food.items.map((i,x)=>`<div class="li"><div><div>${esc(i.n)}</div><div class="mu">${esc(i.m||"")} · ب ${i.p} ك ${i.c} د ${i.f}</div></div><div><b>${i.k}</b> <a data-x="${x}" style="color:var(--rd);cursor:pointer;padding:6px">حذف</a></div></div>`).join("")||'<div class="mu">لم تسجل شي بعد</div>'}</div>
-  <div class="card"><h2>إضافة طعام</h2><label>الاسم</label><input id="fn" placeholder="مثال: صدر دجاج مشوي">
+  ${RF.length?`<div class="card"><h2>أطعمتك المتكررة</h2><div class="mu" style="margin-bottom:8px">اضغط لإضافته فوراً (للوجبة المختارة في «إضافة طعام» تحت)</div><div class="chips" style="flex-wrap:wrap;overflow:visible;margin:0;padding:0">${RF.map((r,i)=>`<a class="chip" data-rf="${i}">${esc(r.n)} · ${r.k}</a>`).join("")}</div></div>`:""}<div class="card"><h2>إضافة طعام</h2><label>الاسم</label><input id="fn" placeholder="مثال: صدر دجاج مشوي">
   <label>الوجبة</label><select id="fm">${ML.map(m=>`<option>${m}</option>`).join("")}</select>
   <div class="row"><div><label>بروتين (غ)</label><input id="fp" type="number" inputmode="decimal"></div><div><label>كارب (غ)</label><input id="fc" type="number" inputmode="decimal"></div><div><label>دهون (غ)</label><input id="ff" type="number" inputmode="decimal"></div></div>
   <label>السعرات (اتركها فارغة لتُحسب تلقائياً)</label><input id="fk" type="number" inputmode="decimal"><button class="btn" id="ad">إضافة</button></div>
   <div class="card"><h2>خطتي الغذائية</h2><div class="row"><div><label>سعرات</label><input id="pk" type="number" value="${plan.kcal}"></div><div><label>بروتين</label><input id="pp" type="number" value="${plan.p}"></div><div><label>كارب</label><input id="pc" type="number" value="${plan.c}"></div><div><label>دهون</label><input id="pf" type="number" value="${plan.f}"></div></div><button class="btn" id="sp">حفظ الخطة</button></div>`);
+  document.querySelectorAll("[data-rf]").forEach(a=>a.onclick=async()=>{const r=RF[+a.dataset.rf];food.items.push({n:r.n,p:r.p,c:r.c,f:r.f,k:r.k,m:$("#fm").value});try{await saveFood()}catch(e){alert("تعذر الحفظ")}draw()});
   document.querySelectorAll("[data-adh]").forEach(b=>b.onclick=async()=>{food.adh=food.adh==b.dataset.adh?"":b.dataset.adh;try{await saveFood()}catch(e){alert("تعذر الحفظ")}draw()});
   $("#pv").onclick=async()=>{date=addD(date,-1);await loadFood(date);draw()};
   $("#nx").onclick=async()=>{if(date>=T0())return;date=addD(date,1);await loadFood(date);draw()};
@@ -442,6 +446,7 @@ function vHome(){
   const t=tot(),w=(days[T0()]||{}).w,tr=trained(T0()),ad=(foods[T0()]||{}).adh;
   shell(`<h1>مرحباً</h1><div class="sub">${fmt(T0())}</div>
   <div class="card"><div class="row">${ring(t.k,plan.kcal,"var(--act)",Math.round(t.k),"سعرات من "+plan.kcal)}${ring(t.p,plan.p,"var(--am)",Math.round(t.p)+" غ","بروتين من "+plan.p)}${ring(w?1:0,1,"var(--gr)",w?w+" كغ":"—","وزن اليوم")}</div></div>
+  <div class="card"><div class="li" style="border:0;padding:0 0 8px"><span>درجة التزامك اليوم</span><b style="font-size:19px;color:var(--act)">${score(T0())}/100</b></div><div class="bar"><i style="width:${score(T0())}%;background:var(--act)"></i></div><div class="mu" style="margin-top:8px">تمرين 40 · أكل 40 · وزن 20 · متوسط آخر 7 أيام: <b>${Math.round(Array.from({length:7},(_,i)=>score(addD(T0(),-i))).reduce((a,b)=>a+b)/7)}</b></div></div>
   <div class="card"><div class="li" style="padding-top:0"><span>التمرين اليوم</span><span class="tag ${tr?"up":"eq"}">${tr?"تمرنت اليوم":"لم تتمرن اليوم"}</span></div><div class="li" style="border:0;padding-bottom:0"><span>التزامك بالأكل</span>${ad?`<span class="tag ${ADC[ad]}">${ADS[ad]}</span>`:'<span class="mu">لم تحدده بعد (من صفحة الأكل)</span>'}</div></div>
   ${w?"":`<div class="warn">لم تسجل وزنك اليوم. سجّله أول شي بعد الاستيقاظ.</div>`}
   <button class="btn" data-k="g0" style="font-size:16px;padding:16px;margin-bottom:10px">▶ ابدأ تمرين اليوم</button><div class="row"><button class="btn" data-k="g1">+ وزن</button><button class="btn" data-k="g2">+ طعام</button><button class="btn" data-k="g3">+ تمرين</button></div>

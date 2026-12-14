@@ -59,6 +59,8 @@ h1{font-size:22px;font-weight:700;margin-bottom:2px}h2{font-size:14px;font-weigh
 .tag{font-weight:600;padding:3px 9px;opacity:.92}
 .warn{background:#25211a;font-weight:500;line-height:1.6;border-radius:14px;padding:12px;margin-bottom:14px}
 nav a{font-weight:600}nav a.on{background:#18262a}
+.sel{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--bd);background:#0f151a;font-size:16px;cursor:pointer}.sel i{font-style:normal;color:var(--act)}
+.opt{display:flex;justify-content:space-between;align-items:center;padding:15px 14px;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer}.opt.on{background:#18262a;color:var(--act)}
 </style></head><body>
 <div id="root"></div>
 <script type="module">
@@ -67,7 +69,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,getDocs,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const ADMIN="azooozi1323@gmail.com",VER="2.8";
+const ADMIN="azooozi1323@gmail.com",VER="2.9";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -79,12 +81,12 @@ const fmt=s=>new Date(s+"T12:00:00").toLocaleDateString("ar",{day:"numeric",mont
 const f1=x=>(Math.round(x*10)/10).toString();
 let U=null,ADM=false,page="home",date=iso(new Date()),days={},plan={kcal:2200,p:160,c:230,f:70},food={items:[]},members=[];
 const T0=()=>iso(new Date());
-const DG={on:{gym:1,kcal:1,pro:1,adh:1,cardio:1,wlog:1,waist:0},v:{gym:4,cardio:150,adh:5,wlog:5,waist:0},wt:{on:1,target:0,start:0,sd:"",end:""},ord:["rings","quick","friends","score","goals"],hid:{},rv:5};
+const DG={on:{gym:1,kcal:1,pro:1,adh:1,cardio:1,wlog:1,waist:0},v:{gym:4,cardio:150,adh:5,wlog:5,waist:0},wt:{on:1,target:0,start:0,sd:"",end:""},ord:["rings","wq","start","fq","friends"],hid:{},rv:5};
 let goals=JSON.parse(JSON.stringify(DG));
 let FO={};try{FO=JSON.parse(localStorage.getItem("ht_fold")||"{}")}catch(e){}
 const fold=(k,t,sm,b)=>`<div class="card"><div class="nv" data-k="fl" data-v="${k}" style="cursor:pointer"><h2 style="margin:0;color:var(--tx);font-size:15px">${t}</h2><span style="display:flex;gap:8px;align-items:center">${FO[k]?"":sm}<span class="mu">${FO[k]?"⌃":"⌄"}</span></span></div>${FO[k]?`<div style="margin-top:12px">${b}</div>`:""}</div>`;
 const rvS=s=>addD(s,-((new Date(s+"T12:00:00").getDay()-(goals.rv+1)%7+7)%7));
-const SECN={rings:"الحلقات (سعرات وبروتين ووزن)",score:"درجة الالتزام والتمرين",goals:"الأهداف",friends:"إنجاز الأصدقاء اليوم",quick:"إضافة سريعة (وزن وطعام)"};
+const SECN={rings:"الحلقات (سعرات وبروتين ووزن)",wq:"وزن اليوم",start:"ابدأ تمرين اليوم",fq:"إضافة طعام",friends:"إنجاز الأصدقاء اليوم"};
 const saveG=async()=>{try{await setDoc(doc(db,`users/${U.uid}/settings/goals`),goals)}catch(e){warn()}};
 const dd=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
 const kgs=x=>{const g=Math.round(Math.abs(x)*1000),k=Math.floor(g/1000),r=g%1000;return (k?k+" كغ":"")+(k&&r?" و ":"")+(r||!k?r+" غ":"")};
@@ -95,7 +97,7 @@ function wtCard(){const w=goals.wt;if(!w.on||!(w.target>0))return "";const cur=w
     pct=w.target==w.start?100:Math.round(Math.max(0,Math.min(1,(cur-w.start)/(w.target-w.start)))*100),done=(cur-w.target)*sg>=0,left=dd(T0(),w.end);
   const st=done?'<span class="tag up">وصلت هدفك 🎉</span>':Math.abs(dl)<.2?'<span class="tag eq">على المسار</span>':dl>0?`<span class="tag up">متقدم ${kgs(dl)}</span>`:`<span class="tag dn">متأخر ${kgs(dl)}</span>`;
   return `<div class="card"><h2>هدف الوزن</h2><div class="li" style="border:0;padding:0 0 10px"><b style="font-size:18px">${f1(cur)} ← ${f1(w.target)} كغ</b>${st}</div><div class="bar"><i style="width:${pct}%;background:var(--act)"></i></div><div class="mu" style="margin-top:8px">أنجزت ${pct}% · باقي ${kgs(cur-w.target)} · ${left>0?left+" يوم متبقي":"انتهت المدة"}</div><div class="mu" style="margin-top:3px">المفترض أن تكون اليوم ${f1(exp)} كغ (وزنك = متوسط آخر 3 تسجيلات)</div></div>`}
-function goalsCard(){const ws=wkS(T0()),S=wkStat(ws),ds=Array.from({length:7},(_,i)=>addD(ws,i)),on=goals.on,v=goals.v,R=[];
+function goalsCard(op){const ws=wkS(T0()),S=wkStat(ws),ds=Array.from({length:7},(_,i)=>addD(ws,i)),on=goals.on,v=goals.v,R=[];
   const row=(l,a,b,u)=>`<div style="margin-bottom:13px"><div class="row" style="justify-content:space-between;font-size:13px;margin-bottom:5px"><span>${l}</span><span class="mu" style="text-align:left">${a} / ${b} ${u||""}</span></div><div class="bar"><i style="width:${Math.min(a/(b||1),1)*100}%;background:${a>=b?"var(--gr)":"var(--act)"}"></i></div></div>`;
   if(on.gym)R.push(row("النادي هذا الأسبوع",S.gy,v.gym,"أيام"));
   if(on.kcal)R.push(row("سعرات الأسبوع",Math.round(ds.reduce((a,d)=>a+kc(d),0)),plan.kcal*7));
@@ -105,17 +107,22 @@ function goalsCard(){const ws=wkS(T0()),S=wkStat(ws),ds=Array.from({length:7},(_
   if(on.wlog)R.push(row("أيام تسجيل الوزن",ds.filter(d=>(days[d]||{}).w>0).length,v.wlog,"أيام"));
   if(on.waist&&v.waist>0){const a=mlast("waist");if(a){const c=meas[a].waist;R.push(`<div class="li" style="border:0;padding:0"><span>الخصر</span><span class="mu">الحالي ${f1(c)} · الهدف ${f1(v.waist)} · ${c>v.waist?"باقي "+f1(c-v.waist):"وصلت ✓"} سم</span></div>`)}}
   const body=R.join(""),m=(body.match(/background:var\(--gr\)/g)||[]).length,nb=(body.match(/class="bar"/g)||[]).length;
-  return wtCard()+(R.length?fold("goals","أهدافي هذا الأسبوع",`<span class="mu">${m}/${nb} تحققت</span>`,body):"")}
+  return wtCard()+(R.length?(op?`<div class="card"><h2>أهدافي هذا الأسبوع</h2>${body}</div>`:fold("goals","أهدافي هذا الأسبوع",`<span class="mu">${m}/${nb} تحققت</span>`,body)):"")}
 
-const IC={home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',weight:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 10a4 4 0 018 0M12 10l2-2"/>',food:'<path d="M7 3v8a2 2 0 004 0V3M9 11v10M17 3c-2 2-2 8 0 9v9"/>',train:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',lib:'<path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/>',plans:'<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>',meas:'<path d="M4 17L17 4l3 3L7 20zM9 11l2 2M12 8l2 2"/>',friends:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-5.5 6-5.5s6 2 6 5.5M16 14.5c3 0 5 1.8 5 4.5"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',admin:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/>'};
-const NAME={home:"الرئيسية",weight:"الوزن",food:"الأكل",train:"التمارين",plans:"الخطط",lib:"المكتبة",meas:"القياسات",friends:"الأصدقاء",admin:"الإدارة",more:"المزيد"};
+const IC={report:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>',home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',weight:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 10a4 4 0 018 0M12 10l2-2"/>',food:'<path d="M7 3v8a2 2 0 004 0V3M9 11v10M17 3c-2 2-2 8 0 9v9"/>',train:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',lib:'<path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/>',plans:'<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>',meas:'<path d="M4 17L17 4l3 3L7 20zM9 11l2 2M12 8l2 2"/>',friends:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-5.5 6-5.5s6 2 6 5.5M16 14.5c3 0 5 1.8 5 4.5"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',admin:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/>'};
+const NAME={home:"الرئيسية",weight:"الوزن",food:"الأكل",train:"التمارين",plans:"الخطط",lib:"المكتبة",meas:"القياسات",friends:"الأصدقاء",admin:"الإدارة",report:"التقرير",more:"المزيد"};
 function shell(body){
-  const ks=["home","weight","train","food","meas","friends"].concat(ADM?["admin"]:[]);
-  const nav=ks.map(k=>`<a class="${({set:"home",pedit:"train",cpick:"train",plans:"train",lib:"train",wk:"train",cw:"train",tset:"train",hist:"train",cardio:"train",wsum:"home",ai:"home",fr:"friends"}[page]||page)==k?"on":""}" data-p="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${NAME[k]}</a>`).join("");
+  const ks=["home","weight","train","food","meas","report","friends","admin"];
+  const nav=ks.map(k=>`<a class="${({set:"admin",pedit:"train",cpick:"train",plans:"train",lib:"train",wk:"train",cw:"train",tset:"train",hist:"train",cardio:"train",wsum:"home",ai:"home",fr:"friends"}[page]||page)==k?"on":""}" data-p="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${k=="admin"&&!ADM?"الإعدادات":NAME[k]}</a>`).join("");
   R.innerHTML=`<div class="app"><nav>${nav}<a style="margin-top:20px;font-size:10px;font-weight:600;opacity:.6;cursor:default">نسخة ${VER}</a><a id="out" style="margin-top:4px">خروج</a></nav><main><div class="logo">ABU <b>HAKEEM</b></div>${body}</main></div>`;
-  document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>{if(a.dataset.p=="lib")pick=null;if(a.dataset.p=="train")tmode=null;if(a.dataset.p=="plans")pcat=null;go(a.dataset.p)});
-  $("#out").onclick=()=>signOut(auth);
+  document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>{if(a.dataset.p=="lib")pick=null;if(a.dataset.p=="train")tmode=null;if(a.dataset.p=="plans")pcat=null;go(a.dataset.p=="admin"&&!ADM?"set":a.dataset.p)});
+  $("#out").onclick=()=>signOut(auth);enh();
 }
+function enh(){document.querySelectorAll("main select").forEach(s=>{if(s.dataset.e)return;s.dataset.e=1;s.style.display="none";const d=document.createElement("div");d.className="sel";d.style.marginBottom=s.style.marginBottom;d.innerHTML=`<span>${esc(s.options[s.selectedIndex]?s.options[s.selectedIndex].text:"")}</span><i>⌄</i>`;d.onclick=()=>openSel(s,d);s.after(d)})}
+function openSel(s,d){const o=document.createElement("div");o.className="dlg";o.style.cssText="align-items:flex-end;padding:0;z-index:60";
+  o.innerHTML=`<div class="dbox" style="max-width:560px;border-radius:20px 20px 0 0;max-height:70vh;overflow:auto;padding:10px 10px calc(14px + env(safe-area-inset-bottom))">${[...s.options].map((x,i)=>`<div class="opt ${i==s.selectedIndex?"on":""}" data-i="${i}"><span>${esc(x.text)}</span><b>${i==s.selectedIndex?"✓":""}</b></div>`).join("")}</div>`;
+  document.body.appendChild(o);
+  o.onclick=e=>{const t=e.target.closest(".opt");if(t){s.selectedIndex=+t.dataset.i;d.firstChild.textContent=s.options[s.selectedIndex].text;s.dispatchEvent(new Event("input",{bubbles:true}));s.dispatchEvent(new Event("change",{bubbles:true}))}if(t||e.target==o)o.remove()}}
 function vMore(){
   const it=[["meas","القياسات"],["lib","مكتبة التمارين"],["friends","الأصدقاء"],["cardio","الكارديو والنادي"],["wsum","ملخص الأسبوع"],["ai","تحليل بالذكاء الاصطناعي"]].concat(ADM?[["admin","الإدارة"]]:[]);
   shell(`<h1>المزيد</h1><div class="sub">${esc(U.email||"")}</div>${it.map(([k,l])=>`<div class="card ex" data-k="g" data-v="${k}"><b style="flex:1">${l}</b><span class="mu">‹</span></div>`).join("")}<button class="btn d" data-k="lo">تسجيل خروج</button>`);
@@ -140,7 +147,7 @@ async function load(){
   const C=n=>getDocs(collection(db,`users/${U.uid}/${n}`)),S1=n=>getDoc(doc(db,`users/${U.uid}/settings/${n}`)),O=(q,o)=>{q.forEach(d=>o[d.id]=d.data());return o};
   const [dS,pS,gS,fS,eS,cS,mS,wS,plS,shS]=await Promise.all([C("days"),S1("plan"),S1("goals"),C("food"),S1("exlib"),C("cardio"),C("meas"),C("wlog"),C("plans"),getDoc(doc(db,`share/${U.uid}`)).catch(()=>null)]);
   days=O(dS,{});if(pS.exists())plan={...plan,...pS.data()};
-  if(gS.exists()){const x=gS.data();goals={...DG,...x,on:{...DG.on,...x.on},v:{...DG.v,...x.v},wt:{...DG.wt,...x.wt},hid:{...x.hid},ord:(x.ord&&x.ord.includes("quick"))?[...x.ord.filter(k=>DG.ord.includes(k)),...DG.ord.filter(k=>!x.ord.includes(k))]:DG.ord.slice()}}
+  if(gS.exists()){const x=gS.data();goals={...DG,...x,on:{...DG.on,...x.on},v:{...DG.v,...x.v},wt:{...DG.wt,...x.wt},hid:{...x.hid},ord:(x.ord&&x.ord.includes("wq"))?[...x.ord.filter(k=>DG.ord.includes(k)),...DG.ord.filter(k=>!x.ord.includes(k))]:DG.ord.slice()}}
   foods=O(fS,{});cardio=O(cS,{});meas=O(mS,{});wlogs=O(wS,{});
   food=foods[T0()]||{items:[]};if(!food.items)food.items=[];foods[T0()]=food;
   if(eS.exists()){const x=eS.data();exn=x.names||{};custom=x.custom||[];curPlan=x.cur||"";curCard=x.curC||""}
@@ -156,7 +163,7 @@ async function go(p){
   page=p;draw();scrollTo(0,0);
   if(p=="lib"&&!LIB){await loadLib();if(page=="lib")draw()}}
 async function loadMembers(){members=[];(await getDocs(collection(db,"allowed"))).forEach(d=>members.push({e:d.id,...d.data()}))}
-function draw(){const y=window.scrollY;({home:vHome,set:vSet,weight:vWeight,food:vFood,admin:vAdmin,train:vTrain,plans:vPlans,pedit:vPEdit,lib:vLib,wk:vWk,hist:vHist,meas:vMeas,cardio:vCardio,wsum:vWsum,friends:vFriends,fr:vFriend,ai:vAi,more:vMore,tset:vTSet,cw:vCw,cpick:vCPick})[page]();window.scrollTo(0,y)}
+function draw(){const y=window.scrollY;({home:vHome,set:vSet,weight:vWeight,food:vFood,admin:vAdmin,train:vTrain,plans:vPlans,pedit:vPEdit,report:vReport,lib:vLib,wk:vWk,hist:vHist,meas:vMeas,cardio:vCardio,wsum:vWsum,friends:vFriends,fr:vFriend,ai:vAi,more:vMore,tset:vTSet,cw:vCw,cpick:vCPick})[page]();window.scrollTo(0,y)}
 
 function weeks(){const m={};for(const[k,v]of Object.entries(days))if(v.w>0){const s=rvS(k);(m[s]=m[s]||[]).push(v.w)}
   const t=T0();return Object.keys(m).sort().map(s=>({s,e:addD(s,6),n:m[s].length,a:m[s].reduce((x,y)=>x+y)/m[s].length,done:addD(s,6)<=t}))}
@@ -483,30 +490,24 @@ const cardF=(f,i)=>{const td=(f.ds||[]).find(x=>x.t==T0()),ch=[];
 function vHome(){
   const t=tot(),w=(days[T0()]||{}).w,tr=trained(T0()),ad=(foods[T0()]||{}).adh,sc=score(T0()),avg=Math.round(Array.from({length:7},(_,i)=>score(addD(T0(),-i))).reduce((x,y)=>x+y)/7);
   const SEC={rings:()=>`<div class="card"><div class="row">${ring(t.k,plan.kcal,"var(--act)",Math.round(t.k),"سعرات من "+plan.kcal)}${ring(t.p,plan.p,"var(--am)",Math.round(t.p)+" غ","بروتين من "+plan.p)}${ring(w?1:0,1,"var(--gr)",w?w+" كغ":"—","وزن اليوم")}</div></div>`,
-  quick:()=>{const RF=recentFoods().slice(0,6),hr=new Date().getHours(),dm=hr<11?0:hr<16?1:hr<21?2:3,ML=["الفطور","الغداء","العشاء","وجبة خفيفة"];
-  return `<div class="card"><h2>وزن اليوم</h2><div class="row" style="align-items:center"><input id="qw" type="number" step="0.1" inputmode="decimal" placeholder="كغ" value="${w||""}"><button class="btn" data-k="qws" style="margin:0">${w?"تحديث":"حفظ"}</button></div></div>
-  <div class="card"><h2>أضف طعاماً</h2><select id="qm">${ML.map((m,i)=>`<option ${i==dm?"selected":""}>${m}</option>`).join("")}</select>${RF.length?`<div class="chips" style="flex-wrap:wrap;overflow:visible;margin:10px 0 0;padding:0">${RF.map((r,i)=>`<a class="chip" data-k="qrf" data-i="${i}">${esc(r.n)} · ${r.k}</a>`).join("")}</div>`:""}<div class="row" style="margin-top:10px"><input id="qn" placeholder="اسم الطعام" style="flex:2"><input id="qk" type="number" inputmode="numeric" placeholder="سعرات"><input id="qp" type="number" inputmode="decimal" placeholder="بروتين"></div><button class="btn" data-k="qad">إضافة</button></div>`},
-  score:()=>fold("score","التزامك اليوم",`<b style="color:var(--act)">${sc}/100</b>`,`<div class="bar"><i style="width:${sc}%;background:var(--act)"></i></div>
-  <div class="li" style="margin-top:8px"><span class="mu">التمرين</span><span class="tag ${tr?"up":"eq"}">${tr?"تمرنت اليوم":"لم تتمرن بعد"}</span></div>
-  <div class="li" style="border:0;padding-bottom:0"><span class="mu">الأكل</span>${ad?`<span class="tag ${ADC[ad]}">${ADS[ad]}</span>`:'<span class="mu">لم تحدده (من صفحة الأكل)</span>'}</div>
-  <div class="mu" style="margin-top:10px">تمرين 40 · أكل 40 · وزن 20 · متوسط آخر 7 أيام: <b>${avg}</b></div>`),
-  goals:goalsCard,
+  wq:()=>`<div class="card"><h2>وزن اليوم</h2><div class="row" style="align-items:center"><input id="qw" type="number" step="0.1" inputmode="decimal" placeholder="كغ" value="${w||""}"><button class="btn" data-k="qws" style="margin:0">${w?"تحديث":"حفظ"}</button></div></div>`,
+  start:()=>`<button class="btn" data-k="g0" style="font-size:16px;padding:16px;margin:0 0 14px">▶ ابدأ تمرين اليوم</button>`,
+  fq:()=>{const RF=recentFoods().slice(0,6),hr=new Date().getHours(),dm=hr<11?0:hr<16?1:hr<21?2:3,ML=["الفطور","الغداء","العشاء","وجبة خفيفة"];
+  return `<div class="card"><h2>أضف طعاماً</h2><select id="qm">${ML.map((m,i)=>`<option ${i==dm?"selected":""}>${m}</option>`).join("")}</select>${RF.length?`<div class="chips" style="flex-wrap:wrap;overflow:visible;margin:10px 0 0;padding:0">${RF.map((r,i)=>`<a class="chip" data-k="qrf" data-i="${i}">${esc(r.n)} · ${r.k}</a>`).join("")}</div>`:""}<label>اسم الطعام</label><input id="qn" placeholder="مثال: صدر دجاج"><div class="row"><div><label>سعرات</label><input id="qk" type="number" inputmode="numeric"></div><div><label>بروتين</label><input id="qp" type="number" inputmode="decimal"></div><div><label>كارب</label><input id="qc" type="number" inputmode="decimal"></div><div><label>دهون</label><input id="qf" type="number" inputmode="decimal"></div></div><div class="mu" style="margin-top:6px">اترك السعرات فارغة لتُحسب من البروتين والكارب والدهون</div><button class="btn" data-k="qad">إضافة</button></div>`},
   friends:()=>perm.canView&&friends.length?fold("friends","إنجاز الأصدقاء اليوم",`<span class="mu">${friends.filter(f=>((f.ds||[]).find(x=>x.t==T0())||{}).g===1).length}/${friends.length} تمرنوا</span>`,friends.map(cardF).join("")):""};
   const wd0=new Date().getDay(),isR=wd0==goals.rv,isB=(wd0+1)%7==goals.rv;let bn="";
   if(isR||isB){const Wd=weeks().filter(x=>x.done),lw=Wd[Wd.length-1],pw=Wd[Wd.length-2],md=!!meas[T0()];
-    bn=`<div class="card" style="border-color:var(--act)"><b>${isR?"📋 اليوم يوم المراجعة الأسبوعية":"📋 غداً يوم المراجعة الأسبوعية"}</b><div class="mu" style="margin:6px 0 4px">${isR?"سجّل قياساتك وراجع نتائج أسبوعك كاملة":"جهّز نفسك: غداً تسجّل القياسات وتراجع نتائج الأسبوع"}</div>${isR&&lw&&lw.e==T0()?`<div style="margin:8px 0">متوسط وزنك هذا الأسبوع: <b>${f1(lw.a)} كغ</b> (${lw.n} أيام) ${pw?tag(lw.a-pw.a):""}</div>`:""}${isR?`<div class="row"><button class="btn s ${md?"":"on"}" data-k="bm">${md?"✓ القياسات مسجلة":"سجّل القياسات"}</button><button class="btn s" data-k="bw">ملخص الأسبوع</button></div>`:""}</div>`}
-  shell(`<div class="nv"><h1>مرحباً</h1><a data-k="gs" style="font-size:24px;padding:4px 10px;cursor:pointer;color:var(--mu)">⚙</a></div><div class="sub">${fmt(T0())}</div>
+    bn=`<div class="card" style="border-color:var(--act)"><b>${isR?"📋 اليوم يوم المراجعة الأسبوعية":"📋 غداً يوم المراجعة الأسبوعية"}</b><div class="mu" style="margin:6px 0 4px">${isR?"سجّل قياساتك وراجع نتائج أسبوعك كاملة":"جهّز نفسك: غداً تسجّل القياسات وتراجع نتائج الأسبوع"}</div>${isR&&lw&&lw.e==T0()?`<div style="margin:8px 0">متوسط وزنك هذا الأسبوع: <b>${f1(lw.a)} كغ</b> (${lw.n} أيام) ${pw?tag(lw.a-pw.a):""}</div>`:""}${isR?`<div class="row"><button class="btn s ${md?"":"on"}" data-k="bm">${md?"✓ القياسات مسجلة":"سجّل القياسات"}</button><button class="btn s" data-k="bw">ملخص الأسبوع</button><button class="btn s" data-k="br">التقرير</button></div>`:""}</div>`}
+  shell(`<div class="nv"><h1>مرحباً</h1></div><div class="sub">${fmt(T0())}</div>
   ${bn}${goals.ord.filter(k=>!goals.hid[k]).map(k=>SEC[k]()).join("")}
   ${w?"":`<div class="warn">لم تسجل وزنك اليوم. سجّله أول شي بعد الاستيقاظ.</div>`}
-  <button class="btn" data-k="g0" style="font-size:16px;padding:16px">▶ ابدأ تمرين اليوم</button>
-  <div class="row" style="margin-top:4px"><button class="btn" data-k="g1" style="background:#222c35">+ وزن</button><button class="btn" data-k="g2" style="background:#222c35">+ طعام</button></div>
-  <div style="display:flex;gap:18px;flex-wrap:wrap;margin:14px 2px"><a class="lk" data-k="g4">ملخص الأسبوع</a><a class="lk" data-k="g5">الكارديو</a><a class="lk" data-k="g6">تحليل بالذكاء الاصطناعي</a></div>`);
+  `);
   act({gs:()=>go("set"),g0:()=>{tmode=null;go("train")},g1:()=>go("weight"),g2:()=>go("food"),g4:()=>{wsd=T0();go("wsum")},g5:()=>{cdate=T0();go("cardio")},g6:()=>go("ai"),fo:s=>{frI=+s.i;frBk="home";go("fr")},
     fl:s=>{FO[s.v]=!FO[s.v];try{localStorage.setItem("ht_fold",JSON.stringify(FO))}catch(e){}draw()},
-    bm:()=>{mdt=T0();go("meas")},bw:()=>{wsd=T0();go("wsum")},
+    bm:()=>{mdt=T0();go("meas")},bw:()=>{wsd=T0();go("wsum")},br:()=>{rp.f=rvS(T0());rp.t=T0();go("report")},
     qws:async()=>{const v=+$("#qw").value;if(!(v>0)){alert("اكتب الوزن");return}days[T0()]={...(days[T0()]||{}),w:v};draw();try{await setDoc(doc(db,`users/${U.uid}/days/${T0()}`),days[T0()]);touch()}catch(e){warn()}},
     qrf:s=>{const r=recentFoods()[+s.i];if(!r)return;food.items.push({n:r.n,p:r.p,c:r.c,f:r.f,k:r.k,m:$("#qm").value});saveFood().catch(warn);draw()},
-    qad:()=>{const n=$("#qn").value.trim();if(!n){alert("اكتب اسم الطعام");return}const p=+$("#qp").value||0,k=+$("#qk").value||Math.round(4*p);if(!(k>0)){alert("اكتب السعرات");return}food.items.push({n,p,c:0,f:0,k,m:$("#qm").value});saveFood().catch(warn);draw()}});
+    qad:()=>{const n=$("#qn").value.trim();if(!n){alert("اكتب اسم الطعام");return}const p=+$("#qp").value||0,c=+$("#qc").value||0,f=+$("#qf").value||0,k=+$("#qk").value||Math.round(4*p+4*c+9*f);if(!(k>0)){alert("اكتب السعرات أو البروتين والكارب والدهون");return}food.items.push({n,p,c,f,k,m:$("#qm").value});saveFood().catch(warn);draw()}});
 }
 function vSet(){
   const g=goals,on=g.on,v=g.v,w=g.wt;
@@ -521,7 +522,7 @@ function vSet(){
   <div class="row"><button class="btn s ${w.on?"on":""}" data-k="gt" data-g="wt" style="margin-top:10px">${w.on?"ظاهر في الرئيسية":"مخفي"}</button><button class="btn s" data-k="wr" style="margin-top:10px">إعادة ضبط من الآن</button></div></div>
   <div class="card"><h2>ترتيب الرئيسية</h2>${g.ord.map((k,i)=>`<div class="li"><span>${SECN[k]}</span><div style="display:flex;gap:4px"><button class="btn s" data-k="ou" data-i="${i}">↑</button><button class="btn s" data-k="od" data-i="${i}">↓</button><button class="btn s ${g.hid[k]?"":"on"}" data-k="oh" data-v="${k}">${g.hid[k]?"مخفي":"ظاهر"}</button></div></div>`).join("")}</div>`);
   const ws=async()=>{if(!w.start&&w.target>0&&w.end&&wcur()){w.start=+f1(wcur());w.sd=T0()}await saveG();draw()};
-  act({bk:()=>go("home"),gt:async s=>{if(s.g=="wt")w.on=w.on?0:1;else on[s.g]=on[s.g]?0:1;await saveG();draw()},
+  act({bk:()=>go(ADM?"admin":"home"),gt:async s=>{if(s.g=="wt")w.on=w.on?0:1;else on[s.g]=on[s.g]?0:1;await saveG();draw()},
     sp:async()=>{const q=i=>+$(i).value||0;plan={kcal:q("#pk"),p:q("#pp"),c:q("#pc"),f:q("#pf")};try{await setDoc(doc(db,`users/${U.uid}/settings/plan`),plan)}catch(e){warn()}draw()},
     wr:async()=>{if(!(w.target>0&&w.end)){alert("حدد الوزن المستهدف والموعد أولاً");return}if(!wcur()){alert("سجّل وزنك أولاً");return}
       if(!await ask("إعادة ضبط تتبع الوزن من الآن؟ يصبح وزنك الحالي نقطة البداية واليوم تاريخ البداية، ويبقى الهدف والموعد.","إعادة ضبط",true))return;w.start=+f1(wcur());w.sd=T0();await saveG();draw()},
@@ -623,25 +624,30 @@ function vFriend(){
 }
 
 /* ----- ملخص للتحليل ----- */
-function aiText(){
-  const t=T0(),L=[],ds=Array.from({length:30},(_,i)=>addD(t,i-29)),from=ds[0];
-  L.push("أنا أتابع لياقتي، وهذا ملخص آخر 30 يوم من موقعي. حلّل تقدمي بصراحة (الوزن، القياسات، الأكل، التمارين، الكارديو): ما الذي يسير جيداً وما الذي يحتاج تعديلاً؟ وأي تمرين توقف تقدمه، وأي عضلة مهملة أو زائدة، ومتى أزيد الأوزان؟ ثم اقترح خطوات عملية للأسبوعين القادمين.");
+const rng=(f,t)=>{const a=[];for(let d=f;d<=t&&a.length<366;d=addD(d,1))a.push(d);return a};
+const RPS=[["sc","الالتزام"],["g","الأهداف"],["w","الوزن"],["m","القياسات"],["f","الأكل"],["t","التمارين"],["c","الكارديو"]];
+function aiText(){return rpText(addD(T0(),-29),T0(),{sc:1,g:1,w:1,m:1,f:1,t:1,c:1})}
+function rpText(f,t,on){
+  const ds=rng(f,t),L=[],n=ds.length;
+  L.push(`أنا أتابع لياقتي، وهذا تقريري من ${f} إلى ${t} (${n} يوم) من موقعي. حلّل تقدمي بصراحة: ما الذي يسير جيداً وما الذي يحتاج تعديلاً؟ وأي تمرين توقف تقدمه، وأي عضلة مهملة أو زائدة، ومتى أزيد الأوزان؟ ثم اقترح خطوات عملية للأسبوعين القادمين.`);
   L.push(`\nخطتي الغذائية اليومية: ${plan.kcal} سعرة، بروتين ${plan.p} غ، كارب ${plan.c} غ، دهون ${plan.f} غ`);
-  L.push("\n## الوزن اليومي (كغ)");const wv=ds.filter(d=>(days[d]||{}).w>0);wv.forEach(d=>L.push(`${d}: ${days[d].w}`));if(!wv.length)L.push("لا توجد بيانات");
-  const W=weeks().filter(x=>x.done).slice(-5);if(W.length)L.push("متوسط الأسابيع المكتملة: "+W.map(x=>`${x.s}: ${f1(x.a)}`).join(" | "));
-  L.push("\n## قياسات الجسم (سم)");const mk=Object.keys(meas).sort().slice(-5);mk.forEach(d=>L.push(d+": "+MEAS.filter(m=>meas[d][m[0]]).map(m=>`${m[1]} ${meas[d][m[0]]}`).join("، ")));if(!mk.length)L.push("لا توجد بيانات");
-  L.push("\n## الأكل (سعرات | بروتين | كارب | دهون | الالتزام)");let n=0;
-  ds.forEach(d=>{const f=foods[d];if(f&&f.items&&f.items.length){n++;const s=f.items.reduce((a,x)=>({k:a.k+(+x.k||0),p:a.p+(+x.p||0),c:a.c+(+x.c||0),f:a.f+(+x.f||0)}),{k:0,p:0,c:0,f:0});L.push(`${d}: ${Math.round(s.k)} | ${Math.round(s.p)} | ${Math.round(s.c)} | ${Math.round(s.f)}${f.adh?" | "+ADS[f.adh]:""}`)}});if(!n)L.push("لا توجد بيانات");
-  L.push("\n## تمارين الأوزان (وزن×تكرار لكل مجموعة)");const lg=Object.values(wlogs||{}).filter(l=>l.date>=from&&hasSets(l)).sort((a,b)=>a.date<b.date?-1:1);
-  lg.forEach(l=>{const p=plans.find(x=>x.id==l.plan),d=p&&p.days.find(x=>x.id==l.day);L.push(`${l.date}${d?" ("+d.name+")":""}:`);
-    Object.entries(l.ex).forEach(([id,e])=>{const s=okSets(e);if(s.length)L.push(`- ${nm(id)}: ${s.map(x=>f1(x.w)+"×"+x.r).join(" ، ")}${e.rpe?" | الشدة "+e.rpe+"/10":""}${e.note?" | "+e.note:""}`)})});if(!lg.length)L.push("لا توجد بيانات");
-  L.push("\n## ملخص كل تمرين (آخر 30 يوم)");const ids=[...new Set(lg.flatMap(l=>Object.keys(l.ex)))],gc={},wks=Math.max(1,Math.ceil(30/7));
-  ids.forEach(id=>{const S=sess(id).filter(z=>z.date>=from);if(!S.length)return;const m=S.map(tw),a=m[0],b=m[m.length-1],l3=m.slice(-3),stall=S.length>=3&&l3.every(v=>v==l3[0]);
-    const g=(exOf(id)||{}).g||((plans.flatMap(p=>p.days.flatMap(d=>d.ex)).find(e=>e.id==id)||{}).g)||"";const ns=S.reduce((q,z)=>q+z.sets.length,0);if(g)gc[g]=(gc[g]||0)+ns;
-    L.push(`- ${nm(id)}${g?" ("+g+")":""}: ${S.length} جلسات | أعلى وزن ${f1(a)}→${f1(b)} كغ (${b>a?"+":b<a?"−":""}${f1(Math.abs(b-a))})${stall?" | راكد آخر 3 جلسات":""}`)});
-  if(!ids.length)L.push("لا توجد بيانات");else{L.push("\n## متوسط المجموعات الأسبوعية لكل عضلة");Object.entries(gc).forEach(([g,n])=>L.push(`${g}: ${f1(n/(30/7))} مجموعة في الأسبوع`))}
-  L.push("\n## الكارديو");let cn=0;ds.forEach(d=>cses(d).forEach(x=>{cn++;L.push(`${d}: ${x.t} ${x.m} دقيقة${x.h?" ، نبض "+x.h:""}${x.k?" ، حرق "+x.k+" سعرة":""}${x.n?" ، "+x.n:""}`)}));if(!cn)L.push("لا توجد بيانات");
-  L.push(`\nأيام الذهاب للنادي/التمرين: ${ds.filter(trained).length} من 30`);
+  if(on.sc){L.push("\n## الالتزام اليومي (من 100)");ds.forEach(d=>L.push(`${d}: ${score(d)}${trained(d)?" | تمرين":""}${(foods[d]||{}).adh?" | "+ADS[foods[d].adh]:""}`))}
+  if(on.g){const v=goals.v;L.push("\n## أهدافي الأسبوعية");L.push(`النادي ${v.gym} أيام | الالتزام بالأكل ${v.adh} أيام | الكارديو ${v.cardio} دقيقة | تسجيل الوزن ${v.wlog} أيام${v.waist>0?" | الخصر المستهدف "+v.waist+" سم":""}`);if(goals.wt.target>0)L.push(`هدف الوزن: ${goals.wt.target} كغ بحلول ${goals.wt.end||"—"}${wcur()?" (وزني الحالي "+f1(wcur())+")":""}`)}
+  if(on.w){L.push("\n## الوزن اليومي (كغ)");const wv=ds.filter(d=>(days[d]||{}).w>0);wv.forEach(d=>L.push(`${d}: ${days[d].w}`));if(!wv.length)L.push("لا توجد بيانات");
+    const W=weeks().filter(x=>x.e>=f&&x.s<=t);if(W.length)L.push("متوسط الأسابيع (على الأيام المسجلة): "+W.map(x=>`${x.s}: ${f1(x.a)}`).join(" | "))}
+  if(on.m){L.push("\n## قياسات الجسم (سم)");const mk=Object.keys(meas).sort().filter(d=>d>=f&&d<=t);mk.forEach(d=>L.push(d+": "+MEAS.filter(m=>meas[d][m[0]]).map(m=>`${m[1]} ${meas[d][m[0]]}`).join("، ")));if(!mk.length)L.push("لا توجد بيانات")}
+  if(on.f){L.push("\n## الأكل (سعرات | بروتين | كارب | دهون | الالتزام)");let c=0;
+    ds.forEach(d=>{const x=foods[d];if(x&&x.items&&x.items.length){c++;const q=x.items.reduce((a,i)=>({k:a.k+(+i.k||0),p:a.p+(+i.p||0),c:a.c+(+i.c||0),f:a.f+(+i.f||0)}),{k:0,p:0,c:0,f:0});L.push(`${d}: ${Math.round(q.k)} | ${Math.round(q.p)} | ${Math.round(q.c)} | ${Math.round(q.f)}${x.adh?" | "+ADS[x.adh]:""}`)}});if(!c)L.push("لا توجد بيانات")}
+  if(on.t){L.push("\n## تمارين الأوزان (وزن×تكرار لكل مجموعة)");const lg=Object.values(wlogs||{}).filter(l=>l.date>=f&&l.date<=t&&hasSets(l)).sort((a,b)=>a.date<b.date?-1:1);
+    lg.forEach(l=>{const p=plans.find(x=>x.id==l.plan),d=p&&p.days.find(x=>x.id==l.day);L.push(`${l.date}${d?" ("+d.name+")":""}:`);
+      Object.entries(l.ex).forEach(([id,e])=>{const s2=okSets(e);if(s2.length)L.push(`- ${nm(id)}: ${s2.map(x=>f1(x.w)+"×"+x.r).join(" ، ")}${e.rpe?" | الشدة "+e.rpe+"/10":""}${e.note?" | "+e.note:""}`)})});if(!lg.length)L.push("لا توجد بيانات");
+    L.push("\n## ملخص كل تمرين");const ids=[...new Set(lg.flatMap(l=>Object.keys(l.ex)))],gc={};
+    ids.forEach(id=>{const S=sess(id).filter(z=>z.date>=f&&z.date<=t);if(!S.length)return;const m=S.map(tw),a=m[0],b=m[m.length-1],l3=m.slice(-3),stall=S.length>=3&&l3.every(v=>v==l3[0]);
+      const g=(exOf(id)||{}).g||((plans.flatMap(p=>p.days.flatMap(d=>d.ex)).find(e=>e.id==id)||{}).g)||"";const ns=S.reduce((q,z)=>q+z.sets.length,0);if(g)gc[g]=(gc[g]||0)+ns;
+      L.push(`- ${nm(id)}${g?" ("+g+")":""}: ${S.length} جلسات | أعلى وزن ${f1(a)}→${f1(b)} كغ (${b>a?"+":b<a?"−":""}${f1(Math.abs(b-a))})${stall?" | راكد آخر 3 جلسات":""}`)});
+    if(ids.length){L.push("\n## متوسط المجموعات الأسبوعية لكل عضلة");Object.entries(gc).forEach(([g,q])=>L.push(`${g}: ${f1(q/(n/7))} مجموعة في الأسبوع`))}}
+  if(on.c){L.push("\n## الكارديو");let c=0;ds.forEach(d=>cses(d).forEach(x=>{c++;L.push(`${d}: ${x.t} ${x.m} دقيقة${x.h?" ، نبض "+x.h:""}${x.k?" ، حرق "+x.k+" سعرة":""}${x.n?" ، "+x.n:""}`)}));if(!c)L.push("لا توجد بيانات")}
+  L.push(`\nأيام الذهاب للنادي/التمرين: ${ds.filter(trained).length} من ${n}`);
   return L.join("\n")}
 function vAi(){
   const tx=aiText();
@@ -653,12 +659,50 @@ function vAi(){
   act({bk:()=>go("home"),cp:async()=>{try{await navigator.clipboard.writeText(tx);$("#ms2").textContent="تم النسخ. افتح Claude والصقه ✓"}catch(e){$("#tx").select();$("#tx").setSelectionRange(0,99999);let ok=false;try{ok=document.execCommand("copy")}catch(x){}$("#ms2").textContent=ok?"تم النسخ. افتح Claude والصقه ✓":"حدد النص يدوياً وانسخه من المربع"}}});
 }
 
+/* ----- التقرير ----- */
+let rp={f:addD(T0(),-6),t:T0(),on:{sc:1,g:1,w:1,m:1,f:1,t:1,c:1}};
+try{const x=JSON.parse(localStorage.getItem("ht_rp")||"null");if(x&&x.on)rp.on={...rp.on,...x.on}}catch(e){}
+const spark=(v,mx)=>{if(v.length<2)return "";const w=300,h=60,bw=w/v.length;return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="margin:10px 0">${v.map((x,i)=>`<rect x="${(i*bw+1).toFixed(1)}" y="${(h-x/mx*h).toFixed(1)}" width="${Math.max(bw-2,1).toFixed(1)}" height="${(x/mx*h).toFixed(1)}" rx="2" fill="var(--act)" opacity=".75"/>`).join("")}</svg>`};
+function vReport(){
+  const f=rp.f,t=rp.t,ds=rng(f,t),on=rp.on,N=ds.length,B=[];
+  const sec=(ti,b)=>`<div class="card"><h2 style="color:var(--act);font-weight:700;margin-bottom:10px">${ti}</h2>${b}</div>`,kv=(l,v,x)=>`<div class="li"><span class="mu">${l}</span><span><b>${v}</b> ${x||""}</span></div>`,no=m=>`<div class="mu">${m}</div>`;
+  B.push(`<div class="card" style="text-align:center"><div class="logo" style="text-align:center;margin:0 0 6px">ABU <b>HAKEEM</b></div><div style="font-weight:700;font-size:17px">تقرير المتابعة</div><div class="mu" style="margin-top:4px">${fmt(f)} ← ${fmt(t)} · ${N} يوم</div></div>`);
+  if(on.sc){const sv=ds.map(score),avg=Math.round(sv.reduce((a,b)=>a+b,0)/N),ad={y:0,p:0,n:0};ds.forEach(d=>{const a=(foods[d]||{}).adh;if(a)ad[a]++});
+    B.push(sec("الالتزام",`<div class="li" style="border:0;padding:0 0 10px"><span>متوسط الالتزام اليومي</span><b style="font-size:20px;color:var(--act)">${avg}/100</b></div><div class="bar"><i style="width:${avg}%;background:var(--act)"></i></div>${spark(sv,100)}${kv("أيام التمرين",ds.filter(trained).length+" من "+N)}${kv("الالتزام بالأكل",`ملتزم ${ad.y} · جزئي ${ad.p} · لم ألتزم ${ad.n}`)}<div class="mu" style="margin-top:8px">تمرين 40 · أكل 40 · وزن 20</div>`))}
+  if(on.g)B.push(goalsCard(true));
+  if(on.w){const wv=ds.filter(d=>(days[d]||{}).w>0),v=wv.map(d=>days[d].w);let b;
+    if(!v.length)b=no("لا توجد أوزان في هذه الفترة");else{const a=v[0],z=v[v.length-1],mn=Math.min(...v),mx=Math.max(...v),WK=weeks().filter(x=>x.e>=f&&x.s<=t);let svg="";
+      if(v.length>1){const lo=mn-.5,hi=mx+.5;svg=`<svg viewBox="0 0 300 80" width="100%" style="margin-top:8px"><polyline fill="none" stroke="var(--act)" stroke-width="2.5" points="${v.map((x,i)=>(8+i*(284/(v.length-1))).toFixed(1)+","+(72-(x-lo)/(hi-lo)*64).toFixed(1)).join(" ")}"/></svg>`}
+      b=kv("أول وزن",f1(a)+" كغ",fmt(wv[0]))+kv("آخر وزن",f1(z)+" كغ",tag(z-a))+kv("المتوسط",f1(v.reduce((x,y)=>x+y)/v.length)+" كغ",`(${v.length} أيام مسجلة)`)+kv("الأدنى / الأعلى",f1(mn)+" / "+f1(mx))+svg+(WK.length?`<div class="mu" style="margin:10px 0 4px">متوسط الأسابيع</div>`+WK.map((x,i,q)=>`<div class="li"><span class="mu">${fmt(x.s)} - ${fmt(x.e)}</span><b>${f1(x.a)}</b>${q[i-1]?tag(x.a-q[i-1].a):""}</div>`).join(""):"")}
+    B.push(sec("الوزن",b))}
+  if(on.m){const ks=Object.keys(meas).sort().filter(d=>d>=f&&d<=t);
+    B.push(sec("القياسات",ks.length?MEAS.map(([k,l,dir])=>{const a=ks.filter(d=>meas[d][k]>0);if(!a.length)return "";const x=meas[a[0]][k],y=meas[a[a.length-1]][k];return `<div class="li"><span>${l}</span><span><b>${f1(y)}</b> ${a.length>1?mtag(y-x,dir):""}</span></div>`}).join("")+`<div class="mu" style="margin-top:8px">${ks.length} قياسات · من ${fmt(ks[0])} إلى ${fmt(ks[ks.length-1])}</div>`:no("لا توجد قياسات في هذه الفترة")))}
+  if(on.f){const fd=ds.filter(d=>kc(d)>0),sm=k=>fd.reduce((a,d)=>a+(foods[d].items||[]).reduce((b,x)=>b+(+x[k]||0),0),0),A=k=>fd.length?Math.round(sm(k)/fd.length):0;
+    B.push(sec("الأكل",fd.length?kv("أيام مسجلة",fd.length+" من "+N)+kv("متوسط السعرات",A("k"),"من "+plan.kcal)+kv("متوسط البروتين",A("p")+" غ","من "+plan.p)+kv("متوسط الكارب",A("c")+" غ","من "+plan.c)+kv("متوسط الدهون",A("f")+" غ","من "+plan.f):no("لا توجد بيانات أكل")))}
+  if(on.t){const lg=Object.values(wlogs||{}).filter(l=>l.date>=f&&l.date<=t&&hasSets(l));let vol=0,st=0;lg.forEach(l=>Object.values(l.ex).forEach(e=>okSets(e).forEach(z=>{vol+=z.w*z.r;st++})));
+    const ids=[...new Set(lg.flatMap(l=>Object.keys(l.ex)))],rows=ids.map(id=>{const S=sess(id).filter(z=>z.date>=f&&z.date<=t);if(!S.length)return null;const m=S.map(tw),l3=m.slice(-3);return {id,n:S.length,a:m[0],b:m[m.length-1],stall:S.length>=3&&l3.every(v=>v==l3[0])}}).filter(Boolean).sort((x,y)=>y.n-x.n).slice(0,15);
+    B.push(sec("التمارين",lg.length?kv("جلسات التمرين",lg.length)+kv("إجمالي المجموعات",st)+kv("الحجم الكلي",Math.round(vol)+" كغ")+`<div class="mu" style="margin:10px 0 4px">أعلى وزن لكل تمرين</div>`+rows.map(r=>`<div class="li"><div><div>${esc(nm(r.id))}</div><div class="mu">${r.n} جلسات${r.stall?" · راكد":""}</div></div><span><b>${f1(r.b)}</b> ${r.n>1?dtag(r.b-r.a,"كغ"):""}</span></div>`).join(""):no("لا توجد تمارين في هذه الفترة")))}
+  if(on.c){const ss=ds.flatMap(d=>cses(d)),hh=ss.filter(x=>x.h>0),ty={};ss.forEach(x=>ty[x.t]=(ty[x.t]||0)+(+x.m||0));
+    B.push(sec("الكارديو",ss.length?kv("الجلسات",ss.length)+kv("الدقائق",ss.reduce((a,x)=>a+(+x.m||0),0))+kv("الحرق",ss.reduce((a,x)=>a+(+x.k||0),0)+" سعرة")+(hh.length?kv("متوسط النبض",Math.round(hh.reduce((a,x)=>a+x.h,0)/hh.length)):"")+Object.entries(ty).map(([k,v])=>kv(k,v+" دقيقة")).join(""):no("لا يوجد كارديو في هذه الفترة")))}
+  shell(`<h1>التقرير</h1><div class="sub">اختر الفترة وما يظهر، ثم انسخه للذكاء الاصطناعي</div>
+  <div class="card"><div class="chips" style="flex-wrap:wrap;overflow:visible;margin:0 0 6px;padding:0">${[["7","7 أيام"],["30","30 يوماً"],["m","هذا الشهر"],["r","أسبوع المراجعة"]].map(([k,l])=>`<a class="chip" data-k="rq" data-v="${k}">${l}</a>`).join("")}</div>
+  <div class="row"><div><label>من</label><input type="date" data-c="rf" value="${f}" max="${T0()}"></div><div><label>إلى</label><input type="date" data-c="rt" value="${t}" max="${T0()}"></div></div>
+  <div class="mu" style="margin:12px 0 6px">ما الذي يظهر في التقرير</div><div class="chips" style="flex-wrap:wrap;overflow:visible;margin:0;padding:0">${RPS.map(([k,l])=>`<a class="chip ${on[k]?"on":""}" data-k="rt2" data-v="${k}">${l}</a>`).join("")}</div></div>
+  <button class="btn" data-k="rc" style="margin:0 0 6px">نسخ التقرير للذكاء الاصطناعي</button><div class="mu" id="rm" style="min-height:18px;text-align:center"></div>
+  <div style="display:flex;gap:18px;flex-wrap:wrap;margin:4px 2px 12px"><a class="lk" href="https://claude.ai/new" target="_blank" rel="noopener" style="text-decoration:none">فتح Claude</a><a class="lk" data-k="rw">ملخص الأسبوع مع المقارنة</a></div>${B.join("")}`);
+  act({rq:s=>{rp.t=T0();rp.f=s.v=="7"?addD(T0(),-6):s.v=="30"?addD(T0(),-29):s.v=="m"?T0().slice(0,8)+"01":rvS(T0());draw()},
+    rt2:s=>{rp.on[s.v]=!rp.on[s.v];try{localStorage.setItem("ht_rp",JSON.stringify({on:rp.on}))}catch(e){}draw()},
+    rw:()=>{wsd=T0();go("wsum")},
+    rc:async()=>{const tx=rpText(f,t,on);let ok=false;try{await navigator.clipboard.writeText(tx);ok=true}catch(e){const a=document.createElement("textarea");a.value=tx;document.body.appendChild(a);a.select();try{ok=document.execCommand("copy")}catch(x){}a.remove()}$("#rm").textContent=ok?"تم النسخ ✓ افتح Claude والصقه":"تعذر النسخ"}},
+  (s,v,fin)=>{if(!fin||!v)return;if(s.c=="rf"){rp.f=v;if(rp.f>rp.t)rp.t=rp.f}else if(s.c=="rt"){rp.t=v;if(rp.t<rp.f)rp.f=rp.t}else return;draw()});
+}
 function vAdmin(){
   const sw=(on,a,e,l)=>`<button class="btn s" data-a="${a}" data-e="${esc(e)}">${l}: ${on?"مفتوح":"مقفول"}</button>`;
-  shell(`<h1>الإدارة</h1><div class="sub">من يستطيع استعمال الموقع</div>
+  shell(`<h1>الإدارة</h1><div class="sub">الإعدادات والمستخدمون</div><div class="card ex" id="gset" style="padding:16px"><div style="flex:1"><b style="font-size:17px">الإعدادات</b><div class="mu" style="margin-top:3px">الأهداف والخطة الغذائية وهدف الوزن وترتيب الرئيسية</div></div><span class="mu" style="font-size:20px">‹</span></div><h2 style="margin:6px 0 10px">المستخدمون</h2>
   <div class="card"><label>بريد Gmail للصديق</label><input id="me" type="email" placeholder="name@gmail.com"><button class="btn" id="am">إضافة وتفعيل</button></div>
   ${members.map(m=>`<div class="card"><div class="li" style="border:0"><b style="word-break:break-all">${esc(m.e)}</b><span class="tag ${m.active?"up":"dn"}">${m.active?"مفعّل":"موقوف"}</span></div>
   <div class="row" style="flex-wrap:wrap;margin-top:6px"><button class="btn s ${m.active?"d":""}" data-a="active" data-e="${esc(m.e)}">${m.active?"إيقاف":"تفعيل"}</button>${sw(m.canShare!==false,"canShare",m.e,"مشاركة بياناته")}${sw(m.canView!==false,"canView",m.e,"رؤية الأصدقاء")}<button class="btn s d" data-a="del" data-e="${esc(m.e)}">حذف</button></div></div>`).join("")||'<div class="mu">لم تضف أحداً بعد</div>'}`);
+  $("#gset").onclick=()=>go("set");
   $("#am").onclick=async()=>{const e=$("#me").value.trim().toLowerCase();if(!e.includes("@")){alert("اكتب بريداً صحيحاً");return}
     try{await setDoc(doc(db,"allowed",e),{active:true,canShare:true,canView:true,added:Date.now()},{merge:true});await loadMembers();draw()}catch(x){alert("تعذر الحفظ")}};
   document.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{const e=b.dataset.e,a=b.dataset.a,m=members.find(x=>x.e==e);

@@ -68,6 +68,9 @@ body.an .bar i{animation:bgr 1.2s ease-out}
 @keyframes bgr{from{width:0}}
 @keyframes spd{from{stroke-dashoffset:300}}
 .big{font-size:72px;line-height:1;font-weight:700;color:var(--act)}
+.sr input{height:46px;border:0;background:#1d2427;font-weight:700;font-size:18px}.sr .w{width:70px}
+.ck{width:44px;height:44px;line-height:44px;border-radius:12px}.ck.on{background:var(--act);color:#0e1317;animation:pop .3s ease-out}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
 </style></head><body>
 <div id="root"></div>
 <script type="module">
@@ -76,7 +79,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,getDocs,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const ADMIN="azooozi1323@gmail.com",VER="3.2";
+const ADMIN="azooozi1323@gmail.com",VER="3.3";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -256,7 +259,7 @@ const tw=s=>Math.max(...s.sets.map(x=>x.w)),tr=s=>Math.max(...s.sets.filter(x=>x
 function dtag(d,u){if(d==0)return '<span class="tag eq">= نفسه</span>';const r=f1(Math.abs(d));return d>0?`<span class="tag up">▲ +${r} ${u}</span>`:`<span class="tag dn">▼ −${r} ${u}</span>`}
 function tagHtml(id,L,P){const s=okSets(L.ex[id]);if(!s.length)return "";const cur={sets:s},all=sess(id).filter(x=>x.k!=L.date+"_"+L.day);
   const base=cmp=="week"?all.filter(x=>x.date<wkS(L.date)).pop():all.filter(x=>x.date>=(P.start||"")&&x.date<L.date)[0];
-  const pa=all.filter(z=>z.date<L.date),pr=pa.length&&tw(cur)>Math.max(...pa.map(tw))?'<span class="tag up">🏆 رقم قياسي</span> ':"";
+  const pa=all.filter(z=>z.date<L.date),pr=pa.length&&tw(cur)>Math.max(...pa.map(tw))?'<span class="tag" style="background:var(--act);color:#0e1317">🏆 رقم قياسي</span> ':"";
   if(!base)return pr+'<span class="mu">أول مرة</span>';const dw=tw(cur)-tw(base);return pr+(dw?dtag(dw,"كغ"):dtag(tr(cur)-tr(base),"تكرار"))}
 function sug(x,pv){const n=String(x.r).match(/\d+/g);if(!n||!pv||!pv.sets.length)return null;const top=Math.max(...n.map(Number)),w=tw(pv);
   return w>0&&pv.sets.every(z=>z.r>=top)?{w,top}:null}
@@ -392,7 +395,7 @@ function vLib(){
 let wp="",xo={},rest=0,tint=null,curL=null;
 const fm=ms=>{const t=Math.max(0,Math.round(ms/1000));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
 function tick(){const e=$("#tm");if(!e||!curL){clearInterval(tint);tint=null;return}const n=Date.now();
-  if(rest>n)e.innerHTML=`<span style="color:var(--am)">راحة ${fm(rest-n)}</span> <a class="lk" data-k="rk" style="margin-right:8px">تخطي</a>`;
+  if(rest>n){const p=Math.min((rest-n)/90000,1);e.innerHTML=`<div style="display:flex;align-items:center;gap:16px;text-align:right;font-weight:400"><svg viewBox="0 0 100 100" width="84" height="84"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--bd)" stroke-width="9"/><circle cx="50" cy="50" r="40" fill="none" stroke="var(--act)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="${(251*(1-p)).toFixed(0)}" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" fill="#e9eef2" font-size="20" font-weight="700">${fm(rest-n)}</text></svg><div style="flex:1"><b style="font-size:17px;color:var(--tx)">راحة</b><div class="mu">استعد للمجموعة التالية</div></div><a class="btn s" data-k="rk">تخطي</a></div>`}
   else e.textContent=curL.en&&curL.st?"انتهى · "+fm(curL.en-curL.st):curL.st?"مدة التمرين "+fm(n-curL.st):"يبدأ المؤقت مع أول مجموعة"}
 function vWk(){
   const P=plans.find(x=>x.id==wp)||curP(),d=P&&P.days.find(x=>x.id==wday);if(!d){go("train");return}
@@ -406,17 +409,17 @@ function vWk(){
     const head=`<div class="nv" data-k="xt" data-j="${j}" style="cursor:pointer;gap:8px"><div style="min-width:0"><div style="font-weight:800;word-break:break-word">${nn}</div><div class="mu" style="margin-top:2px">${x.s}×${esc(x.r)}${dn?` · ✓ ${dn}/${e.sets.length}`:""}</div></div><div style="display:flex;gap:8px;align-items:center">${sg?'<span class="tag up">💡</span>':""}<span id="tg${j}">${tagHtml(x.id,L,P)}</span><span class="mu">${op?"⌃":"⌄"}</span></div></div>`;
     if(!op)return `<div class="card">${head}</div>`;
     const rows=e.sets.map((z,k)=>{const ps=pv&&pv.sets[k];return `<div class="sr"><div class="n">${k+1}</div><div class="p">${ps?`${f1(ps.w)} × ${ps.r}`:"—"}</div><input class="w" type="number" step="0.5" inputmode="decimal" data-c="w" data-j="${j}" data-s="${k}" value="${z.w}" placeholder="${ps?f1(ps.w):""}"><input class="w" type="number" inputmode="numeric" data-c="r" data-j="${j}" data-s="${k}" value="${z.r}" placeholder="${ps?ps.r:""}"><div class="ck ${z.k?"on":""}" data-k="ck" data-j="${j}" data-s="${k}">✓</div></div>`}).join("");
-    return `<div class="card">${head}${sg?`<div class="note" style="color:var(--gr)">💡 أنهيت كل المجموعات آخر مرة (${sg.top} تكرار) بوزن ${f1(sg.w)} كغ. جرّب ${f1(sg.w+2.5)} كغ اليوم</div>`:""}<div class="sr" style="margin-top:10px"><div class="n"></div><div class="p">المرة السابقة</div><div class="w mu" style="font-size:11px">كغ</div><div class="w mu" style="font-size:11px">تكرار</div><div style="width:38px"></div></div>${rows}
+    return `<div class="card">${head}${sg?`<div class="note" style="color:var(--gr)">💡 أنهيت كل المجموعات آخر مرة (${sg.top} تكرار) بوزن ${f1(sg.w)} كغ. جرّب ${f1(sg.w+2.5)} كغ اليوم</div>`:""}<div class="sr" style="margin-top:10px"><div class="n"></div><div class="p">المرة السابقة</div><div class="w mu" style="font-size:11px">كغ</div><div class="w mu" style="font-size:11px">تكرار</div><div style="width:44px"></div></div>${rows}
     <div class="row" style="margin-top:6px"><button class="btn s" data-k="as" data-j="${j}">+ مجموعة</button><button class="btn s" data-k="rs" data-j="${j}">− مجموعة</button></div>
     ${(nop[x.id]||e.rpe||e.note)?`<div class="row" style="margin-top:4px"><div><label>الشدة</label><select data-c="rpe" data-j="${j}"><option value="">—</option>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option ${e.rpe==n?"selected":""}>${n}</option>`).join("")}</select></div><div style="flex:2.5"><label>ملاحظة</label><input data-c="note" data-j="${j}" value="${esc(e.note||"")}" placeholder="اختياري"></div></div>`:""}
     <div class="row" style="margin-top:6px;flex-wrap:wrap"><a class="lk" data-k="sk" data-j="${j}">تخطي اليوم</a><a class="lk" data-k="nt" data-j="${j}">ملاحظة</a><a class="lk" data-k="hs" data-j="${j}">السجل</a><a class="lk" data-k="rn" data-j="${j}">الاسم</a><a class="lk" data-k="rx" data-j="${j}" style="color:var(--rd)">حذف</a></div></div>`}).join("");
   shell(`<a class="lk" data-k="bk">→ رجوع</a><div class="nv"><h1>${esc(d.name)}</h1><input type="date" data-c="wd" value="${wdate}" max="${T0()}" style="width:auto;padding:8px"></div>
   <div class="mu" style="margin:2px 0 8px">${esc(P.name)}</div>
   <div class="chips">${P.days.map(z=>`<a class="chip ${z.id==d.id?"on":""}" data-k="sd" data-i="${z.id}">${esc(z.name)}</a>`).join("")}</div>
-  ${isT||L.st?'<div class="card" style="padding:10px 14px;text-align:center"><span id="tm" class="mu" style="font-size:14px;font-weight:700"></span></div>':""}
+  ${isT||L.st?'<div class="card" style="padding:12px 14px;text-align:center"><div id="tm" style="font-size:18px;font-weight:700;color:var(--act)"></div></div>':""}
   ${cards||'<div class="card"><div class="mu">هذا اليوم بلا تمارين. اضغط إضافة تمرين.</div></div>'}
   <button class="btn" data-k="ax">+ إضافة تمرين</button>
-  <button class="btn" data-k="fin" style="background:#217a4d">${L.en?"✓ تم الإنهاء (تحديث)":"إنهاء التمرين"}</button>
+  <button class="btn" data-k="fin" style="background:var(--act);color:#0e1317;border-radius:18px;padding:18px">${L.en?"✓ تم الإنهاء (تحديث)":"إنهاء التمرين"}</button>
   <div class="mu" style="text-align:center;margin-top:8px">يُحفظ تلقائياً</div>`);
   clearInterval(tint);tint=setInterval(tick,1000);tick();
   const ex=j=>L.ex[EX[+j].id],t0=()=>{if(isT&&!L.st)L.st=Date.now()};
@@ -430,7 +433,7 @@ function vWk(){
     sk:async s=>{const e=ex(s.j);if(e.skip){e.skip=0;e.why="";await saveL(L,key);draw();return}const v=await askIn("سبب عدم التمرين اليوم (اختياري)","");if(v===null)return;e.skip=1;e.why=v.trim();await saveL(L,key);draw()},
     ax:async()=>{const m=await dlg(`<div class="dm">إضافة تمرين: تبيه دائماً مع «${esc(d.name)}» أو لليوم فقط؟</div><button class="btn" data-d="always" style="margin:0 0 8px">دائماً مع هذا اليوم</button><button class="btn" data-d="today" style="margin:0 0 8px;background:#222c35">لليوم فقط</button><button class="btn s" data-d="0" style="width:100%">إلغاء</button>`);if(!m)return;pick={p:P.id,d:d.id,back:"wk",mode:m,key};if(d.g)grp=d.g;q="";lim=30;go("lib")},
     fin:async()=>{const n=Date.now();if(isT&&!L.st)L.st=n;L.en=n;await saveL(L,key);let c=0,v=0;Object.values(L.ex).forEach(e=>okSets(e).forEach(z=>{c++;v+=z.w*z.r}));
-      await dlg(`<div class="dm">أحسنت! انتهى تمرين «${esc(d.name)}»</div><div class="li"><span class="mu">المدة</span><b>${L.st?Math.max(1,Math.round((n-L.st)/6e4))+" دقيقة":"—"}</b></div><div class="li"><span class="mu">المجموعات</span><b>${c}</b></div><div class="li"><span class="mu">الحجم الكلي</span><b>${Math.round(v)} كغ</b></div><button class="btn" data-d="1" style="margin-top:14px">تم</button>`);go("train")}},
+      await dlg(`<div style="text-align:center"><div style="display:inline-block;width:64px;height:64px;border-radius:50%;background:var(--act);color:#0e1317;line-height:64px;font-size:32px;font-weight:800;animation:pop .6s ease-out;margin-bottom:10px">✓</div></div><div class="dm">أحسنت! انتهى تمرين «${esc(d.name)}»</div><div class="li"><span class="mu">المدة</span><b>${L.st?Math.max(1,Math.round((n-L.st)/6e4))+" دقيقة":"—"}</b></div><div class="li"><span class="mu">المجموعات</span><b>${c}</b></div><div class="li"><span class="mu">الحجم الكلي</span><b>${Math.round(v)} كغ</b></div><button class="btn" data-d="1" style="margin-top:14px">تم</button>`);go("train")}},
   (s,v,fin)=>{if(s.c=="wd"){if(fin){wdate=v||T0();draw()}return}
     const x=EX[+s.j],e=ex(s.j);
     if(s.c=="w"||s.c=="r"){t0();e.sets[+s.s][s.c]=v===""?"":+v;const t=$("#tg"+s.j);if(t)t.innerHTML=tagHtml(x.id,L,P)}

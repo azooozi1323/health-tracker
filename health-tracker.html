@@ -4,14 +4,17 @@
 <title>Abu Hakeem</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.th=localStorage.getItem("ht_th")||"d"}catch(e){}</script>
 <style>
-:root{--bg:#0e1317;--cd:#161d23;--bd:#26303a;--tx:#e9eef2;--mu:#8d9aa6;--ac:#0f8f78;--act:#c8f04a;--gr:#6fe0a8;--rd:#ff8a8a;--am:#f2c14e}
+:root{--bg:#0e1317;--cd:#161d23;--bd:#26303a;--tx:#e9eef2;--mu:#8d9aa6;--ac:#0f8f78;--act:#c8f04a;--gr:#6fe0a8;--rd:#ff8a8a;--am:#f2c14e;--nav:#0a0e11;--on:#18262a;--in:#0f151a;--in2:#1d2427;--s2:#222c35;--dnb:#3d1f22;--upb:#16382d;--wnb:#25211a;--nb:#2f2914;--bd2:#202a33;--dk:#0e1317;--sh:none}
+:root[data-th="w"]{--bg:#f4f0e8;--cd:#ffffff;--bd:#e2dccf;--tx:#1d2b25;--mu:#6b756f;--ac:#1f6f55;--act:#1f6f55;--gr:#1f6f55;--rd:#c0392b;--am:#8a5a00;--nav:#ebe5d8;--on:#dcefe5;--in:#f4f0e8;--in2:#ece6da;--s2:#ebe5d8;--dnb:#f8dcd8;--upb:#dcefe5;--wnb:#f6ecd0;--nb:#f6ecd0;--bd2:#ece6da;--dk:#ffffff;--sh:0 2px 12px rgba(29,43,37,.08)}
+.card{box-shadow:var(--sh)}.btn[style*="--s2"]{color:var(--tx)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px "IBM Plex Sans Arabic",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .app{display:flex;min-height:100vh}
-nav{overflow-y:auto;width:64px;flex:none;background:#0a0e11;border-left:1px solid var(--bd);padding-top:18px;position:sticky;top:0;height:100vh}
+nav{overflow-y:auto;width:64px;flex:none;background:var(--nav);border-left:1px solid var(--bd);padding-top:18px;position:sticky;top:0;height:100vh}
 nav a{display:block;margin:0 7px 6px;padding:9px 0 7px;border-radius:12px;text-align:center;color:var(--mu);font-size:10px;font-weight:700;cursor:pointer}
-nav a.on{background:#1c2a2d;color:var(--act)}
+nav a.on{background:var(--on);color:var(--act)}
 nav svg{display:block;margin:0 auto 3px}
 main{flex:1;padding:16px 12px 40px;max-width:560px;margin:0 auto;min-width:0}
 h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 8px}
@@ -19,16 +22,16 @@ h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 8px}
 .card{background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:13px;margin-bottom:10px}
 .row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
 label{display:block;font-size:11px;color:var(--mu);margin:8px 0 3px}
-input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--bd);background:#0f151a;color:var(--tx);font:inherit}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--bd);background:var(--in);color:var(--tx);font:inherit}
 .btn{display:block;width:100%;padding:13px;border:0;border-radius:14px;background:var(--ac);color:#fff;font:inherit;font-weight:700;margin-top:10px;cursor:pointer}
-.btn.s{width:auto;display:inline-block;padding:7px 11px;margin:0;font-size:12px;border-radius:10px;background:#222c35;color:var(--tx)}
-.btn.d{background:#3d1f22;color:var(--rd)}
+.btn.s{width:auto;display:inline-block;padding:7px 11px;margin:0;font-size:12px;border-radius:10px;background:var(--s2);color:var(--tx)}
+.btn.d{background:var(--dnb);color:var(--rd)}
 .li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:14px}
 .mu{color:var(--mu);font-size:12px}
-.warn{background:#3a3015;color:var(--am);border-radius:12px;padding:10px;font-size:12px;font-weight:600;margin-bottom:10px}
+.warn{background:var(--wnb);color:var(--am);border-radius:12px;padding:10px;font-size:12px;font-weight:600;margin-bottom:10px}
 .st{display:flex;text-align:center}.st>div{flex:1}.st b{display:block;font-size:19px}.st span{font-size:11px;color:var(--mu)}
 .tag{padding:3px 8px;border-radius:10px;font-size:12px;font-weight:700}
-.up{background:#16382d;color:var(--gr)}.dn{background:#3d1f22;color:var(--rd)}.eq{background:#222c35;color:var(--mu)}
+.up{background:var(--upb);color:var(--gr)}.dn{background:var(--dnb);color:var(--rd)}.eq{background:var(--s2);color:var(--mu)}
 .bar{height:7px;border-radius:5px;background:var(--bd)}.bar i{display:block;height:7px;border-radius:5px}
 .center{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
 .nv{display:flex;justify-content:space-between;align-items:center}
@@ -36,13 +39,13 @@ input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--b
 .chips{display:flex;gap:6px;overflow-x:auto;margin:0 -12px 10px;padding:0 12px 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chip{flex:none;padding:9px 14px;border-radius:20px;font-size:13px;font-weight:700;background:var(--cd);border:1px solid var(--bd);white-space:nowrap;cursor:pointer}.chip.on{background:var(--ac);color:#fff}
 .ex{display:flex;gap:10px;align-items:center;padding:10px;cursor:pointer}
-.thumb{width:64px;height:64px;border-radius:10px;background:#222c35;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--mu)}.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb{width:64px;height:64px;border-radius:10px;background:var(--s2);flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--mu)}.thumb img{width:100%;height:100%;object-fit:cover}
 .sr{display:flex;align-items:center;gap:6px;margin-bottom:6px}.sr .n{width:24px;text-align:center;font-weight:700}.sr .p{flex:1;text-align:center;color:var(--mu);font-size:12px}.sr .w{width:62px;flex:none;text-align:center}.sr input{padding:9px 4px;border-radius:8px}
-.ck{width:30px;height:30px;border-radius:8px;background:#222c35;color:var(--mu);text-align:center;line-height:30px;font-weight:800;cursor:pointer;flex:none}.ck.on{background:#217a4d;color:#fff}
+.ck{width:30px;height:30px;border-radius:8px;background:var(--s2);color:var(--mu);text-align:center;line-height:30px;font-weight:800;cursor:pointer;flex:none}.ck.on{background:#217a4d;color:#fff}
 .btn.s.on{background:var(--ac);color:#fff}
 .sheet{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.65);z-index:30;display:flex;align-items:flex-end;justify-content:center}.sheet>div{background:var(--cd);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
 .lk{display:inline-block;color:var(--act);font-size:12px;font-weight:700;cursor:pointer;padding:6px 0}
-.note{background:#2f2914;border-radius:8px;padding:7px 9px;font-size:12px;margin-top:6px}
+.note{background:var(--nb);border-radius:8px;padding:7px 9px;font-size:12px;margin-top:6px}
 .thumb{width:84px;height:84px}
 input,select{font-size:16px}
 .logo{font:300 13px "IBM Plex Sans Arabic",sans-serif;letter-spacing:4px;color:var(--mu);margin-bottom:14px;direction:ltr;text-align:right}.logo b{font-weight:700;color:var(--act)}.logo.big{font-size:30px;text-align:center;letter-spacing:7px;margin-bottom:10px}.lg{display:block;width:34px;height:3px;border-radius:3px;background:var(--ac);margin:0 auto 16px}
@@ -53,14 +56,14 @@ input,select{font-size:16px}
 main{padding:22px 16px 48px}
 h1{font-size:22px;font-weight:700;margin-bottom:2px}h2{font-size:14px;font-weight:600;color:var(--mu)}
 .sub{margin-bottom:18px}
-.card{padding:16px;margin-bottom:14px;border-radius:18px;border-color:#202a33}.card.ex{padding:14px}
-.li{padding:12px 0;border-bottom-color:#202a33}.card>.li:last-child{border-bottom:0}
+.card{padding:16px;margin-bottom:14px;border-radius:18px;border-color:var(--bd2)}.card.ex{padding:14px}
+.li{padding:12px 0;border-bottom-color:var(--bd2)}.card>.li:last-child{border-bottom:0}
 .btn{font-weight:600;margin-top:12px;padding:14px}
 .tag{font-weight:600;padding:3px 9px;opacity:.92}
-.warn{background:#25211a;font-weight:500;line-height:1.6;border-radius:14px;padding:12px;margin-bottom:14px}
-nav a{font-weight:600}nav a.on{background:#18262a}
-.sel{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--bd);background:#0f151a;font-size:16px;cursor:pointer}.sel i{font-style:normal;color:var(--act)}
-.opt{display:flex;justify-content:space-between;align-items:center;padding:15px 14px;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer}.opt.on{background:#18262a;color:var(--act)}
+.warn{background:var(--wnb);font-weight:500;line-height:1.6;border-radius:14px;padding:12px;margin-bottom:14px}
+nav a{font-weight:600}nav a.on{background:var(--on)}
+.sel{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--in);font-size:16px;cursor:pointer}.sel i{font-style:normal;color:var(--act)}
+.opt{display:flex;justify-content:space-between;align-items:center;padding:15px 14px;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer}.opt.on{background:var(--on);color:var(--act)}
 body.an .rg{animation:rgf 1.4s ease-out}
 body.an .bar i{animation:bgr 1.2s ease-out}
 .spk{stroke-dasharray:300}body.an .spk{animation:spd 1.8s ease-out}
@@ -68,8 +71,8 @@ body.an .bar i{animation:bgr 1.2s ease-out}
 @keyframes bgr{from{width:0}}
 @keyframes spd{from{stroke-dashoffset:300}}
 .big{font-size:72px;line-height:1;font-weight:700;color:var(--act)}
-.sr input{height:46px;border:0;background:#1d2427;font-weight:700;font-size:18px}.sr .w{width:70px}
-.ck{width:44px;height:44px;line-height:44px;border-radius:12px}.ck.on{background:var(--act);color:#0e1317;animation:pop .3s ease-out}
+.sr input{height:46px;border:0;background:var(--in2);font-weight:700;font-size:18px}.sr .w{width:70px}
+.ck{width:44px;height:44px;line-height:44px;border-radius:12px}.ck.on{background:var(--act);color:var(--dk);animation:pop .3s ease-out}
 @keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
 </style></head><body>
 <div id="root"></div>
@@ -79,7 +82,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,getDocs,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const ADMIN="azooozi1323@gmail.com",VER="3.3";
+const ADMIN="azooozi1323@gmail.com",VER="3.4";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -91,8 +94,9 @@ const fmt=s=>new Date(s+"T12:00:00").toLocaleDateString("ar",{day:"numeric",mont
 const f1=x=>(Math.round(x*10)/10).toString();
 let U=null,ADM=false,page="home",date=iso(new Date()),days={},plan={kcal:2200,p:160,c:230,f:70},food={items:[]},members=[];
 const T0=()=>iso(new Date());
-const DG={on:{gym:1,kcal:1,pro:1,adh:1,cardio:1,wlog:1,waist:0},v:{gym:4,cardio:150,adh:5,wlog:5,waist:0},wt:{on:1,target:0,start:0,sd:"",end:""},ord:["rings","wq","start","fq","friends"],hid:{},rv:5};
+const DG={on:{gym:1,kcal:1,pro:1,adh:1,cardio:1,wlog:1,waist:0},v:{gym:4,cardio:150,adh:5,wlog:5,waist:0},wt:{on:1,target:0,start:0,sd:"",end:""},ord:["rings","wq","start","fq","friends"],hid:{},rv:5,th:"d"};
 let goals=JSON.parse(JSON.stringify(DG));
+const setTh=v=>{goals.th=v=="w"?"w":"d";document.documentElement.dataset.th=goals.th;try{localStorage.setItem("ht_th",goals.th)}catch(e){}};
 let FO={};try{FO=JSON.parse(localStorage.getItem("ht_fold")||"{}")}catch(e){}
 const fold=(k,t,sm,b)=>`<div class="card"><div class="nv" data-k="fl" data-v="${k}" style="cursor:pointer"><h2 style="margin:0;color:var(--tx);font-size:15px">${t}</h2><span style="display:flex;gap:8px;align-items:center">${FO[k]?"":sm}<span class="mu">${FO[k]?"⌃":"⌄"}</span></span></div>${FO[k]?`<div style="margin-top:12px">${b}</div>`:""}</div>`;
 const rvS=s=>addD(s,-((new Date(s+"T12:00:00").getDay()-(goals.rv+1)%7+7)%7));
@@ -158,6 +162,7 @@ async function load(){
   const [dS,pS,gS,fS,eS,cS,mS,wS,plS,shS,mlS]=await Promise.all([C("days"),S1("plan"),S1("goals"),C("food"),S1("exlib"),C("cardio"),C("meas"),C("wlog"),C("plans"),getDoc(doc(db,`share/${U.uid}`)).catch(()=>null),S1("meals")]);
   days=O(dS,{});if(pS.exists())plan={...plan,...pS.data()};
   if(gS.exists()){const x=gS.data();goals={...DG,...x,on:{...DG.on,...x.on},v:{...DG.v,...x.v},wt:{...DG.wt,...x.wt},hid:{...x.hid},ord:(x.ord&&x.ord.includes("wq"))?[...x.ord.filter(k=>DG.ord.includes(k)),...DG.ord.filter(k=>!x.ord.includes(k))]:DG.ord.slice()}}
+  setTh(goals.th);
   foods=O(fS,{});cardio=O(cS,{});meas=O(mS,{});wlogs=O(wS,{});
   food=foods[T0()]||{items:[]};if(!food.items)food.items=[];foods[T0()]=food;
   if(eS.exists()){const x=eS.data();exn=x.names||{};custom=x.custom||[];curPlan=x.cur||"";curCard=x.curC||""}
@@ -259,7 +264,7 @@ const tw=s=>Math.max(...s.sets.map(x=>x.w)),tr=s=>Math.max(...s.sets.filter(x=>x
 function dtag(d,u){if(d==0)return '<span class="tag eq">= نفسه</span>';const r=f1(Math.abs(d));return d>0?`<span class="tag up">▲ +${r} ${u}</span>`:`<span class="tag dn">▼ −${r} ${u}</span>`}
 function tagHtml(id,L,P){const s=okSets(L.ex[id]);if(!s.length)return "";const cur={sets:s},all=sess(id).filter(x=>x.k!=L.date+"_"+L.day);
   const base=cmp=="week"?all.filter(x=>x.date<wkS(L.date)).pop():all.filter(x=>x.date>=(P.start||"")&&x.date<L.date)[0];
-  const pa=all.filter(z=>z.date<L.date),pr=pa.length&&tw(cur)>Math.max(...pa.map(tw))?'<span class="tag" style="background:var(--act);color:#0e1317">🏆 رقم قياسي</span> ':"";
+  const pa=all.filter(z=>z.date<L.date),pr=pa.length&&tw(cur)>Math.max(...pa.map(tw))?'<span class="tag" style="background:var(--act);color:var(--dk)">🏆 رقم قياسي</span> ':"";
   if(!base)return pr+'<span class="mu">أول مرة</span>';const dw=tw(cur)-tw(base);return pr+(dw?dtag(dw,"كغ"):dtag(tr(cur)-tr(base),"تكرار"))}
 function sug(x,pv){const n=String(x.r).match(/\d+/g);if(!n||!pv||!pv.sets.length)return null;const top=Math.max(...n.map(Number)),w=tw(pv);
   return w>0&&pv.sets.every(z=>z.r>=top)?{w,top}:null}
@@ -395,7 +400,7 @@ function vLib(){
 let wp="",xo={},rest=0,tint=null,curL=null;
 const fm=ms=>{const t=Math.max(0,Math.round(ms/1000));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
 function tick(){const e=$("#tm");if(!e||!curL){clearInterval(tint);tint=null;return}const n=Date.now();
-  if(rest>n){const p=Math.min((rest-n)/90000,1);e.innerHTML=`<div style="display:flex;align-items:center;gap:16px;text-align:right;font-weight:400"><svg viewBox="0 0 100 100" width="84" height="84"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--bd)" stroke-width="9"/><circle cx="50" cy="50" r="40" fill="none" stroke="var(--act)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="${(251*(1-p)).toFixed(0)}" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" fill="#e9eef2" font-size="20" font-weight="700">${fm(rest-n)}</text></svg><div style="flex:1"><b style="font-size:17px;color:var(--tx)">راحة</b><div class="mu">استعد للمجموعة التالية</div></div><a class="btn s" data-k="rk">تخطي</a></div>`}
+  if(rest>n){const p=Math.min((rest-n)/90000,1);e.innerHTML=`<div style="display:flex;align-items:center;gap:16px;text-align:right;font-weight:400"><svg viewBox="0 0 100 100" width="84" height="84"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--bd)" stroke-width="9"/><circle cx="50" cy="50" r="40" fill="none" stroke="var(--act)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="${(251*(1-p)).toFixed(0)}" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" fill="var(--tx)" font-size="20" font-weight="700">${fm(rest-n)}</text></svg><div style="flex:1"><b style="font-size:17px;color:var(--tx)">راحة</b><div class="mu">استعد للمجموعة التالية</div></div><a class="btn s" data-k="rk">تخطي</a></div>`}
   else e.textContent=curL.en&&curL.st?"انتهى · "+fm(curL.en-curL.st):curL.st?"مدة التمرين "+fm(n-curL.st):"يبدأ المؤقت مع أول مجموعة"}
 function vWk(){
   const P=plans.find(x=>x.id==wp)||curP(),d=P&&P.days.find(x=>x.id==wday);if(!d){go("train");return}
@@ -419,7 +424,7 @@ function vWk(){
   ${isT||L.st?'<div class="card" style="padding:12px 14px;text-align:center"><div id="tm" style="font-size:18px;font-weight:700;color:var(--act)"></div></div>':""}
   ${cards||'<div class="card"><div class="mu">هذا اليوم بلا تمارين. اضغط إضافة تمرين.</div></div>'}
   <button class="btn" data-k="ax">+ إضافة تمرين</button>
-  <button class="btn" data-k="fin" style="background:var(--act);color:#0e1317;border-radius:18px;padding:18px">${L.en?"✓ تم الإنهاء (تحديث)":"إنهاء التمرين"}</button>
+  <button class="btn" data-k="fin" style="background:var(--act);color:var(--dk);border-radius:18px;padding:18px">${L.en?"✓ تم الإنهاء (تحديث)":"إنهاء التمرين"}</button>
   <div class="mu" style="text-align:center;margin-top:8px">يُحفظ تلقائياً</div>`);
   clearInterval(tint);tint=setInterval(tick,1000);tick();
   const ex=j=>L.ex[EX[+j].id],t0=()=>{if(isT&&!L.st)L.st=Date.now()};
@@ -431,9 +436,9 @@ function vWk(){
     hs:s=>{hid=EX[+s.j].id;hback="wk";go("hist")},rn:s=>renameEx(EX[+s.j].id),
     rx:async s=>{const j=+s.j,x=EX[j],t=j>=d.ex.length;if(!await ask("حذف «"+(exn[x.id]||x.n)+"»"+(t?" من تمرين اليوم؟":" من الخطة؟")))return;if(t){L.add=L.add.filter(y=>y.id!=x.id);await saveL(L,key)}else{d.ex.splice(j,1);await savePlan(P)}draw()},
     sk:async s=>{const e=ex(s.j);if(e.skip){e.skip=0;e.why="";await saveL(L,key);draw();return}const v=await askIn("سبب عدم التمرين اليوم (اختياري)","");if(v===null)return;e.skip=1;e.why=v.trim();await saveL(L,key);draw()},
-    ax:async()=>{const m=await dlg(`<div class="dm">إضافة تمرين: تبيه دائماً مع «${esc(d.name)}» أو لليوم فقط؟</div><button class="btn" data-d="always" style="margin:0 0 8px">دائماً مع هذا اليوم</button><button class="btn" data-d="today" style="margin:0 0 8px;background:#222c35">لليوم فقط</button><button class="btn s" data-d="0" style="width:100%">إلغاء</button>`);if(!m)return;pick={p:P.id,d:d.id,back:"wk",mode:m,key};if(d.g)grp=d.g;q="";lim=30;go("lib")},
+    ax:async()=>{const m=await dlg(`<div class="dm">إضافة تمرين: تبيه دائماً مع «${esc(d.name)}» أو لليوم فقط؟</div><button class="btn" data-d="always" style="margin:0 0 8px">دائماً مع هذا اليوم</button><button class="btn" data-d="today" style="margin:0 0 8px;background:var(--s2)">لليوم فقط</button><button class="btn s" data-d="0" style="width:100%">إلغاء</button>`);if(!m)return;pick={p:P.id,d:d.id,back:"wk",mode:m,key};if(d.g)grp=d.g;q="";lim=30;go("lib")},
     fin:async()=>{const n=Date.now();if(isT&&!L.st)L.st=n;L.en=n;await saveL(L,key);let c=0,v=0;Object.values(L.ex).forEach(e=>okSets(e).forEach(z=>{c++;v+=z.w*z.r}));
-      await dlg(`<div style="text-align:center"><div style="display:inline-block;width:64px;height:64px;border-radius:50%;background:var(--act);color:#0e1317;line-height:64px;font-size:32px;font-weight:800;animation:pop .6s ease-out;margin-bottom:10px">✓</div></div><div class="dm">أحسنت! انتهى تمرين «${esc(d.name)}»</div><div class="li"><span class="mu">المدة</span><b>${L.st?Math.max(1,Math.round((n-L.st)/6e4))+" دقيقة":"—"}</b></div><div class="li"><span class="mu">المجموعات</span><b>${c}</b></div><div class="li"><span class="mu">الحجم الكلي</span><b>${Math.round(v)} كغ</b></div><button class="btn" data-d="1" style="margin-top:14px">تم</button>`);go("train")}},
+      await dlg(`<div style="text-align:center"><div style="display:inline-block;width:64px;height:64px;border-radius:50%;background:var(--act);color:var(--dk);line-height:64px;font-size:32px;font-weight:800;animation:pop .6s ease-out;margin-bottom:10px">✓</div></div><div class="dm">أحسنت! انتهى تمرين «${esc(d.name)}»</div><div class="li"><span class="mu">المدة</span><b>${L.st?Math.max(1,Math.round((n-L.st)/6e4))+" دقيقة":"—"}</b></div><div class="li"><span class="mu">المجموعات</span><b>${c}</b></div><div class="li"><span class="mu">الحجم الكلي</span><b>${Math.round(v)} كغ</b></div><button class="btn" data-d="1" style="margin-top:14px">تم</button>`);go("train")}},
   (s,v,fin)=>{if(s.c=="wd"){if(fin){wdate=v||T0();draw()}return}
     const x=EX[+s.j],e=ex(s.j);
     if(s.c=="w"||s.c=="r"){t0();e.sets[+s.s][s.c]=v===""?"":+v;const t=$("#tg"+s.j);if(t)t.innerHTML=tagHtml(x.id,L,P)}
@@ -496,7 +501,7 @@ function spk30(){const v=Object.keys(days).filter(k=>days[k].w>0).sort().slice(-
   return `<svg viewBox="0 0 300 60" width="100%" style="margin-top:12px"><polyline class="spk" pathLength="300" fill="none" stroke="var(--act)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${v.map((x,i)=>(5+i*(290/(v.length-1))).toFixed(1)+","+(55-(x-lo)/(hi-lo)*50).toFixed(1)).join(" ")}"/></svg>`}
 function recentPR(){const L=Object.values(wlogs||{}).filter(l=>l.date>=addD(T0(),-3)&&hasSets(l)).sort((a,b)=>a.date<b.date?-1:1);
   for(let i=L.length-1;i>=0;i--){const l=L[i];for(const id of Object.keys(l.ex)){const c=okSets(l.ex[id]);if(!c.length)continue;const o=sess(id).filter(z=>z.date<l.date);if(o.length&&Math.max(...c.map(z=>z.w))>Math.max(...o.map(tw)))return nm(id)}}return ""}
-const prB=()=>{const n=recentPR();return n?`<div style="background:var(--act);color:#0e1317;border-radius:18px;padding:12px 16px;font-weight:700;margin-bottom:14px">🏆 رقم قياسي جديد في ${esc(n)}</div>`:""};
+const prB=()=>{const n=recentPR();return n?`<div style="background:var(--act);color:var(--dk);border-radius:18px;padding:12px 16px;font-weight:700;margin-bottom:14px">🏆 رقم قياسي جديد في ${esc(n)}</div>`:""};
 function vHome(){
   const t=tot(),w=(days[T0()]||{}).w,tr=trained(T0()),ad=(foods[T0()]||{}).adh,sc=score(T0()),avg=Math.round(Array.from({length:7},(_,i)=>score(addD(T0(),-i))).reduce((x,y)=>x+y)/7);
   const SEC={rings:()=>{const S=wkStat(wkS(T0())),gt=goals.v.gym||4,left=Math.round(plan.kcal-t.k);
@@ -507,7 +512,7 @@ function vHome(){
   ${sp}<div class="li" style="margin-top:10px"><span class="mu">آخر متوسط أسبوعي</span><span>${lw?`<b>${f1(lw.a)} كغ</b> ${pw?tag(lw.a-pw.a):""}`:'<span class="mu">—</span>'}</span></div>
   ${cr?`<div class="li" style="border:0;padding-bottom:0"><span class="mu">المتوسط الجاري (${cr.n} أيام)</span><b>${f1(cr.a)} كغ</b></div>`:""}
   <div class="li" style="border:0;padding-bottom:0"><span class="mu">القياس القادم</span><b style="color:var(--act)">${dl==0?"اليوم":dl==1?"غداً":"بعد "+dl+" أيام"} · ${WDN[goals.rv]}</b></div></div>`},
-  start:()=>`<button class="btn" data-k="g0" style="font-size:16px;padding:18px;margin:0 0 14px;background:var(--tx);color:#0e1317;border-radius:18px">▶ ابدأ تمرين اليوم</button>`,
+  start:()=>`<button class="btn" data-k="g0" style="font-size:16px;padding:18px;margin:0 0 14px;background:var(--tx);color:var(--dk);border-radius:18px">▶ ابدأ تمرين اليوم</button>`,
   fq:()=>{const hr=new Date().getHours(),dm=hr<11?0:hr<16?1:hr<21?2:3,ML=["الفطور","الغداء","العشاء","وجبة خفيفة"];
   return `<div class="card"><h2>أضف طعاماً</h2><select id="qm">${ML.map((m,i)=>`<option ${i==dm?"selected":""}>${m}</option>`).join("")}</select><button class="btn" data-oa="1">+ إضافة طعام</button></div>`},
   friends:()=>perm.canView&&friends.length?fold("friends","إنجاز الأصدقاء اليوم",`<span class="mu">${friends.filter(f=>((f.ds||[]).find(x=>x.t==T0())||{}).g===1).length}/${friends.length} تمرنوا</span>`,friends.map(cardF).join("")):""};
@@ -530,6 +535,7 @@ function vSet(){
   const gr=(k,l,u)=>`<div class="li"><div style="flex:1"><div>${l}</div><div class="mu">${u}</div></div><input type="number" inputmode="decimal" style="width:76px" data-c="gv" data-g="${k}" value="${v[k]||""}"><button class="btn s ${on[k]?"on":""}" data-k="gt" data-g="${k}">${on[k]?"ظاهر":"مخفي"}</button></div>`;
   const tg=(k,l,u)=>`<div class="li"><div style="flex:1"><div>${l}</div><div class="mu">${u}</div></div><button class="btn s ${on[k]?"on":""}" data-k="gt" data-g="${k}">${on[k]?"ظاهر":"مخفي"}</button></div>`;
   shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>الإعدادات</h1><div class="sub">كل تعديل يُحفظ تلقائياً</div>
+  <div class="card"><h2>المظهر</h2><div class="row"><button class="btn s ${goals.th!="w"?"on":""}" data-k="th" data-v="d" style="padding:12px">داكن</button><button class="btn s ${goals.th=="w"?"on":""}" data-k="th" data-v="w" style="padding:12px">دافئ</button></div></div>
   <div class="card"><h2>يوم المراجعة الأسبوعية</h2><div class="mu" style="margin-bottom:8px">فيه يظهر متوسط وزنك، وتسجّل قياساتك، وتراجع أسبوعك. يظهر تنبيه في الرئيسية قبله بيوم وفيه.</div><select data-c="rv">${WDO.map(d=>`<option value="${d}" ${goals.rv==d?"selected":""}>${WDN[d]}</option>`).join("")}</select></div>
   <div class="card"><h2>أهدافي الأسبوعية</h2>${gr("gym","زيارات النادي","أيام في الأسبوع")}${gr("adh","الالتزام بالأكل","أيام في الأسبوع")}${gr("cardio","الكارديو","دقيقة في الأسبوع")}${gr("wlog","تسجيل الوزن","أيام في الأسبوع")}${gr("waist","الخصر المستهدف","سم (0 = بدون هدف)")}${tg("kcal","السعرات","الهدف من خطتك الغذائية: "+plan.kcal*7+" أسبوعياً")}${tg("pro","البروتين","الهدف من خطتك الغذائية: "+plan.p*7+" غ أسبوعياً")}</div>
   <div class="card"><h2>خطتي الغذائية اليومية</h2><div class="row"><div><label>سعرات</label><input id="pk" type="number" value="${plan.kcal}"></div><div><label>بروتين</label><input id="pp" type="number" value="${plan.p}"></div><div><label>كارب</label><input id="pc" type="number" value="${plan.c}"></div><div><label>دهون</label><input id="pf" type="number" value="${plan.f}"></div></div><div class="mu" style="margin-top:8px">السعرات الأسبوعية = ${plan.kcal*7}</div><button class="btn" data-k="sp">حفظ الخطة</button></div>
@@ -538,7 +544,7 @@ function vSet(){
   <div class="row"><button class="btn s ${w.on?"on":""}" data-k="gt" data-g="wt" style="margin-top:10px">${w.on?"ظاهر في الرئيسية":"مخفي"}</button><button class="btn s" data-k="wr" style="margin-top:10px">إعادة ضبط من الآن</button></div></div>
   <div class="card"><h2>ترتيب الرئيسية</h2>${g.ord.map((k,i)=>`<div class="li"><span>${SECN[k]}</span><div style="display:flex;gap:4px"><button class="btn s" data-k="ou" data-i="${i}">↑</button><button class="btn s" data-k="od" data-i="${i}">↓</button><button class="btn s ${g.hid[k]?"":"on"}" data-k="oh" data-v="${k}">${g.hid[k]?"مخفي":"ظاهر"}</button></div></div>`).join("")}</div>`);
   const ws=async()=>{if(!w.start&&w.target>0&&w.end&&wcur()){w.start=+f1(wcur());w.sd=T0()}await saveG();draw()};
-  act({bk:()=>go(ADM?"admin":"home"),gt:async s=>{if(s.g=="wt")w.on=w.on?0:1;else on[s.g]=on[s.g]?0:1;await saveG();draw()},
+  act({bk:()=>go(ADM?"admin":"home"),th:async s=>{setTh(s.v);await saveG();draw()},gt:async s=>{if(s.g=="wt")w.on=w.on?0:1;else on[s.g]=on[s.g]?0:1;await saveG();draw()},
     sp:async()=>{const q=i=>+$(i).value||0;plan={kcal:q("#pk"),p:q("#pp"),c:q("#pc"),f:q("#pf")};try{await setDoc(doc(db,`users/${U.uid}/settings/plan`),plan)}catch(e){warn()}draw()},
     wr:async()=>{if(!(w.target>0&&w.end)){alert("حدد الوزن المستهدف والموعد أولاً");return}if(!wcur()){alert("سجّل وزنك أولاً");return}
       if(!await ask("إعادة ضبط تتبع الوزن من الآن؟ يصبح وزنك الحالي نقطة البداية واليوم تاريخ البداية، ويبقى الهدف والموعد.","إعادة ضبط",true))return;w.start=+f1(wcur());w.sd=T0();await saveG();draw()},
@@ -625,7 +631,7 @@ function vFriends(){
 function vFriend(){
   const f=friends[frI];if(!f){go("friends");return}
   const ds=f.ds||[],l7=ds.slice(-7),has=k=>ds.some(x=>x[k]!==undefined),pr=f.priv||{};
-  const dots=ds.map(x=>`<div style="width:30px;text-align:center"><div style="height:26px;border-radius:7px;line-height:26px;font-size:12px;font-weight:700;background:${x.g===1?"#217a4d":"#222c35"};color:${x.g===1?"#fff":"var(--mu)"}">${x.g===1?"✓":"·"}</div><div class="mu" style="font-size:9px;margin-top:2px">${+x.t.slice(8)}</div></div>`).join("");
+  const dots=ds.map(x=>`<div style="width:30px;text-align:center"><div style="height:26px;border-radius:7px;line-height:26px;font-size:12px;font-weight:700;background:${x.g===1?"#217a4d":"var(--s2)"};color:${x.g===1?"#fff":"var(--mu)"}">${x.g===1?"✓":"·"}</div><div class="mu" style="font-size:9px;margin-top:2px">${+x.t.slice(8)}</div></div>`).join("");
   const ac={y:0,p:0,n:0};l7.forEach(x=>{if(x.a)ac[x.a]++});
   const kv=l7.filter(x=>x.k>0),cm=l7.reduce((a,x)=>a+(x.c||0),0);
   shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>${esc(f.name||"صديق")}</h1><div class="sub">عرض فقط · آخر تحديث ${f.upd?fmt(iso(new Date(f.upd))):"—"}</div>
@@ -669,7 +675,7 @@ function vAi(){
   const tx=aiText();
   shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>تحليل بالذكاء الاصطناعي</h1><div class="sub">انسخ الملخص والصقه في محادثة مع Claude</div>
   <button class="btn" data-k="cp">نسخ ملخص آخر 30 يوم</button><div class="mu" id="ms2" style="margin:8px 0;min-height:16px"></div>
-  <textarea id="tx" readonly style="width:100%;height:260px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:#0f151a;color:var(--tx);font:inherit;font-size:12px"></textarea>
+  <textarea id="tx" readonly style="width:100%;height:260px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--in);color:var(--tx);font:inherit;font-size:12px"></textarea>
   <a class="btn s" href="https://claude.ai/new" target="_blank" rel="noopener" style="margin-top:10px;text-decoration:none">فتح Claude</a>`);
   $("#tx").value=tx;
   act({bk:()=>go("home"),cp:async()=>{try{await navigator.clipboard.writeText(tx);$("#ms2").textContent="تم النسخ. افتح Claude والصقه ✓"}catch(e){$("#tx").select();$("#tx").setSelectionRange(0,99999);let ok=false;try{ok=document.execCommand("copy")}catch(x){}$("#ms2").textContent=ok?"تم النسخ. افتح Claude والصقه ✓":"حدد النص يدوياً وانسخه من المربع"}}});
@@ -744,7 +750,7 @@ function openAdd(slot){
       if(st.sv){meals.push({id:rid("m"),n,items:[{n,k,p,c,f}]});saveMeals()}put([{n,k,p,c,f}])}};
   R2()}
 async function itemMenu(x){const it=food.items[x];if(!it)return;
-  const a=await dlg(`<div class="dm">${esc(it.n)}<div class="mu" style="font-weight:400">${it.k} سعرة · ب ${it.p} ك ${it.c} د ${it.f}</div></div><button class="btn" data-d="ed" style="margin:0 0 8px">تعديل</button><button class="btn" data-d="rep" style="margin:0 0 8px;background:#222c35">تكرار الآن</button><button class="btn" data-d="sv" style="margin:0 0 8px;background:#222c35">حفظ في وجباتي</button>${it.m?`<button class="btn" data-d="sg" style="margin:0 0 8px;background:#222c35">حفظ كل «${esc(it.m)}» كوجبة</button>`:""}<button class="btn d" data-d="del" style="margin:0 0 8px">حذف</button><button class="btn s" data-d="0" style="width:100%">إغلاق</button>`);
+  const a=await dlg(`<div class="dm">${esc(it.n)}<div class="mu" style="font-weight:400">${it.k} سعرة · ب ${it.p} ك ${it.c} د ${it.f}</div></div><button class="btn" data-d="ed" style="margin:0 0 8px">تعديل</button><button class="btn" data-d="rep" style="margin:0 0 8px;background:var(--s2)">تكرار الآن</button><button class="btn" data-d="sv" style="margin:0 0 8px;background:var(--s2)">حفظ في وجباتي</button>${it.m?`<button class="btn" data-d="sg" style="margin:0 0 8px;background:var(--s2)">حفظ كل «${esc(it.m)}» كوجبة</button>`:""}<button class="btn d" data-d="del" style="margin:0 0 8px">حذف</button><button class="btn s" data-d="0" style="width:100%">إغلاق</button>`);
   if(a=="ed"){if(await editItem(it)){saveFood().catch(warn);draw()}}
   else if(a=="rep"){food.items.push({...it});saveFood().catch(warn);draw()}
   else if(a=="del"){food.items.splice(x,1);saveFood().catch(warn);draw()}
@@ -793,7 +799,7 @@ function login(msg,mode){mode=mode||"in";const up=mode=="up";
   <div style="width:100%;max-width:320px;text-align:right"><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="email" inputmode="email"><label>كلمة المرور</label><input id="pw" type="password" autocomplete="${up?"new-password":"current-password"}">
   <button class="btn" id="eb">${up?"إنشاء حساب":"دخول"}</button>
   <p class="mu" style="text-align:center"><a id="sw" style="color:var(--act);cursor:pointer">${up?"لدي حساب":"إنشاء حساب جديد"}</a> · <a id="fp" style="color:var(--act);cursor:pointer">نسيت كلمة المرور</a></p>
-  <p class="mu" style="text-align:center">أو</p><button class="btn" id="gb" style="background:#222c35">الدخول بحساب Google</button></div><p class="mu" id="ms">${esc(msg||"")}</p></div>`;
+  <p class="mu" style="text-align:center">أو</p><button class="btn" id="gb" style="background:var(--s2)">الدخول بحساب Google</button></div><p class="mu" id="ms">${esc(msg||"")}</p></div>`;
   const say=t=>$("#ms").textContent=t,E=()=>$("#em").value.trim(),P=()=>$("#pw").value;
   $("#sw").onclick=()=>login("",up?"in":"up");
   $("#eb").onclick=async()=>{if(!E()){say("اكتب البريد.");return}try{if(up){const c=await createUserWithEmailAndPassword(auth,E(),P());await sendEmailVerification(c.user)}else await signInWithEmailAndPassword(auth,E(),P())}catch(e){say(ERR[e.code]||"تعذر الدخول: "+(e.code||""))}};

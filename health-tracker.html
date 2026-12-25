@@ -84,7 +84,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const ADMIN="azooozi1323@gmail.com",VER="3.5.1"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
+const ADMIN="azooozi1323@gmail.com",VER="3.5.2"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -144,7 +144,7 @@ function shell(body){
   const nav=ks.map(k=>`<a class="${({meals:"food",set:"admin",pedit:"train",cpick:"train",plans:"train",lib:"train",wk:"train",cw:"train",tset:"train",hist:"train",cardio:"train",wsum:"home",ai:"home",fr:"friends"}[page]||page)==k?"on":""}" data-p="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${k=="admin"&&!ADM?"الإعدادات":NAME[k]}</a>`).join("");
   R.innerHTML=`<div class="app"><nav>${nav}<a style="margin-top:20px;font-size:10px;font-weight:600;opacity:.6;cursor:default">نسخة ${VER}</a><a id="out" style="margin-top:4px">خروج</a></nav><main><div class="logo">ABU <b>HAKEEM</b></div>${body}</main></div>`;
   document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>{if(a.dataset.p=="lib")pick=null;if(a.dataset.p=="train")tmode=null;if(a.dataset.p=="plans")pcat=null;go(a.dataset.p=="admin"&&!ADM?"set":a.dataset.p)});
-  $("#out").onclick=()=>signOut(auth);enh();bindMeals();
+  $("#out").onclick=logout;enh();bindMeals();
 }
 function enh(){document.querySelectorAll("main select").forEach(s=>{if(s.dataset.e)return;s.dataset.e=1;s.style.display="none";const d=document.createElement("div");d.className="sel";d.style.marginBottom=s.style.marginBottom;d.innerHTML=`<span>${esc(s.options[s.selectedIndex]?s.options[s.selectedIndex].text:"")}</span><i>⌄</i>`;d.onclick=()=>openSel(s,d);s.after(d)})}
 function openSel(s,d){const o=document.createElement("div");o.className="dlg";o.style.cssText="align-items:flex-end;padding:0;z-index:60";
@@ -154,7 +154,7 @@ function openSel(s,d){const o=document.createElement("div");o.className="dlg";o.
 function vMore(){
   const it=[["meas","القياسات"],["lib","مكتبة التمارين"],["friends","الأصدقاء"],["cardio","الكارديو والنادي"],["wsum","ملخص الأسبوع"],["ai","تحليل بالذكاء الاصطناعي"]].concat(ADM?[["admin","الإدارة"]]:[]);
   shell(`<h1>المزيد</h1><div class="sub">${esc(U.email||"")}</div>${it.map(([k,l])=>`<div class="card ex" data-k="g" data-v="${k}"><b style="flex:1">${l}</b><span class="mu">‹</span></div>`).join("")}<button class="btn d" data-k="lo">تسجيل خروج</button>`);
-  act({g:s=>{if(s.v=="lib")pick=null;if(s.v=="cardio")cdate=T0();if(s.v=="wsum")wsd=T0();go(s.v)},lo:()=>signOut(auth)});
+  act({g:s=>{if(s.v=="lib")pick=null;if(s.v=="cardio")cdate=T0();if(s.v=="wsum")wsd=T0();go(s.v)},lo:logout});
 }
 let nop={};
 function dlg(h){return new Promise(r=>{const o=document.createElement("div");o.className="dlg";o.innerHTML=`<div class="dbox">${h}</div>`;document.body.appendChild(o);const i=o.querySelector("input"),c=v=>{o.remove();r(v)};
@@ -855,5 +855,9 @@ async function start(){const u=auth.currentUser;U=u;const em=(u.email||"").toLow
   if(!ADM){try{const s=await getDoc(doc(db,"allowed",em));if(!s.exists()||!s.data().active){denied();return}perm={canShare:s.data().canShare!==false,canView:s.data().canView!==false}}catch(e){denied();return}}
   try{await load()}catch(e){R.innerHTML='<div class="center"><p>تعذر تحميل البيانات. تأكد من الاتصال وقواعد Firestore.</p></div>';return}
   syncShare();go("home")}
-onAuthStateChanged(auth,u=>{U=u;if(!u){login();return}if(!u.emailVerified){verify();return}start()});
+async function logout(){for(let i=0;i<30&&pend&&navigator.onLine;i++)await new Promise(r=>setTimeout(r,100));
+  if(pend&&!await ask("آخر ما سجّلته لم يُحفظ بعد بسبب الاتصال، وسيضيع إذا خرجت الآن. هل تريد الخروج؟","خروج"))return;signOut(auth)}
+/* عند الخروج أو تبديل الحساب تبدأ الصفحة من جديد، حتى لا تبقى بيانات حساب لحساب آخر */
+let lastU=null;
+onAuthStateChanged(auth,u=>{if(lastU&&(u?u.uid!=lastU:navigator.onLine)){pend=0;location.reload();return}if(u)lastU=u.uid;clearTimeout(stT);U=u;if(!u){login();return}if(!u.emailVerified){verify();return}start()});
 </script></body></html>

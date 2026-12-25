@@ -170,12 +170,16 @@ async function load(){
   shareDoc=shS&&shS.exists()?shS.data():null;meals=mlS.exists()?(mlS.data().list||[]):[];
   plans=[];plS.forEach(d=>{const x=d.data();plans.push({id:d.id,...x,days:(x.days||[]).map(y=>({...y,ex:y.ex||[]}))})});
 }
-async function loadFood(d){const s=await getDoc(doc(db,`users/${U.uid}/food/${d}`));food=s.exists()?s.data():{items:[]};if(!food.items)food.items=[];foods[d]=food}
+/* التاريخ والأكل يتغيران معاً بعد نجاح التحميل فقط، حتى لا يُحفظ أكل يوم فوق يوم آخر */
+let fseq=0,fto="";
+async function loadFood(d){const n=++fseq,s=await getDoc(doc(db,`users/${U.uid}/food/${d}`));if(n!=fseq)return false;const x=s.exists()?s.data():{items:[]};if(!x.items)x.items=[];foods[d]=x;food=x;date=d;return true}
+async function foodDay(k){const d=addD(fto||date,k);if(d>T0())return;fto=d;const n=fseq+1;
+  try{if(await loadFood(d)){fto="";draw()}}catch(e){if(n==fseq){fto="";alert("تعذر التحميل، تأكد من الاتصال")}}}
 const tot=()=>food.items.reduce((a,i)=>({k:a.k+i.k,p:a.p+i.p,c:a.c+i.c,f:a.f+i.f}),{k:0,p:0,c:0,f:0});
 let meals=[],mEd=null,mult=1;
 let flt=0;
 async function go(p){
-  inf=null;try{if(p=="home"){date=T0();if(foods[date])food=foods[date];else await loadFood(date);if(Date.now()-flt>6e4){flt=Date.now();loadFriends().then(()=>{if(page=="home")draw()})}}if(p=="friends"){await loadFriends()}if(p=="admin")await loadMembers();
+  inf=null;fseq++;fto="";try{if(p=="home"){const d=T0();if(foods[d]){date=d;food=foods[d]}else if(!await loadFood(d))return;if(Date.now()-flt>6e4){flt=Date.now();loadFriends().then(()=>{if(page=="home")draw()})}}if(p=="friends"){await loadFriends()}if(p=="admin")await loadMembers();
     if(["train","plans","pedit","wk","hist","cw"].includes(p))await loadLogs()}catch(e){alert("تعذر التحميل، تأكد من الاتصال");return}
   page=p;document.body.classList.add("an");clearTimeout(window._an);window._an=setTimeout(()=>document.body.classList.remove("an"),2000);draw();scrollTo(0,0);
   if((p=="lib"||p=="wk")&&!LIB){await loadLib();if(page==p)draw()}}
@@ -216,8 +220,8 @@ function vFood(){
   <div class="card"><h2>إضافة طعام</h2><label>الوجبة</label><select id="fm">${ML.map((m,i)=>`<option ${i==DM?"selected":""}>${m}</option>`).join("")}</select><button class="btn" data-oa="1">+ إضافة طعام</button><div class="mu" style="margin-top:8px;text-align:center">من وجباتي المحفوظة أو الأخيرة أو طعام جديد</div></div>
   <a class="lk" id="gm">⚙ إدارة وجباتي المحفوظة</a><br><a class="lk" id="gps">⚙ تعديل خطتي الغذائية من الإعدادات</a>`);
   document.querySelectorAll("[data-adh]").forEach(b=>b.onclick=async()=>{food.adh=food.adh==b.dataset.adh?"":b.dataset.adh;saveFood().catch(warn);draw()});
-  $("#pv").onclick=async()=>{date=addD(date,-1);await loadFood(date);draw()};
-  $("#nx").onclick=async()=>{if(date>=T0())return;date=addD(date,1);await loadFood(date);draw()};
+  $("#pv").onclick=()=>foodDay(-1);
+  $("#nx").onclick=()=>foodDay(1);
   document.querySelectorAll("[data-x]").forEach(a=>a.onclick=async()=>{food.items.splice(+a.dataset.x,1);saveFood().catch(warn);draw()});
   $("#gps").onclick=()=>go("set");$("#gm").onclick=()=>{md=null;mEd=null;go("meals")};
   document.querySelectorAll("[data-e]").forEach(a=>a.onclick=()=>itemMenu(+a.dataset.e));
@@ -748,7 +752,7 @@ const mset=(it,m)=>({n:it.n,k:Math.round(it.k*m),p:r1(it.p*m),c:r1(it.c*m),f:r1(
 const msum=m=>m.items.reduce((a,i)=>({n:m.n,k:a.k+(+i.k||0),p:a.p+(+i.p||0),c:a.c+(+i.c||0),f:a.f+(+i.f||0)}),{n:m.n,k:0,p:0,c:0,f:0});
 const qtyBar=q=>`<div class="chips" style="flex-wrap:wrap;overflow:visible;margin:0 0 8px;padding:0"><span class="mu" style="align-self:center">الكمية:</span>${[["0.5","½"],["1","×1"],["1.5","×1.5"],["2","×2"]].map(([v,l])=>`<a class="chip ${+v==q?"on":""}" data-oq="${v}">${l}</a>`).join("")}<input data-oc="1" type="number" step="0.25" inputmode="decimal" placeholder="رقم آخر" value="${[0.5,1,1.5,2].includes(q)?"":q}" style="width:100px;padding:9px"></div>`;
 function bindMeals(){document.querySelectorAll("[data-oa]").forEach(a=>a.onclick=()=>openAdd(($("#qm")||$("#fm")||{}).value||"الفطور"))}
-function openAdd(slot){
+function openAdd(slot){fseq++;fto="";
   const st={tab:"m",q:1,f:{n:"",k:"",p:"",c:"",f:""},sv:0},o=document.createElement("div");
   o.className="dlg";o.style.cssText="align-items:flex-end;padding:0;z-index:45";document.body.appendChild(o);
   const close=()=>o.remove(),put=items=>{items.forEach(i=>food.items.push({n:i.n,p:i.p,c:i.c,f:i.f,k:i.k,m:slot}));close();saveFood().catch(warn);draw()};
@@ -772,7 +776,7 @@ function openAdd(slot){
     else if(a=="go"){const g=k=>+st.f[k]||0,n=(st.f.n||"").trim();if(!n){alert("اكتب اسم الطعام");return}const p=g("p"),c=g("c"),f=g("f");let k=g("k");if(!k)k=Math.round(4*p+4*c+9*f);if(!(k>0)){alert("اكتب السعرات أو البروتين والكارب والدهون");return}
       if(st.sv){meals.push({id:rid("m"),n,items:[{n,k,p,c,f}]});saveMeals()}put([{n,k,p,c,f}])}};
   R2()}
-async function itemMenu(x){const it=food.items[x];if(!it)return;
+async function itemMenu(x){const it=food.items[x];if(!it)return;fseq++;fto="";
   const a=await dlg(`<div class="dm">${esc(it.n)}<div class="mu" style="font-weight:400">${it.k} سعرة · ب ${it.p} ك ${it.c} د ${it.f}</div></div><button class="btn" data-d="ed" style="margin:0 0 8px">تعديل</button><button class="btn" data-d="rep" style="margin:0 0 8px;background:var(--s2)">تكرار الآن</button><button class="btn" data-d="sv" style="margin:0 0 8px;background:var(--s2)">حفظ في وجباتي</button>${it.m?`<button class="btn" data-d="sg" style="margin:0 0 8px;background:var(--s2)">حفظ كل «${esc(it.m)}» كوجبة</button>`:""}<button class="btn d" data-d="del" style="margin:0 0 8px">حذف</button><button class="btn s" data-d="0" style="width:100%">إغلاق</button>`);
   if(a=="ed"){if(await editItem(it)){saveFood().catch(warn);draw()}}
   else if(a=="rep"){food.items.push({...it});saveFood().catch(warn);draw()}

@@ -75,15 +75,16 @@ body.an .bar i{animation:bgr 1.2s ease-out}
 .ck{width:44px;height:44px;line-height:44px;border-radius:12px}.ck.on{background:var(--act);color:var(--dk);animation:pop .3s ease-out}
 @keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
 .en{direction:ltr;text-align:right;font-size:11px;color:var(--mu);margin-top:1px;word-break:break-word;-webkit-user-select:text;user-select:text}
+#net{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:536px;margin:0 auto;z-index:70;pointer-events:none;background:var(--dnb);color:var(--rd);border:1px solid var(--rd);border-radius:14px;padding:12px;font-size:13px;font-weight:600;line-height:1.6;text-align:center}#net.ok{background:var(--upb);color:var(--gr);border-color:var(--gr)}
 </style></head><body>
 <div id="root"></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,deleteDoc,collection,getDocs,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const ADMIN="azooozi1323@gmail.com",VER="3.5";
+const ADMIN="azooozi1323@gmail.com",VER="3.5.1"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -93,6 +94,18 @@ const addD=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);retu
 const wkS=s=>addD(s,-((new Date(s+"T12:00:00").getDay()+1)%7));
 const fmt=s=>new Date(s+"T12:00:00").toLocaleDateString("ar",{day:"numeric",month:"long"});
 const f1=x=>(Math.round(x*10)/10).toString();
+/* تنبيه الاتصال: Firebase لا يعطي خطأ عند انقطاع النت بل ينتظر، فنتابع ما لم يصل بعد */
+let pend=0,late=false,nbad=false,nokT=null;
+const track=p=>{pend++;const t=setTimeout(()=>{late=true;netBar()},4000);
+  p.catch(()=>{nbad=true}).then(()=>{clearTimeout(t);pend--;if(!pend){const ok=late&&!nbad;late=false;nbad=false;netBar(ok)}});if(!navigator.onLine)late=true;netBar();return p};
+const setDoc=(...a)=>track(setDoc0(...a)),deleteDoc=(...a)=>track(deleteDoc0(...a));
+function netBar(ok){const off=!navigator.onLine,w=pend&&(late||off);let b=$("#net");clearTimeout(nokT);
+  if(!off&&!w&&!ok){if(b)b.remove();return}
+  if(!b){b=document.createElement("div");b.id="net";b.setAttribute("role","status");document.body.appendChild(b)}
+  b.className=ok?"ok":"";b.textContent=w?"⚠ لم يُحفظ آخر ما سجّلته بسبب الاتصال. لا تغلق الصفحة، سيُحفظ عند رجوع النت.":ok?"✓ تم حفظ كل ما سجّلته":"⚠ لا يوجد اتصال بالإنترنت. لن يُحفظ ما تسجّله حتى يرجع.";
+  if(ok)nokT=setTimeout(()=>netBar(),4000)}
+addEventListener("offline",()=>{if(pend)late=true;netBar()});addEventListener("online",()=>netBar());
+addEventListener("beforeunload",e=>{if(pend){e.preventDefault();e.returnValue=""}});
 let U=null,ADM=false,page="home",date=iso(new Date()),days={},plan={kcal:2200,p:160,c:230,f:70},food={items:[]},members=[];
 const T0=()=>iso(new Date());
 const DG={on:{gym:1,kcal:1,pro:1,adh:1,cardio:1,wlog:1,waist:0},v:{gym:4,cardio:150,adh:5,wlog:5,waist:0},wt:{on:1,target:0,start:0,sd:"",end:""},ord:["rings","wq","start","fq","friends"],hid:{},rv:5,th:"d"};

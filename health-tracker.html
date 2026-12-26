@@ -144,7 +144,7 @@ const NAME={home:"الرئيسية",weight:"الوزن",food:"الأكل",train:
 const SUBP=["lib","cardio","wsum","ai"];let mbk="";
 function shell(body){
   const ks=["home","weight","train","food","meas","report","friends","admin","more"],sel=mbk&&SUBP.includes(page)?mbk:"";
-  const nav=ks.map(k=>`<a class="${(sel||{meals:"food",set:"admin",pedit:"train",cpick:"train",plans:"train",lib:"train",wk:"train",cw:"train",tset:"train",hist:"train",cardio:"train",wsum:"home",ai:"home",fr:"friends"}[page]||page)==k?"on":""}" data-p="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${k=="admin"&&!ADM?"الإعدادات":NAME[k]}</a>`).join("");
+  const nav=ks.map(k=>`<a class="${(sel||{wtrash:"weight",meals:"food",set:"admin",pedit:"train",cpick:"train",plans:"train",lib:"train",wk:"train",cw:"train",tset:"train",hist:"train",cardio:"train",wsum:"home",ai:"home",fr:"friends"}[page]||page)==k?"on":""}" data-p="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${k=="admin"&&!ADM?"الإعدادات":NAME[k]}</a>`).join("");
   R.innerHTML=`<div class="app"><nav>${nav}<a style="margin-top:20px;font-size:10px;font-weight:600;opacity:.6;cursor:default">نسخة ${VER}</a><a id="out" style="margin-top:4px">خروج</a></nav><main><div class="logo">ABU <b>HAKEEM</b></div>${body}</main></div>`;
   document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>{if(a.dataset.p=="lib")pick=null;if(a.dataset.p=="train")tmode=null;if(a.dataset.p=="plans")pcat=null;go(a.dataset.p=="admin"&&!ADM?"set":a.dataset.p)});
   $("#out").onclick=logout;enh();bindMeals();
@@ -176,7 +176,7 @@ function tag(d){if(d==null)return "";const r=Math.round(d*10)/10;return r<0?`<sp
 
 async function load(){
   const C=n=>getDocs(collection(db,`users/${U.uid}/${n}`)),S1=n=>getDoc(doc(db,`users/${U.uid}/settings/${n}`)),O=(q,o)=>{q.forEach(d=>o[d.id]=d.data());return o};
-  const [dS,pS,gS,fS,eS,cS,mS,wS,plS,shS,mlS]=await Promise.all([C("days"),S1("plan"),S1("goals"),C("food"),S1("exlib"),C("cardio"),C("meas"),C("wlog"),C("plans"),getDoc(doc(db,`share/${U.uid}`)).catch(()=>null),S1("meals")]);
+  const [dS,pS,gS,fS,eS,cS,mS,wS,plS,shS,mlS,tS]=await Promise.all([C("days"),S1("plan"),S1("goals"),C("food"),S1("exlib"),C("cardio"),C("meas"),C("wlog"),C("plans"),getDoc(doc(db,`share/${U.uid}`)).catch(()=>null),S1("meals"),C("trash")]);trash=O(tS,{});
   days=O(dS,{});if(pS.exists())plan={...plan,...pS.data()};
   if(gS.exists()){const x=gS.data();goals={...DG,...x,on:{...DG.on,...x.on},v:{...DG.v,...x.v},wt:{...DG.wt,...x.wt},hid:{...x.hid},ord:(x.ord&&x.ord.includes("wq"))?[...x.ord.filter(k=>DG.ord.includes(k)),...DG.ord.filter(k=>!x.ord.includes(k))]:DG.ord.slice()}}
   setTh(goals.th);
@@ -200,10 +200,31 @@ async function go(p){
   page=p;document.body.classList.add("an");clearTimeout(window._an);window._an=setTimeout(()=>document.body.classList.remove("an"),2000);draw();scrollTo(0,0);
   if((p=="lib"||p=="wk")&&!LIB){await loadLib();if(page==p)draw()}}
 async function loadMembers(){members=[];(await getDocs(collection(db,"allowed"))).forEach(d=>members.push({e:d.id,...d.data()}))}
-function draw(){const y=window.scrollY;({home:vHome,set:vSet,weight:vWeight,food:vFood,admin:vAdmin,train:vTrain,plans:vPlans,pedit:vPEdit,report:vReport,meals:vMeals,lib:vLib,wk:vWk,hist:vHist,meas:vMeas,cardio:vCardio,wsum:vWsum,friends:vFriends,fr:vFriend,ai:vAi,more:vMore,tset:vTSet,cw:vCw,cpick:vCPick})[page]();window.scrollTo(0,y)}
+function draw(){const y=window.scrollY;({home:vHome,set:vSet,weight:vWeight,food:vFood,admin:vAdmin,train:vTrain,plans:vPlans,pedit:vPEdit,report:vReport,meals:vMeals,lib:vLib,wk:vWk,hist:vHist,meas:vMeas,cardio:vCardio,wsum:vWsum,friends:vFriends,fr:vFriend,ai:vAi,more:vMore,wtrash:vTrash,tset:vTSet,cw:vCw,cpick:vCPick})[page]();window.scrollTo(0,y)}
 
 function weeks(){const m={};for(const[k,v]of Object.entries(days))if(v.w>0){const s=rvS(k);(m[s]=m[s]||[]).push(v.w)}
   const t=T0();return Object.keys(m).sort().map(s=>({s,e:addD(s,6),n:m[s].length,a:m[s].reduce((x,y)=>x+y)/m[s].length,done:addD(s,6)<=t}))}
+/* سجل المحذوف: الوزن ينتقل إليه مع حذفه في عملية واحدة، فلا يضيع أحدهما دون الآخر */
+let trash={};
+const fmtY=d=>fmt(d)+(d.slice(0,4)==T0().slice(0,4)?"":" "+d.slice(0,4));
+const trRef=id=>doc(db,`users/${U.uid}/trash/${id}`);
+function toTrash(b,d){const at=Date.now(),id=rid(d+"_"+at+"_"),x={k:"w",d,w:days[d].w,at};trash[id]=x;b.set(trRef(id),x)}
+function putW(b,d,w){const o={...days[d]},ref=doc(db,`users/${U.uid}/days/${d}`);delete o.w;if(w)o.w=w;
+  if(Object.keys(o).length){days[d]=o;b.set(ref,o)}else{delete days[d];b.delete(ref)}}
+async function wTx(d,fn){const od=days[d],ot={...trash},b=writeBatch(db),re=()=>{if(page=="weight"||page=="wtrash")draw()};fn(b);const nt={...trash};re();
+  try{await track(b.commit());touch()}catch(e){if(od)days[d]=od;else delete days[d];
+    for(const k in nt)if(!ot[k])delete trash[k];for(const k in ot)if(!nt[k])trash[k]=ot[k];re();alert("تعذر الحفظ، ولم يتغير شيء")}}
+function vTrash(){
+  const L=Object.entries(trash).sort((a,b)=>b[1].at-a[1].at);
+  shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>سجل المحذوف</h1><div class="sub">الأوزان المحذوفة تبقى هنا حتى تسترجعها أو تحذفها نهائياً</div>
+  ${L.map(([id,x])=>`<div class="card"><div class="li" style="border:0;padding-top:0"><div><b>وزن ${fmtY(x.d)}</b><div class="mu">حُذف في ${fmtY(iso(new Date(x.at)))}</div></div><b style="font-size:18px">${f1(x.w)} كغ</b></div><div class="row"><button class="btn s on" data-k="rs" data-i="${esc(id)}">استرجاع</button><button class="btn s d" data-k="rm" data-i="${esc(id)}">حذف نهائي</button></div></div>`).join("")||'<div class="card"><div class="mu">لا يوجد شيء محذوف</div></div>'}`);
+  act({bk:()=>go("weight"),
+    rs:async s=>{const x=trash[s.i];if(!x)return;const c=(days[x.d]||{}).w;
+      if(c>0&&!await ask(`يوجد وزن مسجّل ليوم ${fmtY(x.d)} (${f1(c)} كغ). استبداله بـ ${f1(x.w)} كغ؟ الوزن الحالي ينتقل إلى سجل المحذوف.`,"استبدال",true))return;
+      if(trash[s.i])wTx(x.d,b=>{if((days[x.d]||{}).w>0)toTrash(b,x.d);putW(b,x.d,x.w);delete trash[s.i];b.delete(trRef(s.i))})},
+    rm:async s=>{const x=trash[s.i];if(!x||!await ask(`حذف وزن ${fmtY(x.d)} (${f1(x.w)} كغ) نهائياً؟ لا يمكن التراجع بعدها.`,"حذف نهائي"))return;
+      wTx(x.d,b=>{delete trash[s.i];b.delete(trRef(s.i))})}});
+}
 let wtd=""; /* اليوم المختار في صفحة الوزن؛ الفارغ يعني اليوم الحالي */
 function vWeight(){
   const W=weeks(),dn=W.filter(x=>x.done),cur=W.find(x=>!x.done),sd=wtd||T0(),td=(days[sd]||{}).w||"";
@@ -213,17 +234,14 @@ function vWeight(){
   let svg="";if(v.length>1){const mn=Math.min(...v)-.5,mx=Math.max(...v)+.5;svg=`<svg viewBox="0 0 300 80" width="100%"><polyline fill="none" stroke="var(--act)" stroke-width="2.5" points="${v.map((x,i)=>(8+i*(284/(v.length-1))).toFixed(1)+","+(72-(x-mn)/(mx-mn)*64).toFixed(1)).join(" ")}"/></svg>`}
   shell(`<h1>الوزن</h1><div class="sub">${fmt(T0())}</div>
   <div class="warn">تنبيه: سجّل وزنك أول اليوم، بعد الاستيقاظ وقبل الأكل والشرب.</div>
-  <div class="card"><label>التاريخ (اختر يوماً سابقاً لإضافة وزنه أو تصحيحه)</label><input id="wd" type="date" max="${T0()}" value="${sd}"><label>${sd==T0()?"وزن اليوم":"وزن "+fmt(sd)} (كغ)</label><input id="w" type="number" step="0.1" inputmode="decimal" value="${td}"><div class="mu" style="margin-top:8px">${td?`المسجّل لهذا اليوم: ${f1(td)} كغ`:"لا يوجد وزن مسجّل لهذا اليوم"}</div><button class="btn" id="sv">حفظ الوزن</button>${td?`<button class="btn d" id="dw">حذف وزن ${sd==T0()?"اليوم":fmt(sd)}</button>`:""}</div>
+  <div class="card"><label>التاريخ (اختر يوماً سابقاً لإضافة وزنه أو تصحيحه)</label><input id="wd" type="date" max="${T0()}" value="${sd}"><label>${sd==T0()?"وزن اليوم":"وزن "+fmt(sd)} (كغ)</label><input id="w" type="number" step="0.1" inputmode="decimal" value="${td}"><div class="mu" style="margin-top:8px">${td?`المسجّل لهذا اليوم: ${f1(td)} كغ`:"لا يوجد وزن مسجّل لهذا اليوم"}</div><button class="btn" id="sv">حفظ الوزن</button>${td?`<button class="btn d" id="dw">حذف وزن ${sd==T0()?"اليوم":fmt(sd)}</button>`:""}<div style="margin-top:8px"><a class="lk" id="wtr">سجل المحذوف (${Object.keys(trash).length})</a></div></div>
   <div class="card"><div class="st"><div><span>متوسط آخر أسبوع مكتمل</span><b>${last?f1(last.a):"—"}</b></div><div><span>التغير</span><b>${last&&prev?f1(last.a-prev.a):"—"}</b></div><div><span>أدنى</span><b>${all.length?f1(Math.min(...all)):"—"}</b></div><div><span>أعلى</span><b>${all.length?f1(Math.max(...all)):"—"}</b></div></div>
   <div class="mu" style="margin-top:10px">${cur?`الأسبوع الحالي: ${cur.n} أيام مسجلة. يظهر متوسط الأسبوع في يوم المراجعة (${WDN[goals.rv]}).`:"ابدأ بتسجيل وزنك اليوم."}</div></div>
   ${svg?`<div class="card">${svg}</div>`:""}
   <div class="card"><h2>الأسابيع المكتملة</h2>${dn.slice().reverse().slice(0,8).map((x,i,a)=>`<div class="li"><span class="mu">${fmt(x.s)} - ${fmt(x.e)}</span><b>${f1(x.a)}</b>${a[i+1]?tag(x.a-a[i+1].a):""}</div>`).join("")||'<div class="mu">لا يوجد أسبوع مكتمل بعد</div>'}</div>`);
   $("#wd").onchange=e=>{const d=e.target.value;if(d>T0())alert("لا يمكن اختيار يوم قادم");wtd=d&&d<T0()?d:"";draw()};
-  /* يحذف اليوم المعروض وقت الضغط، ويرجع الوزن إذا رفض الخادم الحذف */
-  if(td)$("#dw").onclick=async()=>{if(!await ask(`حذف وزن ${fmt(sd)} (${f1(td)} كغ)؟ لا يمكن التراجع.`))return;
-    const old=days[sd],{w,...o}=old||{},ref=doc(db,`users/${U.uid}/days/${sd}`),more=Object.keys(o).length;
-    if(more)days[sd]=o;else delete days[sd];if(page=="weight")draw();
-    try{await(more?setDoc(ref,o):deleteDoc(ref));touch()}catch(e){days[sd]=old;if(page=="weight")draw();alert("تعذر الحذف")}};
+  if(td)$("#dw").onclick=async()=>{if(await ask(`حذف وزن ${fmtY(sd)} (${f1(td)} كغ)؟ ينتقل إلى سجل المحذوف، ويمكنك استرجاعه منه.`)&&days[sd])wTx(sd,b=>{toTrash(b,sd);putW(b,sd,null)})};
+  $("#wtr").onclick=()=>go("wtrash");
   $("#sv").onclick=async()=>{const w=+$("#w").value,d=wtd||T0();if(!(w>0)){alert("اكتب الوزن");return}
     days[d]={...(days[d]||{}),w};try{await setDoc(doc(db,`users/${U.uid}/days/${d}`),days[d]);touch();if(page=="weight")draw()}catch(e){alert("تعذر الحفظ")}};
 }

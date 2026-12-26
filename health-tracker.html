@@ -84,7 +84,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const ADMIN="azooozi1323@gmail.com",VER="3.5.5"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
+const ADMIN="azooozi1323@gmail.com",VER="3.5.6"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -140,9 +140,11 @@ function goalsCard(op){const ws=wkS(T0()),S=wkStat(ws),ds=Array.from({length:7},
 
 const IC={report:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>',home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',weight:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 10a4 4 0 018 0M12 10l2-2"/>',food:'<path d="M7 3v8a2 2 0 004 0V3M9 11v10M17 3c-2 2-2 8 0 9v9"/>',train:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',lib:'<path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/>',plans:'<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>',meas:'<path d="M4 17L17 4l3 3L7 20zM9 11l2 2M12 8l2 2"/>',friends:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-5.5 6-5.5s6 2 6 5.5M16 14.5c3 0 5 1.8 5 4.5"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',admin:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/>'};
 const NAME={home:"الرئيسية",weight:"الوزن",food:"الأكل",train:"التمارين",plans:"الخطط",lib:"المكتبة",meas:"القياسات",friends:"الأصدقاء",admin:"الإدارة",report:"التقرير",more:"المزيد"};
+/* صفحات تُفتح من «المزيد» أو «التقرير»، وزر الرجوع يعيدك إلى حيث كنت */
+const SUBP=["lib","cardio","wsum","ai"];let mbk="";
 function shell(body){
-  const ks=["home","weight","train","food","meas","report","friends","admin"];
-  const nav=ks.map(k=>`<a class="${({meals:"food",set:"admin",pedit:"train",cpick:"train",plans:"train",lib:"train",wk:"train",cw:"train",tset:"train",hist:"train",cardio:"train",wsum:"home",ai:"home",fr:"friends"}[page]||page)==k?"on":""}" data-p="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${k=="admin"&&!ADM?"الإعدادات":NAME[k]}</a>`).join("");
+  const ks=["home","weight","train","food","meas","report","friends","admin","more"],sel=mbk&&SUBP.includes(page)?mbk:"";
+  const nav=ks.map(k=>`<a class="${(sel||{meals:"food",set:"admin",pedit:"train",cpick:"train",plans:"train",lib:"train",wk:"train",cw:"train",tset:"train",hist:"train",cardio:"train",wsum:"home",ai:"home",fr:"friends"}[page]||page)==k?"on":""}" data-p="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${k=="admin"&&!ADM?"الإعدادات":NAME[k]}</a>`).join("");
   R.innerHTML=`<div class="app"><nav>${nav}<a style="margin-top:20px;font-size:10px;font-weight:600;opacity:.6;cursor:default">نسخة ${VER}</a><a id="out" style="margin-top:4px">خروج</a></nav><main><div class="logo">ABU <b>HAKEEM</b></div>${body}</main></div>`;
   document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>{if(a.dataset.p=="lib")pick=null;if(a.dataset.p=="train")tmode=null;if(a.dataset.p=="plans")pcat=null;go(a.dataset.p=="admin"&&!ADM?"set":a.dataset.p)});
   $("#out").onclick=logout;enh();bindMeals();
@@ -153,9 +155,9 @@ function openSel(s,d){const o=document.createElement("div");o.className="dlg";o.
   document.body.appendChild(o);
   o.onclick=e=>{const t=e.target.closest(".opt");if(t){s.selectedIndex=+t.dataset.i;d.firstChild.textContent=s.options[s.selectedIndex].text;s.dispatchEvent(new Event("input",{bubbles:true}));s.dispatchEvent(new Event("change",{bubbles:true}))}if(t||e.target==o)o.remove()}}
 function vMore(){
-  const it=[["meas","القياسات"],["lib","مكتبة التمارين"],["friends","الأصدقاء"],["cardio","الكارديو والنادي"],["wsum","ملخص الأسبوع"],["ai","تحليل بالذكاء الاصطناعي"]].concat(ADM?[["admin","الإدارة"]]:[]);
+  const it=[["ai","تحليل بالذكاء الاصطناعي"],["wsum","ملخص الأسبوع"],["cardio","الكارديو والنادي"],["lib","مكتبة التمارين"]];
   shell(`<h1>المزيد</h1><div class="sub">${esc(U.email||"")}</div>${it.map(([k,l])=>`<div class="card ex" data-k="g" data-v="${k}"><b style="flex:1">${l}</b><span class="mu">‹</span></div>`).join("")}<button class="btn d" data-k="lo">تسجيل خروج</button>`);
-  act({g:s=>{if(s.v=="lib")pick=null;if(s.v=="cardio")cdate=T0();if(s.v=="wsum")wsd=T0();go(s.v)},lo:logout});
+  act({g:s=>{if(s.v=="lib")pick=null;if(s.v=="cardio")cdate=T0();if(s.v=="wsum")wsd=T0();mbk="more";go(s.v)},lo:logout});
 }
 let nop={};
 function dlg(h){return new Promise(r=>{const o=document.createElement("div");o.className="dlg";o.innerHTML=`<div class="dbox">${h}</div>`;document.body.appendChild(o);const i=o.querySelector("input"),c=v=>{o.remove();r(v)};
@@ -193,7 +195,7 @@ const tot=()=>food.items.reduce((a,i)=>({k:a.k+i.k,p:a.p+i.p,c:a.c+i.c,f:a.f+i.f
 let meals=[],mEd=null,mult=1;
 let flt=0;
 async function go(p){
-  inf=null;fseq++;fto="";if(p=="weight")wtd="";try{if(p=="home"){const d=T0();if(foods[d]){date=d;food=foods[d]}else if(!await loadFood(d))return;if(Date.now()-flt>6e4){flt=Date.now();loadFriends().then(()=>{if(page=="home")draw()})}}if(p=="friends"){await loadFriends()}if(p=="admin")await loadMembers();
+  inf=null;fseq++;fto="";if(!SUBP.includes(p))mbk="";if(p=="weight")wtd="";try{if(p=="home"){const d=T0();if(foods[d]){date=d;food=foods[d]}else if(!await loadFood(d))return;if(Date.now()-flt>6e4){flt=Date.now();loadFriends().then(()=>{if(page=="home")draw()})}}if(p=="friends"){await loadFriends()}if(p=="admin")await loadMembers();
     if(["train","plans","pedit","wk","hist","cw"].includes(p))await loadLogs()}catch(e){alert("تعذر التحميل، تأكد من الاتصال");return}
   page=p;document.body.classList.add("an");clearTimeout(window._an);window._an=setTimeout(()=>document.body.classList.remove("an"),2000);draw();scrollTo(0,0);
   if((p=="lib"||p=="wk")&&!LIB){await loadLib();if(page==p)draw()}}
@@ -429,7 +431,7 @@ function vLib(){
   ${sheetDet()}`);
   $("#q").oninput=e=>{q=e.target.value;lim=30;$("#lst").innerHTML=libList();document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",!q.trim()&&c.dataset.v==grp))};
   const cl=()=>{det=null;dmsg="";draw()};
-  act({bk0:()=>{tmode=null;go("train")},rt:async()=>{libErr=false;draw();await loadLib();if(page=="lib")draw()},
+  act({bk0:()=>{tmode=null;go(mbk||"train")},rt:async()=>{libErr=false;draw();await loadLib();if(page=="lib")draw()},
     dn:()=>{const b=pick.back,id=pick.p;pick=null;if(b=="wk")go("wk");else{editP=id;go("pedit")}},
     grp:s=>{grp=s.v;q="";lim=30;draw()},more:()=>{lim+=30;$("#lst").innerHTML=libList()},
     det:s=>{det=s.i;dmsg="";draw()},cl:(s,t,)=>cl(),icl:()=>cl(),no:()=>{},cpn:(s,t)=>copyTxt(enN(s.i)||s.i,t),
@@ -634,7 +636,7 @@ function vCardio(){
   <div class="card"><h2>إضافة جلسة</h2><label>النوع</label><select id="ct">${CT.map(t=>`<option>${t}</option>`).join("")}</select>
   <div class="row"><div><label>المدة (دقيقة)</label><input id="cm" type="number" inputmode="numeric"></div><div><label>متوسط النبض</label><input id="ch" type="number" inputmode="numeric"></div><div><label>الحرق (سعرة)</label><input id="ck" type="number" inputmode="numeric"></div></div>
   <label>ملاحظة</label><input id="cn"><button class="btn" data-k="ca">إضافة الجلسة</button></div>`);
-  act({bk:()=>go("home"),pv:()=>{cdate=addD(cdate,-1);draw()},nx:()=>{if(cdate>=T0())return;cdate=addD(cdate,1);draw()},
+  act({bk:()=>go(mbk||"home"),pv:()=>{cdate=addD(cdate,-1);draw()},nx:()=>{if(cdate>=T0())return;cdate=addD(cdate,1);draw()},
     gy:async()=>{await saveCardio({s:c.s||[],gym:c.gym?0:1});draw()},
     cx:async s=>{const a=(c.s||[]).slice();a.splice(+s.i,1);await saveCardio({s:a,gym:c.gym||0});draw()},
     ca:async()=>{const m=+$("#cm").value;if(!(m>0)){alert("اكتب مدة الجلسة بالدقائق");return}
@@ -657,7 +659,7 @@ function vWsum(){
   ${r("متوسط السعرات"+(S.fdn?" ("+S.fdn+" أيام)":""),S.ak||"—",S.ak&&P.ak?nt(S.ak-P.ak):"")}
   ${r("الالتزام بالأكل",`ملتزم ${S.ad.y} · جزئي ${S.ad.p} · لم ألتزم ${S.ad.n}`,"")}
   ${r("متوسط الوزن",S.done&&S.wa?f1(S.wa)+" كغ":S.wa?"بعد اكتمال الأسبوع":"—",S.done&&S.wa&&P.done&&P.wa?nt(S.wa-P.wa):"")}</div>`);
-  act({bk:()=>go("home"),pv:()=>{wsd=addD(ws,-7);draw()},nx:()=>{if(ws>=cur)return;wsd=addD(ws,7);draw()}});
+  act({bk:()=>go(mbk||"home"),pv:()=>{wsd=addD(ws,-7);draw()},nx:()=>{if(ws>=cur)return;wsd=addD(ws,7);draw()}});
 }
 
 /* ----- الأصدقاء ----- */
@@ -727,7 +729,7 @@ function vAi(){
   <textarea id="tx" readonly style="width:100%;height:260px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--in);color:var(--tx);font:inherit;font-size:12px"></textarea>
   <a class="btn s" href="https://claude.ai/new" target="_blank" rel="noopener" style="margin-top:10px;text-decoration:none">فتح Claude</a>`);
   $("#tx").value=tx;
-  act({bk:()=>go("home"),cp:async()=>{try{await navigator.clipboard.writeText(tx);$("#ms2").textContent="تم النسخ. افتح Claude والصقه ✓"}catch(e){$("#tx").select();$("#tx").setSelectionRange(0,99999);let ok=false;try{ok=document.execCommand("copy")}catch(x){}$("#ms2").textContent=ok?"تم النسخ. افتح Claude والصقه ✓":"حدد النص يدوياً وانسخه من المربع"}}});
+  act({bk:()=>go(mbk||"home"),cp:async()=>{try{await navigator.clipboard.writeText(tx);$("#ms2").textContent="تم النسخ. افتح Claude والصقه ✓"}catch(e){$("#tx").select();$("#tx").setSelectionRange(0,99999);let ok=false;try{ok=document.execCommand("copy")}catch(x){}$("#ms2").textContent=ok?"تم النسخ. افتح Claude والصقه ✓":"حدد النص يدوياً وانسخه من المربع"}}});
 }
 
 /* ----- التقرير ----- */
@@ -760,10 +762,10 @@ function vReport(){
   <div class="row"><div><label>من</label><input type="date" data-c="rf" value="${f}" max="${T0()}"></div><div><label>إلى</label><input type="date" data-c="rt" value="${t}" max="${T0()}"></div></div>
   <div class="mu" style="margin:12px 0 6px">ما الذي يظهر في التقرير</div><div class="chips" style="flex-wrap:wrap;overflow:visible;margin:0;padding:0">${RPS.map(([k,l])=>`<a class="chip ${on[k]?"on":""}" data-k="rt2" data-v="${k}">${l}</a>`).join("")}</div></div>
   <button class="btn" data-k="rc" style="margin:0 0 6px">نسخ التقرير للذكاء الاصطناعي</button><div class="mu" id="rm" style="min-height:18px;text-align:center"></div>
-  <div style="display:flex;gap:18px;flex-wrap:wrap;margin:4px 2px 12px"><a class="lk" href="https://claude.ai/new" target="_blank" rel="noopener" style="text-decoration:none">فتح Claude</a><a class="lk" data-k="rw">ملخص الأسبوع مع المقارنة</a></div>${B.join("")}`);
+  <div style="display:flex;gap:18px;flex-wrap:wrap;margin:4px 2px 12px"><a class="lk" href="https://claude.ai/new" target="_blank" rel="noopener" style="text-decoration:none">فتح Claude</a><a class="lk" data-k="rw">ملخص الأسبوع مع المقارنة</a><a class="lk" data-k="ra">تحليل آخر 30 يوم بالذكاء الاصطناعي</a></div>${B.join("")}`);
   act({rq:s=>{rp.t=T0();rp.f=s.v=="7"?addD(T0(),-6):s.v=="30"?addD(T0(),-29):s.v=="m"?T0().slice(0,8)+"01":rvS(T0());draw()},
     rt2:s=>{rp.on[s.v]=!rp.on[s.v];try{localStorage.setItem("ht_rp",JSON.stringify({on:rp.on}))}catch(e){}draw()},
-    rw:()=>{wsd=T0();go("wsum")},
+    rw:()=>{wsd=T0();mbk="report";go("wsum")},ra:()=>{mbk="report";go("ai")},
     rc:async()=>{const tx=rpText(f,t,on);let ok=false;try{await navigator.clipboard.writeText(tx);ok=true}catch(e){const a=document.createElement("textarea");a.value=tx;document.body.appendChild(a);a.select();try{ok=document.execCommand("copy")}catch(x){}a.remove()}$("#rm").textContent=ok?"تم النسخ ✓ افتح Claude والصقه":"تعذر النسخ"}},
   (s,v,fin)=>{if(!fin||!v)return;if(s.c=="rf"){rp.f=v;if(rp.f>rp.t)rp.t=rp.f}else if(s.c=="rt"){rp.t=v;if(rp.t<rp.f)rp.f=rp.t}else return;draw()});
 }

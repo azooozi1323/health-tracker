@@ -81,10 +81,10 @@ body.an .bar i{animation:bgr 1.2s ease-out}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const ADMIN="azooozi1323@gmail.com",VER="3.5.4"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
+const ADMIN="azooozi1323@gmail.com",VER="3.5.5"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -106,7 +106,8 @@ function netBar(ok){const off=!navigator.onLine,w=pend&&(late||off);let b=$("#ne
   if(ok)nokT=setTimeout(()=>netBar(),4000)}
 addEventListener("offline",()=>{if(pend)late=true;netBar()});addEventListener("online",()=>netBar());
 addEventListener("beforeunload",e=>{if(pend){e.preventDefault();e.returnValue=""}});
-let U=null,ADM=false,page="home",date=iso(new Date()),days={},plan={kcal:2200,p:160,c:230,f:70},food={items:[]},members=[];
+/* OWN = المالك، ADM = المالك أو مدير عيّنه */
+let U=null,ADM=false,OWN=false,regd="",page="home",date=iso(new Date()),days={},plan={kcal:2200,p:160,c:230,f:70},food={items:[]},members=[];
 const T0=()=>iso(new Date());
 const DG={on:{gym:1,kcal:1,pro:1,adh:1,cardio:1,wlog:1,waist:0},v:{gym:4,cardio:150,adh:5,wlog:5,waist:0},wt:{on:1,target:0,start:0,sd:"",end:""},ord:["rings","wq","start","fq","friends"],hid:{},rv:5,th:"d"};
 let goals=JSON.parse(JSON.stringify(DG));
@@ -180,7 +181,7 @@ async function load(){
   foods=O(fS,{});cardio=O(cS,{});meas=O(mS,{});wlogs=O(wS,{});
   food=foods[T0()]||{items:[]};if(!food.items)food.items=[];foods[T0()]=food;
   if(eS.exists()){const x=eS.data();exn=x.names||{};custom=x.custom||[];curPlan=x.cur||"";curCard=x.curC||""}
-  shareDoc=shS&&shS.exists()?shS.data():null;meals=mlS.exists()?(mlS.data().list||[]):[];
+  shareDoc=shS&&shS.exists()?shS.data():null;if(shareDoc)shareDoc.viewers=shareDoc.kept||shareDoc.viewers;meals=mlS.exists()?(mlS.data().list||[]):[];
   plans=[];plS.forEach(d=>{const x=d.data();plans.push({id:d.id,...x,days:(x.days||[]).map(y=>({...y,ex:y.ex||[]}))})});
 }
 /* التاريخ والأكل يتغيران معاً بعد نجاح التحميل فقط، حتى لا يُحفظ أكل يوم فوق يوم آخر */
@@ -532,10 +533,12 @@ async function syncShare(){
     const w=(days[d]||{}).w;if(pv.w&&w>0)o.w=w;
     if(pv.cardio&&cmin(d)>0)o.c=cmin(d);
     ds.push(o)}
-  const out={viewers:shareDoc.viewers,name:dispName(),priv:pv,upd:Date.now(),ds};
+  const out={viewers:shareDoc.viewers,kept:shareDoc.viewers,name:dispName(),priv:pv,upd:Date.now(),ds};
   if(pv.meas){const ks=Object.keys(meas).sort();if(ks.length){out.m={t:ks[ks.length-1],v:meas[ks[ks.length-1]]};if(ks.length>1)out.m0={t:ks[0],v:meas[ks[0]]}}}
   if(pv.w){const W=weeks().filter(x=>x.done).slice(-4).map(x=>({s:x.s,a:Math.round(x.a*10)/10}));if(W.length)out.wk=W}
-  try{await setDoc(doc(db,`share/${U.uid}`),out);shareDoc=out}catch(e){}}
+  try{await setDoc(doc(db,`share/${U.uid}`),out);shareDoc=out;await regUid()}catch(e){}}
+/* يسجّل رقم الحساب ليتمكن المدير من إخفاء المشاركة دون أن يقرأها */
+async function regUid(){if(OWN||!U||regd==U.uid)return;const id=U.uid;try{await setDoc(doc(db,"allowed",(U.email||"").toLowerCase()),{uid:id},{merge:true});regd=id}catch(e){}}
 async function loadFriends(){friends=[];friendsErr=false;if(!perm.canView)return;
   try{(await getDocs(query(collection(db,"share"),where("viewers","array-contains",(U.email||"").toLowerCase())))).forEach(d=>friends.push({id:d.id,...d.data()}))}catch(e){friendsErr=true}}
 const cardF=(f,i)=>{const td=(f.ds||[]).find(x=>x.t==T0()),ch=[];
@@ -824,19 +827,28 @@ function vMeals(){
       if(!its.length){alert("اكتب صنفاً واحداً على الأقل");return}const n=(md.n||"").trim()||its[0].n;if(ed)Object.assign(ed,{n,items:its});else meals.push({id:rid("m"),n,items:its});md=null;mEd=null;await saveMeals();draw()}},
   (s,v)=>{if(s.c=="mn")md.n=v;else if(s.c=="mi")md.items[+s.i][s.f]=v});
 }
+/* patch=null يعني حذف المستخدم؛ hide يخفي مشاركته عن أصدقائه وتبقى بياناته محفوظة */
+function admSave(m,patch,hide){const b=writeBatch(db),a=doc(db,"allowed",m.e);if(patch)b.set(a,patch,{merge:true});else b.delete(a);
+  if(hide&&m.uid)b.update(doc(db,"share",m.uid),{viewers:[]});return track(b.commit())}
+const hideNote=m=>{if(!m.uid)alert("تم الحفظ، لكن لم يُخفَ شيء: "+m.e+" لم يشارك بياناته، أو لم يفتح الموقع بعد آخر تحديث. إن كان قد شاركها من قبل فما زالت ظاهرة لأصدقائه. لإخفائها: فعّل حسابه ومشاركته، وبعد أن يفتح الموقع أوقفها من جديد.")};
+const askHide=(t,ok)=>dlg(`<div class="dm">${esc(t)}<div class="mu" style="font-weight:400;margin-top:6px">ماذا يحدث لما شاركه مع أصدقائه؟ بياناته لا تُحذف في الحالتين.</div></div><button class="btn d" data-d="hide" style="margin:0 0 8px">${ok} وإخفاء ما شاركه</button><button class="btn" data-d="keep" style="margin:0 0 8px;background:var(--s2)">${ok} وإبقاء ما شاركه ظاهراً</button><button class="btn s" data-d="0" style="width:100%">إلغاء</button>`);
 function vAdmin(){
   const sw=(on,a,e,l)=>`<button class="btn s" data-a="${a}" data-e="${esc(e)}">${l}: ${on?"مفتوح":"مقفول"}</button>`;
   shell(`<h1>الإدارة</h1><div class="sub">الإعدادات والمستخدمون</div><div class="card ex" id="gset" style="padding:16px"><div style="flex:1"><b style="font-size:17px">الإعدادات</b><div class="mu" style="margin-top:3px">الأهداف والخطة الغذائية وهدف الوزن وترتيب الرئيسية</div></div><span class="mu" style="font-size:20px">‹</span></div><h2 style="margin:6px 0 10px">المستخدمون</h2>
   <div class="card"><label>بريد Gmail للصديق</label><input id="me" type="email" placeholder="name@gmail.com"><button class="btn" id="am">إضافة وتفعيل</button></div>
-  ${members.map(m=>`<div class="card"><div class="li" style="border:0"><b style="word-break:break-all">${esc(m.e)}</b><span class="tag ${m.active?"up":"dn"}">${m.active?"مفعّل":"موقوف"}</span></div>
-  <div class="row" style="flex-wrap:wrap;margin-top:6px"><button class="btn s ${m.active?"d":""}" data-a="active" data-e="${esc(m.e)}">${m.active?"إيقاف":"تفعيل"}</button>${sw(m.canShare!==false,"canShare",m.e,"مشاركة بياناته")}${sw(m.canView!==false,"canView",m.e,"رؤية الأصدقاء")}<button class="btn s d" data-a="del" data-e="${esc(m.e)}">حذف</button></div></div>`).join("")||'<div class="mu">لم تضف أحداً بعد</div>'}`);
+  ${members.map(m=>`<div class="card"><div class="li" style="border:0"><b style="word-break:break-all">${esc(m.e)}</b><span style="display:flex;gap:6px">${m.admin?'<span class="tag eq">مدير</span>':""}<span class="tag ${m.active?"up":"dn"}">${m.active?"مفعّل":"موقوف"}</span></span></div>
+  ${m.admin&&!OWN?'<div class="mu">لا يعدّل حساب المدير إلا المالك.</div>':`<div class="row" style="flex-wrap:wrap;margin-top:6px"><button class="btn s ${m.active?"d":""}" data-a="active" data-e="${esc(m.e)}">${m.active?"إيقاف":"تفعيل"}</button>${sw(m.canShare!==false,"canShare",m.e,"مشاركة بياناته")}${sw(m.canView!==false,"canView",m.e,"رؤية الأصدقاء")}${OWN?`<button class="btn s" data-a="admin" data-e="${esc(m.e)}">${m.admin?"سحب الإدارة":"اجعله مديراً"}</button>`:""}<button class="btn s d" data-a="del" data-e="${esc(m.e)}">حذف</button></div>${m.canShare===false?'<div class="mu" style="margin-top:8px">إذا فتحت مشاركته، تعود بياناته لأصدقائه عند دخوله الموقع.</div>':""}`}</div>`).join("")||'<div class="mu">لم تضف أحداً بعد</div>'}`);
   $("#gset").onclick=()=>go("set");
   $("#am").onclick=async()=>{const e=$("#me").value.trim().toLowerCase();if(!e.includes("@")){alert("اكتب بريداً صحيحاً");return}
+    if(members.some(m=>m.e==e)){alert("هذا البريد مضاف من قبل. عدّله من القائمة.");return}
     try{await setDoc(doc(db,"allowed",e),{active:true,canShare:true,canView:true,added:Date.now()},{merge:true});await loadMembers();draw()}catch(x){alert("تعذر الحفظ")}};
-  document.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{const e=b.dataset.e,a=b.dataset.a,m=members.find(x=>x.e==e);
-    try{if(a=="del"){if(!await ask("حذف "+e+"؟"))return;await deleteDoc(doc(db,"allowed",e))}
-      else{const cur=a=="active"?!!m.active:m[a]!==false;await setDoc(doc(db,"allowed",e),{[a]:!cur},{merge:true})}
-      await loadMembers();draw()}catch(x){alert("تعذر الحفظ")}});
+  document.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{const e=b.dataset.e,a=b.dataset.a,m=members.find(x=>x.e==e);let v,h=false;
+    try{if(a=="del"){v=await askHide("حذف "+e+" من المستخدمين؟","حذف");if(!v)return;h=v=="hide";await admSave(m,null,h)}
+      else if(a=="active"&&m.active){v=await askHide("إيقاف "+e+"؟","إيقاف");if(!v)return;h=v=="hide";await admSave(m,{active:false},h)}
+      else if(a=="canShare"&&m.canShare!==false){if(!await ask("إيقاف مشاركة "+e+"؟ تختفي بياناته عن أصدقائه، وتبقى محفوظة في حسابه.","إيقاف"))return;h=true;await admSave(m,{canShare:false},h)}
+      else if(a=="admin"){if(!await ask(m.admin?"سحب الإدارة من "+e+"؟":"تعيين "+e+" مديراً؟ يستطيع إضافة المستخدمين وإيقافهم وحذفهم وإخفاء مشاركاتهم. لا يستطيع تعيين مدير، ولا يرى بيانات المستخدمين الخاصة.",m.admin?"سحب":"تعيين",!m.admin))return;await admSave(m,{admin:!m.admin})}
+      else await admSave(m,{[a]:a=="active"?true:m[a]===false});
+      await loadMembers();if(page=="admin")draw();if(h)hideNote(m)}catch(x){alert("تعذر الحفظ")}});
 }
 
 const ERR={"auth/email-already-in-use":"هذا البريد مسجل مسبقاً، سجّل الدخول.","auth/weak-password":"كلمة المرور ضعيفة (٦ أحرف على الأقل).","auth/invalid-email":"البريد غير صحيح.","auth/invalid-credential":"البريد أو كلمة المرور غير صحيحة.","auth/missing-password":"اكتب كلمة المرور.","auth/too-many-requests":"محاولات كثيرة، حاول لاحقاً."};
@@ -857,10 +869,10 @@ function verify(){R.innerHTML=`<div class="center"><h1>تحقق من بريدك<
   $("#so3").onclick=()=>signOut(auth)}
 function denied(){R.innerHTML=`<div class="center"><h1>حسابك غير مفعّل</h1><p class="mu">هذا الموقع خاص. تواصل مع المشرف لتفعيل حسابك.<br>${esc(U.email)}</p><button class="btn" id="so" style="max-width:300px">تسجيل خروج</button></div>`;$("#so").onclick=()=>signOut(auth)}
 
-async function start(){const u=auth.currentUser;U=u;const em=(u.email||"").toLowerCase();ADM=em===ADMIN;
-  if(!ADM){try{const s=await getDoc(doc(db,"allowed",em));if(!s.exists()||!s.data().active){denied();return}perm={canShare:s.data().canShare!==false,canView:s.data().canView!==false}}catch(e){denied();return}}
+async function start(){const u=auth.currentUser;U=u;const em=(u.email||"").toLowerCase();OWN=em===ADMIN;ADM=OWN;regd="";let mine={};
+  if(!ADM){try{const s=await getDoc(doc(db,"allowed",em));if(!s.exists()||!s.data().active){denied();return}mine=s.data();ADM=mine.admin===true;regd=mine.uid||"";perm={canShare:mine.canShare!==false,canView:mine.canView!==false}}catch(e){denied();return}}
   try{await load()}catch(e){R.innerHTML='<div class="center"><p>تعذر تحميل البيانات. تأكد من الاتصال وقواعد Firestore.</p></div>';return}
-  syncShare();go("home")}
+  if(shareDoc)regUid();syncShare();go("home")}
 async function logout(){for(let i=0;i<30&&pend&&navigator.onLine;i++)await new Promise(r=>setTimeout(r,100));
   if(pend&&!await ask("آخر ما سجّلته لم يُحفظ بعد بسبب الاتصال، وسيضيع إذا خرجت الآن. هل تريد الخروج؟","خروج"))return;signOut(auth)}
 /* عند الخروج أو تبديل الحساب تبدأ الصفحة من جديد، حتى لا تبقى بيانات حساب لحساب آخر */

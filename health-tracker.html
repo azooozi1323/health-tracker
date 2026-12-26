@@ -84,7 +84,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const ADMIN="azooozi1323@gmail.com",VER="3.5.6"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
+const ADMIN="azooozi1323@gmail.com",VER="3.5.7"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -213,12 +213,17 @@ function vWeight(){
   let svg="";if(v.length>1){const mn=Math.min(...v)-.5,mx=Math.max(...v)+.5;svg=`<svg viewBox="0 0 300 80" width="100%"><polyline fill="none" stroke="var(--act)" stroke-width="2.5" points="${v.map((x,i)=>(8+i*(284/(v.length-1))).toFixed(1)+","+(72-(x-mn)/(mx-mn)*64).toFixed(1)).join(" ")}"/></svg>`}
   shell(`<h1>الوزن</h1><div class="sub">${fmt(T0())}</div>
   <div class="warn">تنبيه: سجّل وزنك أول اليوم، بعد الاستيقاظ وقبل الأكل والشرب.</div>
-  <div class="card"><label>التاريخ (اختر يوماً سابقاً لإضافة وزنه أو تصحيحه)</label><input id="wd" type="date" max="${T0()}" value="${sd}"><label>${sd==T0()?"وزن اليوم":"وزن "+fmt(sd)} (كغ)</label><input id="w" type="number" step="0.1" inputmode="decimal" value="${td}"><div class="mu" style="margin-top:8px">${td?`المسجّل لهذا اليوم: ${f1(td)} كغ`:"لا يوجد وزن مسجّل لهذا اليوم"}</div><button class="btn" id="sv">حفظ الوزن</button></div>
+  <div class="card"><label>التاريخ (اختر يوماً سابقاً لإضافة وزنه أو تصحيحه)</label><input id="wd" type="date" max="${T0()}" value="${sd}"><label>${sd==T0()?"وزن اليوم":"وزن "+fmt(sd)} (كغ)</label><input id="w" type="number" step="0.1" inputmode="decimal" value="${td}"><div class="mu" style="margin-top:8px">${td?`المسجّل لهذا اليوم: ${f1(td)} كغ`:"لا يوجد وزن مسجّل لهذا اليوم"}</div><button class="btn" id="sv">حفظ الوزن</button>${td?`<button class="btn d" id="dw">حذف وزن ${sd==T0()?"اليوم":fmt(sd)}</button>`:""}</div>
   <div class="card"><div class="st"><div><span>متوسط آخر أسبوع مكتمل</span><b>${last?f1(last.a):"—"}</b></div><div><span>التغير</span><b>${last&&prev?f1(last.a-prev.a):"—"}</b></div><div><span>أدنى</span><b>${all.length?f1(Math.min(...all)):"—"}</b></div><div><span>أعلى</span><b>${all.length?f1(Math.max(...all)):"—"}</b></div></div>
   <div class="mu" style="margin-top:10px">${cur?`الأسبوع الحالي: ${cur.n} أيام مسجلة. يظهر متوسط الأسبوع في يوم المراجعة (${WDN[goals.rv]}).`:"ابدأ بتسجيل وزنك اليوم."}</div></div>
   ${svg?`<div class="card">${svg}</div>`:""}
   <div class="card"><h2>الأسابيع المكتملة</h2>${dn.slice().reverse().slice(0,8).map((x,i,a)=>`<div class="li"><span class="mu">${fmt(x.s)} - ${fmt(x.e)}</span><b>${f1(x.a)}</b>${a[i+1]?tag(x.a-a[i+1].a):""}</div>`).join("")||'<div class="mu">لا يوجد أسبوع مكتمل بعد</div>'}</div>`);
   $("#wd").onchange=e=>{const d=e.target.value;if(d>T0())alert("لا يمكن اختيار يوم قادم");wtd=d&&d<T0()?d:"";draw()};
+  /* يحذف اليوم المعروض وقت الضغط، ويرجع الوزن إذا رفض الخادم الحذف */
+  if(td)$("#dw").onclick=async()=>{if(!await ask(`حذف وزن ${fmt(sd)} (${f1(td)} كغ)؟ لا يمكن التراجع.`))return;
+    const old=days[sd],{w,...o}=old||{},ref=doc(db,`users/${U.uid}/days/${sd}`),more=Object.keys(o).length;
+    if(more)days[sd]=o;else delete days[sd];if(page=="weight")draw();
+    try{await(more?setDoc(ref,o):deleteDoc(ref));touch()}catch(e){days[sd]=old;if(page=="weight")draw();alert("تعذر الحذف")}};
   $("#sv").onclick=async()=>{const w=+$("#w").value,d=wtd||T0();if(!(w>0)){alert("اكتب الوزن");return}
     days[d]={...(days[d]||{}),w};try{await setDoc(doc(db,`users/${U.uid}/days/${d}`),days[d]);touch();if(page=="weight")draw()}catch(e){alert("تعذر الحفظ")}};
 }

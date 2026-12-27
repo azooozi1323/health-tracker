@@ -84,14 +84,13 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const VER="3.6.0"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
+const VER="3.7.0"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const addD=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return iso(d)};
-const wkS=s=>addD(s,-((new Date(s+"T12:00:00").getDay()+1)%7));
 const fmt=s=>new Date(s+"T12:00:00").toLocaleDateString("ar",{day:"numeric",month:"long"});
 const f1=x=>(Math.round(x*10)/10).toString();
 /* تنبيه الاتصال: Firebase لا يعطي خطأ عند انقطاع النت بل ينتظر، فنتابع ما لم يصل بعد */
@@ -141,7 +140,7 @@ function goalsCard(op){const ws=rvS(T0()),S=wkStat(ws),ds=Array.from({length:7},
 const IC={report:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>',home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',weight:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 10a4 4 0 018 0M12 10l2-2"/>',food:'<path d="M7 3v8a2 2 0 004 0V3M9 11v10M17 3c-2 2-2 8 0 9v9"/>',train:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',lib:'<path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/>',plans:'<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>',meas:'<path d="M4 17L17 4l3 3L7 20zM9 11l2 2M12 8l2 2"/>',friends:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-5.5 6-5.5s6 2 6 5.5M16 14.5c3 0 5 1.8 5 4.5"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',admin:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/>'};
 const NAME={home:"الرئيسية",weight:"الوزن",food:"الأكل",train:"التمارين",plans:"الخطط",lib:"المكتبة",meas:"القياسات",friends:"الأصدقاء",admin:"الإدارة",report:"التقرير",more:"المزيد"};
 /* صفحات تُفتح من «المزيد» أو «التقرير»، وزر الرجوع يعيدك إلى حيث كنت */
-const SUBP=["lib","cardio","wsum","ai","wtrash"];let mbk="";
+const SUBP=["lib","cardio","wsum","ai","wtrash","backup"];let mbk="";
 function shell(body){
   const ks=["home","weight","train","food","meas","report","friends","admin","more"],pg=page=="wtrash"?trb:page,sel=mbk&&SUBP.includes(pg)?mbk:"";
   const nav=ks.map(k=>`<a class="${(sel||{meals:"food",set:"admin",pedit:"train",cpick:"train",plans:"train",lib:"train",wk:"train",cw:"train",tset:"train",hist:"train",cardio:"train",wsum:"home",ai:"home",fr:"friends"}[pg]||pg)==k?"on":""}" data-p="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${k=="admin"&&!ADM?"الإعدادات":NAME[k]}</a>`).join("");
@@ -155,10 +154,44 @@ function openSel(s,d){const o=document.createElement("div");o.className="dlg";o.
   document.body.appendChild(o);
   o.onclick=e=>{const t=e.target.closest(".opt");if(t){s.selectedIndex=+t.dataset.i;d.firstChild.textContent=s.options[s.selectedIndex].text;s.dispatchEvent(new Event("input",{bubbles:true}));s.dispatchEvent(new Event("change",{bubbles:true}))}if(t||e.target==o)o.remove()}}
 function vMore(){
-  const it=[["ai","تحليل بالذكاء الاصطناعي"],["wsum","ملخص الأسبوع"],["cardio","الكارديو والنادي"],["lib","مكتبة التمارين"],["wtrash","سجل المحذوف ("+Object.keys(trash).length+")"]];
+  const it=[["ai","تحليل بالذكاء الاصطناعي"],["wsum","ملخص الأسبوع"],["cardio","الكارديو والنادي"],["lib","مكتبة التمارين"],["wtrash","سجل المحذوف ("+Object.keys(trash).length+")"],["backup","نسخة احتياطية"]];
   shell(`<h1>المزيد</h1><div class="sub">${esc(U.email||"")}</div>${it.map(([k,l])=>`<div class="card ex" data-k="g" data-v="${k}"><b style="flex:1">${l}</b><span class="mu">‹</span></div>`).join("")}<button class="btn d" data-k="lo">تسجيل خروج</button>`);
   act({g:s=>{if(s.v=="wtrash"){openTr();return}if(s.v=="lib")pick=null;if(s.v=="cardio")cdate=T0();if(s.v=="wsum")wsd=T0();mbk="more";go(s.v)},lo:logout});
 }
+/* النسخة الاحتياطية: تُقرأ من الخادم مباشرة، ولا تشمل المشاركة ولا بريد الأصدقاء */
+const BKC=["days","food","meas","cardio","wlog","plans","trash"],BKS=["plan","goals","exlib","meals"],BKN={days:"وزن",food:"أيام أكل",meas:"قياسات",cardio:"أيام كارديو",wlog:"تمارين",plans:"خطط",trash:"محذوفات"};
+let bkUrl="";
+async function bkRead(){const R={},q=await Promise.all([...BKC,"settings"].map(c=>getDocs(collection(db,`users/${U.uid}/${c}`))));
+  if(q.some(x=>x.metadata&&x.metadata.fromCache))throw Error("offline");[...BKC,"settings"].forEach((c,i)=>{R[c]={};q[i].forEach(d=>{if(c!="settings"||BKS.includes(d.id))R[c][d.id]=d.data()})});return R}
+/* يرفض الملف التالف قبل كتابة أي شيء، لأن بياناً ناقص الشكل يمنع الموقع من الفتح */
+const isO=v=>!!v&&typeof v=="object"&&!Array.isArray(v),arO=(a,f)=>Array.isArray(a)&&a.every(x=>isO(x)&&(!f||f(x))),opt=(v,f)=>v===undefined||f(v);
+const scr=v=>typeof v=="string"?v.replace(/[<>"]/g,c=>({"<":"‹",">":"›",'"':"″"}[c])):Array.isArray(v)?v.map(scr):isO(v)?Object.fromEntries(Object.entries(v).map(([k,x])=>[scr(k),scr(x)])):v;
+const okPD=y=>opt(y.ex,a=>arO(a)),okF=v=>opt(v.items,a=>arO(a)),okL=v=>/^\d{4}-\d\d-\d\d$/.test(v.date)&&isO(v.ex)&&Object.values(v.ex).every(e=>isO(e)&&arO(e.sets))&&opt(v.add,a=>arO(a)),okD=k=>/^\d{4}-\d\d-\d\d$/.test(k);
+const BKV={days:(k)=>okD(k),food:(k,v)=>okD(k)&&okF(v),meas:k=>okD(k),cardio:(k,v)=>okD(k)&&opt(v.s,a=>arO(a)),wlog:(k,v)=>okL(v),plans:(k,v)=>typeof v.name=="string"&&opt(v.start,x=>typeof x=="string")&&opt(v.days,a=>arO(a,okPD)),
+  trash:(k,v)=>["w","f","m","c","p","pd","px","pa","s"].includes(v.k)&&v.at>0&&(v.k=="w"?v.w>0&&okD(v.d):isO(v.v)&&(!"fmc".includes(v.k)||okD(v.d))&&(v.k!="p"||arO(v.v.days,okPD))&&(v.k!="pd"||arO(v.v.ex))&&(v.k!="s"||arO(v.v.items))&&(v.k!="pa"||okD(v.d)&&typeof v.key=="string")),
+  settings:(k,v)=>BKS.includes(k)&&(k=="meals"?opt(v.list,a=>arO(a,m=>arO(m.items))):k=="exlib"?opt(v.names,isO)&&opt(v.custom,a=>arO(a)):k=="goals"?["on","v","wt","hid"].every(z=>opt(v[z],isO))&&opt(v.ord,Array.isArray)&&opt(v.rv,x=>[0,1,2,3,4,5,6].includes(x)):true)};
+function bkParse(t){let j;try{j=JSON.parse(t)}catch(e){return null}if(!isO(j)||j.app!="health-tracker"||j.v!==1||!isO(j.data))return null;const R={};
+  for(const c of[...BKC,"settings"]){const m=j.data[c]===undefined?{}:j.data[c];if(!isO(m))return null;R[c]={};for(const[k,x]of Object.entries(m)){const v=scr(x);if(!/^[^\/<>"]{1,200}$/.test(k)||!isO(v)||!BKV[c](k,v))return null;R[c][k]=v}}
+  return{at:+j.at||0,uid:j.uid,data:R}}
+const bkCnt=R=>BKC.filter(c=>Object.keys(R[c]).length).map(c=>BKN[c]+": "+Object.keys(R[c]).length).join(" · ")||"لا توجد سجلات";
+async function bkRestore(f){let b;try{b=bkParse(await f.text())}catch(e){b=null}
+  if(!b){alert("هذا الملف ليس نسخة احتياطية سليمة من هذا الموقع. لم يتغير شيء.");return}
+  const m=await dlg(`<div class="dm">نسخة ${b.at?fmtY(iso(new Date(b.at))):"بلا تاريخ"}<div class="mu" style="font-weight:400;margin-top:6px">${esc(bkCnt(b.data))}</div>${b.uid!=U.uid?'<div style="font-size:14px;margin-top:8px;color:var(--rd)">تنبيه: هذه النسخة من حساب آخر.</div>':""}</div><button class="btn" data-d="fill" style="margin:0 0 4px">إضافة الناقص فقط</button><div class="mu" style="margin-bottom:12px">الموجود عندك الآن لا يتغير</div><button class="btn d" data-d="all" style="margin:0 0 4px">استبدال الموجود بالنسخة</button><div class="mu" style="margin-bottom:12px">يعود ما في الملف كما كان، وما سجّلته بعده في أيام أخرى يبقى</div><button class="btn s" data-d="0" style="width:100%">إلغاء</button>`);
+  if(!m)return;if(m=="all"&&!await ask("ما عدّلته بعد هذه النسخة في نفس الأيام والخطط والإعدادات سيُستبدل، ولا ينتقل إلى سجل المحذوف. متابعة؟","استبدال"))return;
+  let now;try{now=await bkRead()}catch(e){alert("تعذر الاتصال، ولم يتغير شيء. تأكد من النت ثم أعد المحاولة.");return}
+  const W=[];for(const c in b.data)for(const[k,v]of Object.entries(b.data[c])){const o=now[c][k],em=!o||(c=="food"&&!(o.items||[]).length&&!o.adh);if(m=="all"||em)W.push([c+"/"+k,v])}
+  if(!W.length){alert("كل ما في النسخة موجود عندك. لم يتغير شيء.");return}
+  let n=0;try{for(;n<W.length;n+=200){const t=writeBatch(db);W.slice(n,n+200).forEach(([k,v])=>t.set(uref(k),v));await track(t.commit())}}
+  catch(e){await dlg(`<div class="dm">${n?"اكتمل جزء من الاسترجاع ثم توقف. أعد المحاولة بنفس الملف.":"تعذر الاسترجاع، ولم يتغير شيء."}</div><button class="btn" data-d="1" style="margin-top:0">حسناً</button>`);if(n)location.reload();return}
+  await dlg(`<div class="dm">تم الاسترجاع ✓<div class="mu" style="font-weight:400;margin-top:6px">عدد السجلات: ${W.length}</div></div><button class="btn" data-d="1" style="margin-top:0">حسناً</button>`);location.reload()}
+function vBackup(){
+  shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>نسخة احتياطية</h1><div class="sub">ملف فيه بياناتك، تحتفظ به خارج الموقع</div>
+  <div class="card"><h2>حفظ نسخة</h2><div class="mu" style="margin-bottom:10px">تشمل الوزن والأكل والقياسات والكارديو والتمارين والخطط والوجبات والإعدادات وسجل المحذوف. لا تشمل المشاركة مع الأصدقاء.</div>
+  ${bkUrl?`<a class="btn" id="bf" href="${bkUrl}" download="health-backup-${T0()}.json" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box">تنزيل الملف</a><div class="mu" style="margin-top:8px">الملف جاهز. احفظه في تطبيق الملفات، ولا ترسله لأحد: فيه بياناتك الخاصة وليس مقفولاً.</div>`:'<button class="btn" data-k="mk">تجهيز النسخة</button>'}</div>
+  <div class="card"><h2>استرجاع من ملف</h2><div class="mu" style="margin-bottom:10px">اختر ملف نسخة سابقة. يسألك الموقع قبل أي تغيير.</div><input type="file" id="bi" accept=".json,application/json"></div>`);
+  act({bk:()=>go(mbk||"more"),mk:async()=>{if(pend){alert("انتظر حتى يُحفظ آخر ما سجّلته، ثم أعد المحاولة.");return}
+    try{const R=await bkRead();bkUrl=URL.createObjectURL(new Blob([JSON.stringify({app:"health-tracker",v:1,ver:VER,at:Date.now(),uid:U.uid,data:R})],{type:"application/json"}));if(page=="backup")draw()}catch(e){alert("تعذر تجهيز النسخة. تأكد من الاتصال ثم أعد المحاولة.")}}});
+  $("#bi").onchange=async e=>{const i=e.target,f=i.files[0];if(f)await bkRestore(f);i.value=""}}
 let nop={};
 function dlg(h){return new Promise(r=>{const o=document.createElement("div");o.className="dlg";o.innerHTML=`<div class="dbox">${h}</div>`;document.body.appendChild(o);const i=o.querySelector("input"),c=v=>{o.remove();r(v)};
   o.addEventListener("click",e=>{const t=e.target.closest("[data-d]");if(t)c(t.dataset.d=="1"?(i?i.value:true):t.dataset.d=="0"?(i?null:false):t.dataset.d);else if(e.target==o)c(i?null:false)});if(i)setTimeout(()=>i.focus(),50)})}
@@ -197,17 +230,17 @@ let flt=0;
 function homeRe(){if(page!="home")return;const q=$("#qw");if(q&&document.activeElement==q){q.addEventListener("blur",()=>setTimeout(homeRe,300),{once:true});return}
   const v=q?q.value:"";draw();const n=$("#qw");if(n&&v)n.value=v}
 async function go(p){
-  inf=null;fseq++;fto="";if(!SUBP.includes(p))mbk="";if(p=="weight")wtd="";try{if(p=="home"){const d=T0();if(foods[d]){date=d;food=foods[d]}else if(!await loadFood(d))return;if(Date.now()-flt>6e4){flt=Date.now();loadFriends().then(homeRe)}}if(p=="friends"){await loadFriends()}if(p=="admin")await loadMembers();
+  if(bkUrl){URL.revokeObjectURL(bkUrl);bkUrl=""}inf=null;fseq++;fto="";if(!SUBP.includes(p))mbk="";if(p=="weight")wtd="";try{if(p=="home"){const d=T0();if(foods[d]){date=d;food=foods[d]}else if(!await loadFood(d))return;if(Date.now()-flt>6e4){flt=Date.now();loadFriends().then(homeRe)}}if(p=="friends"){await loadFriends()}if(p=="admin")await loadMembers();
     if(["train","plans","pedit","wk","hist","cw"].includes(p))await loadLogs()}catch(e){alert("تعذر التحميل، تأكد من الاتصال");return}
   page=p;document.body.classList.add("an");clearTimeout(window._an);window._an=setTimeout(()=>document.body.classList.remove("an"),2000);draw();scrollTo(0,0);
   if((p=="lib"||p=="wk")&&!LIB){await loadLib();if(page==p)draw()}}
 async function loadMembers(){members=[];(await getDocs(collection(db,"allowed"))).forEach(d=>members.push({e:d.id,...d.data()}))}
-function draw(){const y=window.scrollY;({home:vHome,set:vSet,weight:vWeight,food:vFood,admin:vAdmin,train:vTrain,plans:vPlans,pedit:vPEdit,report:vReport,meals:vMeals,lib:vLib,wk:vWk,hist:vHist,meas:vMeas,cardio:vCardio,wsum:vWsum,friends:vFriends,fr:vFriend,ai:vAi,more:vMore,wtrash:vTrash,tset:vTSet,cw:vCw,cpick:vCPick})[page]();window.scrollTo(0,y)}
+function draw(){const y=window.scrollY;({home:vHome,set:vSet,weight:vWeight,food:vFood,admin:vAdmin,train:vTrain,plans:vPlans,pedit:vPEdit,report:vReport,meals:vMeals,lib:vLib,wk:vWk,hist:vHist,meas:vMeas,cardio:vCardio,wsum:vWsum,friends:vFriends,fr:vFriend,ai:vAi,more:vMore,wtrash:vTrash,backup:vBackup,tset:vTSet,cw:vCw,cpick:vCPick})[page]();window.scrollTo(0,y)}
 
 function weeks(){const m={};for(const[k,v]of Object.entries(days))if(v.w>0){const s=rvS(k);(m[s]=m[s]||[]).push(v.w)}
   const t=T0();return Object.keys(m).sort().map(s=>({s,e:addD(s,6),n:m[s].length,a:m[s].reduce((x,y)=>x+y)/m[s].length,done:addD(s,6)<=t}))}
 /* سجل المحذوف: كل حذف ينقل العنصر إلى السجل في عملية واحدة، فلا يضيع أحدهما دون الآخر.
-   الأنواع: w وزن، f أكل، m قياسات، c كارديو، p خطة، pd يوم من خطة، s وجبة محفوظة */
+   الأنواع: w وزن، f أكل، m قياسات، c كارديو، p خطة، pd يوم من خطة، s وجبة محفوظة، px تمرين من يوم خطة، pa تمرين أضيف ليوم واحد */
 let trash={},trb="weight",trm="",trn=30;
 const fmtY=d=>fmt(d)+(d.slice(0,4)==T0().slice(0,4)?"":" "+d.slice(0,4));
 const uref=p=>doc(db,`users/${U.uid}/${p}`),trRef=id=>uref("trash/"+id),cln=x=>JSON.parse(JSON.stringify(x));
@@ -231,6 +264,9 @@ const delM=d=>{const o=meas[d];trTx(b=>{delete meas[d];trAdd(b,{k:"m",d,v:o});b.
 const delC=(d,i)=>{const o=cardio[d],x=o.s[i];trTx(b=>{cardio[d]={s:o.s.filter((_,j)=>j!=i),gym:o.gym||0};trAdd(b,{k:"c",d,v:x});b.set(uref("cardio/"+d),cardio[d])},()=>putKey(cardio,d,o))};
 const delP=P=>{const o=plans,c=curPlan,cc=curCard,on=P.id==c||P.id==cc;trTx(b=>{plans=plans.filter(p=>p!=P);if(c==P.id)curPlan="";if(cc==P.id)curCard="";trAdd(b,{k:"p",t:P.name,on:on?1:0,v:P});b.delete(uref("plans/"+P.id));if(on)putCfg(b)},()=>{plans=o;curPlan=c;curCard=cc})};
 const delPD=(P,i)=>{const x=P.days[i];trTx(b=>{P.days.splice(i,1);trAdd(b,{k:"pd",t:x.name,pid:P.id,pn:P.name,i,v:x});putP(b,P)},()=>P.days.splice(i,0,x))};
+const delPX=(P,d,j)=>{const x=d.ex[j];trTx(b=>{d.ex.splice(j,1);trAdd(b,{k:"px",t:exT(x),pid:P.id,pn:P.name,di:d.id,dn:d.name,i:j,v:x});putP(b,P)},()=>d.ex.splice(j,0,x))};
+const delPA=(L,key,x,dn)=>{const o=L.add;trTx(b=>{L.add=o.filter(y=>y!=x);trAdd(b,{k:"pa",t:exT(x),key,d:L.date,pid:L.plan,di:L.day,dn,v:x});b.set(uref("wlog/"+key),cln(L))},()=>{L.add=o})};
+const exT=x=>(x.id&&nm(x.id))||x.n||"تمرين";
 const delS=m=>{const o=meals;trTx(b=>{meals=meals.filter(x=>x!=m);trAdd(b,{k:"s",t:m.n,v:m});putS(b)},()=>{meals=o})};
 /* الاسترجاع */
 async function trBack(id){const x=trash[id];if(!x)return;const d=x.d,v=x.v&&cln(x.v);
@@ -247,9 +283,14 @@ async function trBack(id){const x=trash[id];if(!x)return;const d=x.d,v=x.v&&cln(
   else if(x.k=="p"){const o=plans,c=curPlan,cc=curCard;trTx(b=>{plans=plans.filter(p=>p.id!=v.id).concat([v]);putP(b,v);if(x.on&&v.kind=="c"&&!curCard){curCard=v.id;putCfg(b)}else if(x.on&&v.kind!="c"&&!curPlan){curPlan=v.id;putCfg(b)}trDel(b,id)},()=>{plans=o;curPlan=c;curCard=cc})}
   else if(x.k=="pd"){const P=plans.find(p=>p.id==x.pid);if(!P){alert("خطة «"+x.pn+"» محذوفة. استرجع الخطة أولاً، ثم استرجع هذا اليوم.");return}
     trTx(b=>{P.days.splice(Math.min(x.i,P.days.length),0,v);putP(b,P);trDel(b,id)},()=>P.days.splice(P.days.indexOf(v),1))}
+  else if(x.k=="px"){const P=plans.find(p=>p.id==x.pid),D=P&&P.days.find(y=>y.id==x.di);if(!D){alert((P?"يوم «"+x.dn+"» محذوف. استرجع اليوم":"خطة «"+x.pn+"» محذوفة. استرجع الخطة")+" أولاً، ثم استرجع هذا التمرين.");return}
+    if(v.id&&D.ex.some(y=>y.id==v.id)){alert("هذا التمرين موجود في «"+x.dn+"» حالياً.");return}
+    trTx(b=>{D.ex.splice(Math.min(x.i,D.ex.length),0,v);putP(b,P);trDel(b,id)},()=>D.ex.splice(D.ex.indexOf(v),1))}
+  else if(x.k=="pa"){const o=wlogs[x.key],L=o||{date:d,plan:x.pid,day:x.di,ex:{}},a=L.add;if((a||[]).some(y=>y.id==v.id)){alert("هذا التمرين موجود في ذلك اليوم حالياً.");return}
+    trTx(b=>{L.add=(a||[]).concat([v]);wlogs[x.key]=L;b.set(uref("wlog/"+x.key),cln(L));trDel(b,id)},()=>{if(a)L.add=a;else delete L.add;putKey(wlogs,x.key,o)})}
   else if(x.k=="s"){const o=meals;trTx(b=>{meals=meals.concat([v]);putS(b);trDel(b,id)},()=>{meals=o})}}
 const trInfo=x=>{const v=x.v||{};return x.k=="w"?["وزن "+fmtY(x.d),f1(x.w)+" كغ"]:x.k=="f"?[v.n,"أكل "+fmtY(x.d)+" · "+v.k+" سعرة"]:x.k=="m"?["قياسات "+fmtY(x.d),MEAS.filter(m=>v[m[0]]).map(m=>m[1]+" "+f1(v[m[0]])).join(" · ")]
-  :x.k=="c"?[v.t,"كارديو "+fmtY(x.d)+" · "+v.m+" دقيقة"]:x.k=="p"?["خطة «"+x.t+"»",v.days.length+" أيام"]:x.k=="pd"?["يوم «"+x.t+"»","من خطة «"+x.pn+"» · "+v.ex.length+" تمارين"]:["وجبة «"+x.t+"»",mkc(v)+" سعرة"]};
+  :x.k=="c"?[v.t,"كارديو "+fmtY(x.d)+" · "+v.m+" دقيقة"]:x.k=="p"?["خطة «"+x.t+"»",v.days.length+" أيام"]:x.k=="pd"?["يوم «"+x.t+"»","من خطة «"+x.pn+"» · "+v.ex.length+" تمارين"]:x.k=="px"?["تمرين «"+x.t+"»","من يوم «"+x.dn+"» · خطة «"+x.pn+"»"]:x.k=="pa"?["تمرين «"+x.t+"»","أضيف ليوم "+fmtY(x.d)+" فقط"]:["وجبة «"+x.t+"»",mkc(v)+" سعرة"]};
 function vTrash(){
   const L=Object.entries(trash).sort((a,b)=>b[1].at-a[1].at);
   shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>سجل المحذوف</h1><div class="sub">ما تحذفه يبقى هنا حتى تسترجعه أو تحذفه نهائياً</div>
@@ -353,7 +394,7 @@ function sess(id){const o=[];for(const[k,l]of Object.entries(wlogs||{})){const e
 const tw=s=>Math.max(...s.sets.map(x=>x.w)),tr=s=>Math.max(...s.sets.filter(x=>x.w==tw(s)).map(x=>x.r));
 function dtag(d,u){if(d==0)return '<span class="tag eq">= نفسه</span>';const r=f1(Math.abs(d));return d>0?`<span class="tag up">▲ +${r} ${u}</span>`:`<span class="tag dn">▼ −${r} ${u}</span>`}
 function tagHtml(id,L,P){const s=okSets(L.ex[id]);if(!s.length)return "";const cur={sets:s},all=sess(id).filter(x=>x.k!=L.date+"_"+L.day);
-  const base=cmp=="week"?all.filter(x=>x.date<wkS(L.date)).pop():all.filter(x=>x.date>=(P.start||"")&&x.date<L.date)[0];
+  const base=cmp=="week"?all.filter(x=>x.date<rvS(L.date)).pop():all.filter(x=>x.date>=(P.start||"")&&x.date<L.date)[0];
   const pa=all.filter(z=>z.date<L.date),pr=pa.length&&tw(cur)>Math.max(...pa.map(tw))?'<span class="tag" style="background:var(--act);color:var(--dk)">🏆 رقم قياسي</span> ':"";
   if(!base)return pr+'<span class="mu">أول مرة</span>';const dw=tw(cur)-tw(base);return pr+(dw?dtag(dw,"كغ"):dtag(tr(cur)-tr(base),"تكرار"))}
 function sug(x,pv){const n=String(x.r).match(/\d+/g);if(!n||!pv||!pv.sets.length)return null;const top=Math.max(...n.map(Number)),w=tw(pv);
@@ -429,7 +470,7 @@ function vPEdit(){
     ad:async()=>{const n=await askIn("اسم اليوم (مثال: صدر، دفع، أرجل)","");if(n===null)return;const t=n.trim();P.days.push({id:rid("d"),name:t||"يوم "+(P.days.length+1),wd:-1,g:GN.includes(t)?t:"",ex:[]});await sv()},
     pk:async s=>{await savePlan(P);const d=P.days[+s.i];if(P.kind=="c"){cpk={p:P.id,d:d.id};go("cpick");return}pick={p:P.id,d:d.id};if(d.g)grp=d.g;q="";lim=30;go("lib")},
     xu:s=>{mv(P.days[+s.i].ex,+s.j,-1);sv()},xd:s=>{mv(P.days[+s.i].ex,+s.j,1);sv()},
-    xx:async s=>{if(!await ask("حذف هذا التمرين من اليوم؟"))return;P.days[+s.i].ex.splice(+s.j,1);sv()},
+    xx:async s=>{const d=P.days[+s.i],x=d.ex[+s.j];if(await ask("حذف «"+exT(x)+"» من يوم «"+d.name+"»؟ ينتقل إلى سجل المحذوف، ويمكنك استرجاعه منه.")&&d.ex.includes(x))delPX(P,d,d.ex.indexOf(x))},
     du:s=>{mv(P.days,+s.i,-1);sv()},dd:s=>{mv(P.days,+s.i,1);sv()},
     dx:async s=>{const x=P.days[+s.i];if(await ask("حذف يوم «"+x.name+"» مع تمارينه؟ ينتقل إلى سجل المحذوف، ويمكنك استرجاعه منه."))delPD(P,P.days.indexOf(x))}},
   (s,v,fin)=>{const d=P.days[+s.i];
@@ -527,7 +568,7 @@ function vWk(){
   ${cards||'<div class="card"><div class="mu">هذا اليوم بلا تمارين. اضغط إضافة تمرين.</div></div>'}
   <button class="btn" data-k="ax">+ إضافة تمرين</button>
   <button class="btn" data-k="fin" style="background:var(--act);color:var(--dk);border-radius:18px;padding:18px">${L.en?"✓ تم الإنهاء (تحديث)":"إنهاء التمرين"}</button>
-  <div class="mu" style="text-align:center;margin-top:8px">يُحفظ تلقائياً</div>${sheetInfo()}`);
+  <div class="mu" style="text-align:center;margin-top:8px">يُحفظ تلقائياً</div><div style="text-align:center">${trLink()}</div>${sheetInfo()}`);
   clearInterval(tint);tint=setInterval(tick,1000);tick();
   const ex=j=>L.ex[EX[+j].id],t0=()=>{if(isT&&!L.st)L.st=Date.now()};
   act({bk:()=>go("train"),xi:s=>{inf=EX[+s.j].id;draw()},icl:()=>{inf=null;draw()},no:()=>{},cpn:(s,t)=>copyTxt(enN(s.i)||s.i,t),sd:s=>{wday=s.i;draw()},xt:s=>{const id=EX[+s.j].id;xo[id]=!xo[id];draw()},rk:()=>{rest=0;tick()},
@@ -537,7 +578,7 @@ function vWk(){
     rs:async s=>{const a=ex(s.j).sets;if(a.length<=1)return;const l=a[a.length-1];if((l.w!==""||l.r!=="")&&!await ask("حذف آخر مجموعة؟"))return;a.pop();saveL(L,key);draw()},
     nt:s=>{const id=EX[+s.j].id;nop[id]=!nop[id];draw()},
     hs:s=>{hid=EX[+s.j].id;hback="wk";go("hist")},rn:s=>renameEx(EX[+s.j].id),
-    rx:async s=>{const j=+s.j,x=EX[j],t=j>=d.ex.length;if(!await ask("حذف «"+nm(x.id)+"»"+(t?" من تمرين اليوم؟":" من الخطة؟")))return;if(t){L.add=L.add.filter(y=>y.id!=x.id);await saveL(L,key)}else{d.ex.splice(j,1);await savePlan(P)}draw()},
+    rx:async s=>{const j=+s.j,x=EX[j],t=j>=d.ex.length;if(!await ask("حذف «"+nm(x.id)+"»"+(t?" من تمرين اليوم؟":" من الخطة؟")+" ينتقل إلى سجل المحذوف، ويمكنك استرجاعه منه."))return;if(t)delPA(L,key,x,d.name);else if(d.ex.includes(x))delPX(P,d,d.ex.indexOf(x))},
     sk:async s=>{const e=ex(s.j);if(e.skip){e.skip=0;e.why="";await saveL(L,key);draw();return}const v=await askIn("سبب عدم التمرين اليوم (اختياري)","");if(v===null)return;e.skip=1;e.why=v.trim();await saveL(L,key);draw()},
     ax:async()=>{const m=await dlg(`<div class="dm">إضافة تمرين: تبيه دائماً مع «${esc(d.name)}» أو لليوم فقط؟</div><button class="btn" data-d="always" style="margin:0 0 8px">دائماً مع هذا اليوم</button><button class="btn" data-d="today" style="margin:0 0 8px;background:var(--s2)">لليوم فقط</button><button class="btn s" data-d="0" style="width:100%">إلغاء</button>`);if(!m)return;pick={p:P.id,d:d.id,back:"wk",mode:m,key};if(d.g)grp=d.g;q="";lim=30;go("lib")},
     fin:async()=>{const n=Date.now();if(isT&&!L.st)L.st=n;L.en=n;await saveL(L,key);let c=0,v=0;Object.values(L.ex).forEach(e=>okSets(e).forEach(z=>{c++;v+=z.w*z.r}));

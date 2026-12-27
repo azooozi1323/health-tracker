@@ -95,7 +95,10 @@ body.an .bar i{animation:bgr 1.2s ease-out}
 .cgr a.on,.pgr a.on{background:var(--act);color:var(--dk)}.off{opacity:.25;pointer-events:none}
 .cgr a.mk:after{content:"";position:absolute;bottom:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:5px;background:currentColor;opacity:.75}
 .pgr{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;text-align:center}.pgr.m3{grid-template-columns:repeat(3,1fr)}.pgr a{padding:12px 0;border-radius:14px;background:var(--in2);font-size:16px;font-weight:600;cursor:pointer}
-.tbig{font-size:42px;font-weight:700;text-align:center;color:var(--act);margin:2px 0 12px}
+.whl{position:relative;display:flex;direction:ltr;justify-content:center;gap:6px;max-width:320px;margin:0 auto 4px}
+.whl:before{content:"";position:absolute;left:0;right:0;top:92px;height:46px;border-radius:14px;background:var(--on)}
+.whl>div{position:relative;flex:1;height:230px;overflow-y:scroll;padding:92px 0;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;-webkit-mask:linear-gradient(transparent,#000 42%,#000 58%,transparent);mask:linear-gradient(transparent,#000 42%,#000 58%,transparent)}.whl>div::-webkit-scrollbar{display:none}
+.whl a{display:block;height:46px;line-height:46px;text-align:center;scroll-snap-align:center;font-size:21px;font-weight:600;color:var(--mu);cursor:pointer}.whl a.on{font-size:27px;font-weight:700;color:var(--act)}.whl u{position:relative;align-self:center;text-decoration:none;font-size:26px;font-weight:700;color:var(--act);margin:0 -6px 4px}
 .tgs{display:flex;flex-wrap:wrap;gap:7px}.tgs .chip{padding:9px 13px;background:var(--in2)}.tgs .chip.on{background:var(--ac)}.tgs .tag{font-size:12px}
 textarea{width:100%;min-height:96px;padding:12px;border-radius:14px;border:1px solid var(--bd);background:var(--in);color:var(--tx);font:inherit;font-size:16px;line-height:1.6;resize:vertical}
 .ntx{white-space:pre-wrap;word-break:break-word;line-height:1.7;margin-top:10px}
@@ -195,16 +198,17 @@ function openCal(s,done){const o=newSh(),mx=s.max||"9999-12-31",mk=CMK[s.id];let
   o.onclick=e=>{const t=e.target.closest("[data-v],[data-g],[data-y],[data-m],[data-x]");if(!t){if(e.target==o)o.remove();return}const D=t.dataset;
     if(D.v!==undefined){s.value=D.v;o.remove();done()}else if(D.x)o.remove();else{if(D.g)mvM(+D.g);else if(D.m){c=D.m;ym=false}else ym=!ym;R2()}};
   R2();pop(o)}
-function openTime(s,done){const o=newSh();let[h,m]=(s.value||nowT()).split(":").map(Number);
-  const R2=()=>{const H=h%12||12,pm=h>=12;o.innerHTML=`<div class="dbox"><div class="sht">${esc(lblOf(s)||"الوقت")}</div><div class="tbig">${fmtT(p2(h)+":"+p2(m))}</div>
-    <div class="row" style="margin-bottom:12px"><button class="btn s ${pm?"":"on"}" data-a="0" style="padding:12px">صباحاً</button><button class="btn s ${pm?"on":""}" data-a="1" style="padding:12px">مساءً</button></div>
-    <label>الساعة</label><div class="pgr">${Array.from({length:12},(_,i)=>`<a data-h="${i+1}" class="${i+1==H?"on":""}">${i+1}</a>`).join("")}</div>
-    <label style="margin-top:12px">الدقيقة</label><div class="pgr">${Array.from({length:12},(_,i)=>`<a data-n="${i*5}" class="${i*5==m?"on":""}">${p2(i*5)}</a>`).join("")}</div>
-    <button class="btn" data-ok="1">تم</button><div class="row" style="margin-top:8px"><button class="btn s" data-w="1" style="padding:12px">الآن</button><button class="btn s" data-cl="1" style="padding:12px">بدون وقت</button></div></div>`};
-  o.onclick=e=>{const t=e.target.closest("[data-a],[data-h],[data-n],[data-ok],[data-w],[data-cl]");if(!t){if(e.target==o)o.remove();return}const D=t.dataset;
-    if(D.ok||D.cl){s.value=D.cl?"":p2(h)+":"+p2(m);o.remove();done();return}
-    if(D.a)h=h%12+(D.a=="1"?12:0);else if(D.h)h=D.h%12+(h>=12?12:0);else if(D.n)m=+D.n;else[h,m]=nowT().split(":").map(Number);R2()};
-  R2();pop(o)}
+/* عجلة الوقت: كل عمود يُحرَّك بالإصبع، والمختار هو ما يقف في الوسط */
+function openTime(s,done){const o=newSh(),H=46,cl=(n,a)=>`<div data-w="${n}" tabindex="0">${a.map((x,i)=>`<a data-i="${i}">${x}</a>`).join("")}</div>`;
+  o.innerHTML=`<div class="dbox"><div class="sht">${esc(lblOf(s)||"الوقت")}</div><div class="whl">${cl("a",["ص","م"])}${cl("h",Array.from({length:12},(_,i)=>i+1))}<u>:</u>${cl("m",Array.from({length:60},(_,i)=>p2(i)))}</div>
+    <button class="btn" data-ok="1">تم</button><div class="row" style="margin-top:8px"><button class="btn s" data-now="1" style="padding:12px">الوقت الحالي</button><button class="btn s" data-cl="1" style="padding:12px">بدون وقت</button></div></div>`;
+  const C=k=>o.querySelector(`[data-w=${k}]`),at=c=>Math.max(0,Math.min(c.children.length-1,Math.round(c.scrollTop/H))),mark=c=>{const n=at(c);[...c.children].forEach((x,i)=>x.classList.toggle("on",i==n))},to=(c,i)=>{c.scrollTop=i*H;mark(c)};
+  const set=t=>{const[h,m]=t.split(":").map(Number);to(C("a"),h<12?0:1);to(C("h"),(h+11)%12);to(C("m"),m)};
+  ["a","h","m"].forEach(k=>{C(k).onscroll=e=>mark(e.target)});
+  o.onclick=e=>{const t=e.target.closest("[data-i],[data-ok],[data-now],[data-cl]");if(!t){if(e.target==o)o.remove();return}const D=t.dataset;
+    if(D.i)to(t.parentNode,+D.i);else if(D.now)set(nowT());
+    else{s.value=D.cl?"":p2((at(C("h"))+1)%12+at(C("a"))*12)+":"+p2(at(C("m")));delete s.dataset.auto;o.remove();done()}};
+  pop(o);set(s.value&&!s.dataset.auto?s.value:nowT())}
 function openSel(s,d){const o=newSh(),tt=lblOf(s);
   o.innerHTML=`<div class="dbox">${tt?`<div class="sht">${esc(tt)}</div>`:""}${[...s.options].map((x,i)=>`<div class="opt ${i==s.selectedIndex?"on":""}" data-i="${i}"><span>${esc(x.text)}</span><b>${i==s.selectedIndex?"✓":""}</b></div>`).join("")}</div>`;
   pop(o);
@@ -379,7 +383,7 @@ function vWeight(){
   let svg="";if(v.length>1){const mn=Math.min(...v)-.5,mx=Math.max(...v)+.5;svg=`<svg viewBox="0 0 300 80" width="100%"><polyline fill="none" stroke="var(--act)" stroke-width="2.5" points="${v.map((x,i)=>(8+i*(284/(v.length-1))).toFixed(1)+","+(72-(x-mn)/(mx-mn)*64).toFixed(1)).join(" ")}"/></svg>`}
   shell(`<h1>الوزن</h1><div class="sub">${fmt(T0())}</div>
   <div class="warn">تنبيه: سجّل وزنك أول اليوم، بعد الاستيقاظ وقبل الأكل والشرب.</div>
-  <div class="card"><label>التاريخ (اختر يوماً سابقاً لإضافة وزنه أو تصحيحه)</label><input id="wd" type="date" max="${T0()}" value="${sd}"><label>${sd==T0()?"وزن اليوم":"وزن "+fmt(sd)} (كغ)</label><input id="w" type="number" step="0.1" inputmode="decimal" value="${td}"><div class="row"><div><label>وقت الوزن</label><input id="wtm" type="time" value="${tm0}"></div><div><label>متى وزنت؟</label><select id="wcx">${Object.entries(WCX).map(([k,l])=>`<option value="${k}" ${k==(so.cx||"")?"selected":""}>${l}</option>`).join("")}</select></div></div><div class="mu" style="margin-top:8px">${td?`المسجّل لهذا اليوم: ${f1(td)} كغ${wInf(so)?" · "+wInf(so):""}`:"لا يوجد وزن مسجّل لهذا اليوم"}</div><button class="btn" id="sv">حفظ الوزن</button>${td?`<button class="btn d" id="dw">حذف وزن ${sd==T0()?"اليوم":fmt(sd)}</button>`:""}<div style="margin-top:8px">${trLink()}</div></div>
+  <div class="card"><label>التاريخ (اختر يوماً سابقاً لإضافة وزنه أو تصحيحه)</label><input id="wd" type="date" max="${T0()}" value="${sd}"><label>${sd==T0()?"وزن اليوم":"وزن "+fmt(sd)} (كغ)</label><input id="w" type="number" step="0.1" inputmode="decimal" value="${td}"><div class="row"><div><label>وقت الوزن</label><input id="wtm" type="time" ${!td&&sd==T0()?'data-auto="1"':""} value="${tm0}"></div><div><label>متى وزنت؟</label><select id="wcx">${Object.entries(WCX).map(([k,l])=>`<option value="${k}" ${k==(so.cx||"")?"selected":""}>${l}</option>`).join("")}</select></div></div><div class="mu" style="margin-top:8px">${td?`المسجّل لهذا اليوم: ${f1(td)} كغ${wInf(so)?" · "+wInf(so):""}`:"لا يوجد وزن مسجّل لهذا اليوم"}</div><button class="btn" id="sv">حفظ الوزن</button>${td?`<button class="btn d" id="dw">حذف وزن ${sd==T0()?"اليوم":fmt(sd)}</button>`:""}<div style="margin-top:8px">${trLink()}</div></div>
   <div class="card"><h2>المتوسط الأسبوعي</h2><div class="st"><div><span>آخر أسبوع منتهٍ</span><b>${last?f1(last.a):"—"}</b>${last?`<span>من ${nDays(last.n)}</span>`:""}</div><div><span>التغير عن الذي قبله</span><b>${last&&prev?f1(last.a-prev.a):"—"}</b></div></div>
   <div class="mu" style="margin-top:10px">${cur?`الأسبوع الحالي: سجّلت ${nDays(cur.n)}. يظهر متوسطه في يوم المراجعة (${WDN[goals.rv]}).`:"لم تسجّل وزناً هذا الأسبوع."}</div></div>
   <div class="card" id="wrc"><h2>أدنى وأعلى وزن</h2><label>الفترة</label><select id="wr">${Object.entries(WRG).map(([k,l])=>`<option value="${k}" ${wrg==k?"selected":""}>${l}</option>`).join("")}</select>${wrg=="f"?`<label>من تاريخ</label><input id="wrf" type="date" max="${T0()}" value="${wf}">`:""}
@@ -395,7 +399,7 @@ function vWeight(){
   $("#wd").onchange=e=>{const d=e.target.value;if(d>T0())alert("لا يمكن اختيار يوم قادم");wtd=d&&d<T0()?d:"";draw()};
   if(td)$("#dw").onclick=()=>del(sd);
   $("#sv").onclick=async()=>{const w=+$("#w").value,d=wtd||T0();if(!(w>0)){alert("اكتب الوزن");return}
-    const tm=$("#wtm").value;try{await putW(null,d,w,{tm:!td&&d==T0()&&tm==tm0?nowT():tm,cx:$("#wcx").value});touch();if(page=="weight")draw()}catch(e){alert("تعذر الحفظ")}};
+    const tm=$("#wtm").value;try{await putW(null,d,w,{tm:$("#wtm").dataset.auto&&d==T0()?nowT():tm,cx:$("#wcx").value});touch();if(page=="weight")draw()}catch(e){alert("تعذر الحفظ")}};
 }
 
 function saveFood(){foods[date]=food;touch();return setDoc(doc(db,`users/${U.uid}/food/${date}`),{items:food.items,adh:food.adh||""})}
@@ -830,8 +834,7 @@ let nOp=false;
 async function openNote(d){if(nOp)return;nOp=true;
   try{const q=await Promise.race([getDoc(uref("days/"+d)),new Promise((_,j)=>setTimeout(j,2500))]);if(!pend&&q.exists())days[d]=q.data()}catch(e){}
   nOp=false;const od=days[d]||{},sel=new Set(od.tg||[]),t0=od.nt||"",o=newSh();o.style.zIndex=45;
-  o.innerHTML=`<div class="dbox"><div class="sht">ملاحظات ${wkd(d)} ${fmtY(d)}</div>${NTG.map(([g,m])=>`<label style="font-size:13px;margin:12px 0 7px">${g}</label><div class="tgs">${Object.entries(m).map(([k,l])=>`<a class="chip ${sel.has(k)?"on":""}" data-t="${k}">${l}</a>`).join("")}</div>`).join("")}
-    <label style="font-size:13px;margin:14px 0 7px">اكتب ما تريد (اختياري)</label><textarea maxlength="2000" placeholder="مثال: تعشيت متأخر، وحسيت بتعب في آخر التمرين">${esc(t0)}</textarea>
+  o.innerHTML=`<div class="dbox"><div class="sht">ملاحظات ${wkd(d)} ${fmtY(d)}</div><label style="font-size:13px;margin:0 0 7px">ملاحظات (اختياري)</label><textarea maxlength="2000" placeholder="اكتب ملاحظتك بكلامك">${esc(t0)}</textarea>${NTG.map(([g,m])=>`<label style="font-size:13px;margin:12px 0 7px">${g}</label><div class="tgs">${Object.entries(m).map(([k,l])=>`<a class="chip ${sel.has(k)?"on":""}" data-t="${k}">${l}</a>`).join("")}</div>`).join("")}
     <button class="btn" data-s="1">حفظ</button><div class="row" style="margin-top:8px"><button class="btn s" data-x="1" style="padding:12px">إغلاق</button>${hasN(od)?'<button class="btn s d" data-r="1" style="padding:12px">حذف</button>':""}</div></div>`;
   const tx=o.querySelector("textarea"),re=()=>{if(["home","day","log"].includes(page))draw()};
   const rm=async()=>{if(await ask(`حذف ملاحظات ${fmtY(d)}؟ تنتقل إلى سجل المحذوف، ويمكنك استرجاعها منه.`)&&o.isConnected){o.remove();delN(d)}};

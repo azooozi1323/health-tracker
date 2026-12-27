@@ -102,6 +102,18 @@ body.an .bar i{animation:bgr 1.2s ease-out}
 .tgs{display:flex;flex-wrap:wrap;gap:7px}.tgs .chip{padding:9px 13px;background:var(--in2)}.tgs .chip.on{background:var(--ac)}.tgs .tag{font-size:12px}
 textarea{width:100%;min-height:96px;padding:12px;border-radius:14px;border:1px solid var(--bd);background:var(--in);color:var(--tx);font:inherit;font-size:16px;line-height:1.6;resize:vertical}
 .ntx{white-space:pre-wrap;word-break:break-word;line-height:1.7;margin-top:10px}
+/* المراجعة الأسبوعية */
+.hero{background:linear-gradient(150deg,var(--on),var(--cd) 75%);text-align:center;padding:24px 16px 18px}
+.hero .hv{font-size:64px;line-height:1.1;font-weight:700;color:var(--act)}.hero .hv.lo{color:var(--rd)}.hero .hv small{font-size:20px;font-weight:600;margin-inline-start:6px}
+.hero .hd{font-size:18px;font-weight:700;margin:4px 0 2px}
+.tl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.tl>div{background:var(--cd);border:1px solid var(--bd2);border-radius:18px;padding:14px;min-width:0;box-shadow:var(--sh)}
+.tl b{display:block;font-size:25px;line-height:1.35}.tl b small{font-size:12px;font-weight:400;color:var(--mu);margin-inline-start:4px}
+.ins{border-inline-start:4px solid var(--act);line-height:1.8;font-weight:600}
+.due{background:linear-gradient(150deg,var(--on),var(--cd) 80%);border-color:var(--act)}
+body.an .rvl>*{animation:rvi .45s ease-out backwards}body.an .rvl>*:nth-child(2){animation-delay:.12s}body.an .rvl>*:nth-child(3){animation-delay:.24s}body.an .rvl>*:nth-child(4){animation-delay:.36s}body.an .rvl>*:nth-child(n+5){animation-delay:.48s}
+@keyframes rvi{from{opacity:0;transform:translateY(16px)}}
+@media (prefers-reduced-motion:reduce){body.an .rvl>*{animation:none}}
+@media print{:root,:root[data-th="w"],:root[data-th="d"]{--bg:#fff;--cd:#fff;--bd:#d8d8d8;--bd2:#d8d8d8;--tx:#111;--mu:#555;--act:#1f6f55;--gr:#1f6f55;--rd:#c0392b;--on:#e9f4ef;--s2:#eee;--upb:#dcefe5;--dnb:#f8dcd8;--sh:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important}nav,.np,#net,.dlg{display:none!important}main{max-width:none;padding:0}.app{display:block}.card,.tl>div{break-inside:avoid}.tl{grid-template-columns:repeat(4,1fr)}}
 #net{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:536px;margin:0 auto;z-index:70;pointer-events:none;background:var(--dnb);color:var(--rd);border:1px solid var(--rd);border-radius:14px;padding:12px;font-size:13px;font-weight:600;line-height:1.6;text-align:center}#net.ok{background:var(--upb);color:var(--gr);border-color:var(--gr)}
 </style></head><body>
 <div id="root"></div>
@@ -111,7 +123,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where,writeBatch,deleteField} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const VER="3.9.0"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
+const VER="3.8.1"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -170,10 +182,10 @@ const NAME={home:"الرئيسية",weight:"الوزن",food:"الأكل",train:
 const SUBP=["log","day","lib","cardio","wsum","ai","wtrash","backup"];let mbk="";
 function shell(body){
   const ks=["home","weight","train","food","meas","report","friends","admin","more"],pg=page=="wtrash"?trb:page,sel=mbk&&SUBP.includes(pg)?mbk:"";
-  const nav=ks.map(k=>`<a class="${(sel||{meals:"food",set:"admin",pedit:"train",cpick:"train",plans:"train",lib:"train",wk:"train",cw:"train",tset:"train",hist:"train",cardio:"train",wsum:"home",ai:"home",log:"more",day:"more",fr:"friends"}[pg]||pg)==k?"on":""}" data-p="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${k=="admin"&&!ADM?"الإعدادات":NAME[k]}</a>`).join("");
+  const nav=ks.map(k=>`<a class="${(sel||{meals:"food",set:"admin",pedit:"train",cpick:"train",plans:"train",lib:"train",wk:"train",cw:"train",tset:"train",hist:"train",cardio:"train",wsum:"home",ai:"home",log:"more",day:"more",rev:"weight",revp:"weight",fr:"friends"}[pg]||pg)==k?"on":""}" data-p="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${k=="admin"&&!ADM?"الإعدادات":NAME[k]}</a>`).join("");
   R.innerHTML=`<div class="app"><nav>${nav}<a style="margin-top:20px;font-size:10px;font-weight:600;opacity:.6;cursor:default">نسخة ${VER}</a><a id="out" style="margin-top:4px">خروج</a></nav><main><div class="logo">ABU <b>HAKEEM</b></div>${body}</main></div>`;
   document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>{if(a.dataset.p=="lib")pick=null;if(a.dataset.p=="train")tmode=null;if(a.dataset.p=="plans")pcat=null;go(a.dataset.p=="admin"&&!ADM?"set":a.dataset.p)});
-  $("#out").onclick=logout;document.querySelectorAll("[data-tr]").forEach(a=>a.onclick=openTr);document.querySelectorAll("[data-av]").forEach(a=>a.onclick=doAvg);enh();bindMeals();
+  $("#out").onclick=logout;document.querySelectorAll("[data-tr]").forEach(a=>a.onclick=openTr);document.querySelectorAll("[data-av]").forEach(a=>a.onclick=()=>a.dataset.av=="1"?openRev():openRevP(a.dataset.av));enh();bindMeals();
 }
 function enh(){document.querySelectorAll("main select").forEach(s=>{if(s.dataset.e)return;s.dataset.e=1;s.style.display="none";const d=document.createElement("div");d.className="sel";d.style.marginBottom=s.style.marginBottom;d.innerHTML=`<span>${esc(s.options[s.selectedIndex]?s.options[s.selectedIndex].text:"")}</span><i>⌄</i>`;d.onclick=()=>openSel(s,d);s.after(d)});
   document.querySelectorAll("main input[type=date],main input[type=time]").forEach(s=>{if(s.dataset.e)return;s.dataset.e=1;const T=s.type=="time",d=document.createElement("div"),sh=()=>{d.firstChild.textContent=s.value?(T?fmtT(s.value):fmtY(s.value)):T?"الوقت":"اختر التاريخ"};
@@ -298,7 +310,7 @@ async function go(p){
   page=p;document.body.classList.add("an");clearTimeout(window._an);window._an=setTimeout(()=>document.body.classList.remove("an"),2000);draw();scrollTo(0,0);
   if((p=="lib"||p=="wk")&&!LIB){await loadLib();if(page==p)draw()}}
 async function loadMembers(){members=[];(await getDocs(collection(db,"allowed"))).forEach(d=>members.push({e:d.id,...d.data()}))}
-function draw(){const y=window.scrollY;({home:vHome,set:vSet,weight:vWeight,food:vFood,admin:vAdmin,train:vTrain,plans:vPlans,pedit:vPEdit,report:vReport,meals:vMeals,lib:vLib,wk:vWk,hist:vHist,meas:vMeas,cardio:vCardio,wsum:vWsum,friends:vFriends,fr:vFriend,ai:vAi,more:vMore,wtrash:vTrash,backup:vBackup,log:vLog,day:vDay,tset:vTSet,cw:vCw,cpick:vCPick})[page]();window.scrollTo(0,y)}
+function draw(){const y=window.scrollY;({home:vHome,set:vSet,weight:vWeight,food:vFood,admin:vAdmin,train:vTrain,plans:vPlans,pedit:vPEdit,report:vReport,meals:vMeals,lib:vLib,wk:vWk,hist:vHist,meas:vMeas,cardio:vCardio,wsum:vWsum,friends:vFriends,fr:vFriend,ai:vAi,more:vMore,wtrash:vTrash,backup:vBackup,log:vLog,day:vDay,rev:vRev,revp:vRevP,tset:vTSet,cw:vCw,cpick:vCPick})[page]();window.scrollTo(0,y)}
 
 function weeks(){const m={};for(const[k,v]of Object.entries(days))if(v.w>0){const s=rvS(k);(m[s]=m[s]||[]).push(v.w)}
   const t=T0();return Object.keys(m).sort().map(s=>({s,e:addD(s,6),n:m[s].length,a:m[s].reduce((x,y)=>x+y)/m[s].length,done:addD(s,6)<=t}))}
@@ -384,20 +396,59 @@ function avSt(){const t=T0(),W=Object.keys(days).filter(k=>days[k].w>0&&k<=t).so
   return{f:l?f:ks[0]||f,e,n:ks.length,left:Math.max(left,0),a:ks.length?Math.round(ks.reduce((x,k)=>x+days[k].w,0)/ks.length*1000)/1000:0}}
 const avLow=n=>n<AVN?`<div style="color:var(--rd);font-size:12px;font-weight:600;margin-top:4px">الأيام الموزونة ${nDays(n)} فقط</div>`:"";
 const avNum=(x,z)=>`<b style="font-size:${z}px;line-height:1.3;color:var(${x.n<AVN?"--rd":"--act"})">${f1(x.a)} كغ</b>`;
-function avH(){const L=avL(),l=L[L.length-1],p=L[L.length-2],x=avgs[l],S=avSt(),rdy=!S.left;
-  return `${x?`<div class="mu">حُسب ${wkd(l)} ${fmtY(l)} · ${ago(dd(l,T0()))}</div><div class="nv">${avNum(x,30)}${p?tag(x.a-avgs[p].a):""}</div>${avLow(x.n)}`:'<div class="mu">لم تحسب متوسطاً بعد</div>'}
-  ${rdy&&S.n?`<button class="btn" data-av="1">احسب المتوسط (${nDays(S.n)})</button>`:`<div class="mu" style="margin-top:8px">${rdy?"حان وقت الحساب. سجّل وزناً واحداً على الأقل.":!x&&!S.n?"سجّل وزنك، وبعد 7 أيام تقدر تحسب متوسطك.":S.left==1?"باقي يوم واحد على الحساب القادم":"باقي "+nDays(S.left)+" على الحساب القادم"}</div>`}`}
-let avB=false;
-async function doAvg(){if(avB)return;avB=true;
-  try{/* آخر نسخة من الخادم، حتى لا يفوت وزن سُجّل من جهاز آخر */
-    try{const[q,g]=await Promise.race([Promise.all([getDocs(collection(db,`users/${U.uid}/days`)),getDoc(uref("settings/avg"))]),new Promise((_,j)=>setTimeout(j,3000))]);
-      if(!pend&&!(q.metadata&&q.metadata.fromCache)){const n={};q.forEach(d=>n[d.id]=d.data());days=n;avgs=g.exists()?g.data().m||{}:{}}}catch(e){}
-    if(avSt().e!=T0()&&!await ask("لم تسجّل وزن اليوم. تحسب المتوسط بدونه؟","احسب",true))return;
-    const S=avSt(),t=T0(),p=avL().pop();if(S.left||!S.n){draw();return}
-    const x={f:S.f,e:S.e,a:S.a,n:S.n},s=putG(null,t,x),D=p?x.a-avgs[p].a:0;if(["home","weight"].includes(page))draw();
-    s.catch(()=>{delete avgs[t];document.querySelectorAll(".dlg").forEach(o=>o.remove());if(["home","weight"].includes(page))draw();warn()});
-    dlg(`<div style="text-align:center"><div class="mu">متوسط وزنك</div>${avNum(x,44)}${p?`<div style="font-size:17px;font-weight:700;margin:6px 0">${Math.abs(D)<.05?"ثابت مثل المتوسط السابق":(D<0?"نزلت ":"زدت ")+kgs(D)}</div>`:""}${avLow(x.n)}<div class="mu" style="margin:8px 0 16px">من ${fmtY(x.f)} إلى ${fmtY(x.e)}${x.n<AVN?"":" · "+nDays(x.n)}</div></div><button class="btn" data-d="1" style="margin-top:0">حسناً</button>`)}
-  finally{avB=false}}
+/* home: عرض فقط، والتحديث من صفحة الوزن */
+function avH(home){const L=avL(),l=L[L.length-1],p=L[L.length-2],x=avgs[l],S=avSt();
+  return `${x?`<div data-av="${l}" style="cursor:pointer"><div class="mu">حُسب ${wkd(l)} ${fmtY(l)} · ${ago(dd(l,T0()))}</div><div class="nv">${avNum(x,30)}${p?tag(x.a-avgs[p].a):""}</div>${avLow(x.n)}</div>`:'<div class="mu">لم تحسب متوسطاً بعد</div>'}
+  ${home?"":S.left?`<div class="mu" style="margin-top:8px">${!x&&!S.n?"سجّل وزنك، وبعد 7 أيام تبدأ أول مراجعة.":`المراجعة القادمة ${wkd(addD(T0(),S.left))} · باقي ${S.left==1?"يوم واحد":nDays(S.left)}`}</div>`:'<button class="btn" data-av="1">ابدأ المراجعة الأسبوعية</button><div class="mu" style="margin-top:8px;text-align:center">تحدّث المتوسط والقياسات معاً، ويطلع لك برنت كامل</div>'}`}
+const dueH=()=>{const S=avSt(),l=avL().pop();if(S.left)return "";
+  return `<div class="card due"><b style="font-size:17px">حان وقت مراجعتك الأسبوعية</b><div class="mu" style="margin:6px 0 0;font-size:13px;line-height:1.7">${l?`مرّ ${nDays(dd(l,T0()))} على آخر متوسط. `:""}حدّث وزنك وقياساتك، وشف وش تغيّر.</div><button class="btn" data-k="g1">افتح صفحة الوزن</button></div>`};
+/* ----- المراجعة الأسبوعية: المتوسط والقياسات في خطوة واحدة، ثم برنت النتيجة ----- */
+let rvF={},rvd="",rvB=false;
+const openRev=()=>{rvF={};go("rev")},openRevP=d=>{rvd=d;go("revp")};
+function vRev(){const S=avSt(),t=T0(),tw0=(days[t]||{}).w>0,l=avL().pop(),cur=meas[t]||{},pairs=[];for(let i=0;i<MEAS.length;i+=2)pairs.push(MEAS.slice(i,i+2));
+  const B='<a class="lk" data-k="bk">→ رجوع للوزن</a><h1>المراجعة الأسبوعية</h1>';
+  if(S.left){shell(`${B}<div class="card"><div class="mu">المراجعة القادمة بعد ${nDays(S.left)}.</div></div>`);act({bk:()=>go("weight")});return}
+  shell(`${B}<div class="sub">${l?`آخر مراجعة ${ago(dd(l,t))}`:"أول مراجعة لك"} · ${S.n?"وزنت "+nDays(S.n):"لا يوجد وزن في هذه الفترة"}</div>
+  <div class="card"><h2>1. وزن اليوم</h2>${tw0?`<div class="nv"><b style="font-size:22px">${f1(days[t].w)} كغ</b><span class="mu">مسجّل ✓</span></div>`:`<input type="number" step="0.1" inputmode="decimal" placeholder="كغ" data-c="w" value="${esc(rvF.w||"")}"><div class="mu" style="margin-top:6px">${S.n?"اختياري. إن تركته فارغاً يُحسب المتوسط بدونه.":"لازم وزن واحد على الأقل ليُحسب المتوسط."}</div>`}</div>
+  <div class="card"><h2>2. القياسات (سم)</h2><div class="mu">اكتب ما قسته فقط، والباقي اتركه.</div>${pairs.map(q=>`<div class="row">${q.map(([k,n])=>{const a=mlast(k,t);return `<div><label>${n}${a?` · السابق ${f1(meas[a][k])}`:""}</label><input type="number" step="0.1" inputmode="decimal" data-c="${k}" value="${esc(rvF[k]!==undefined?rvF[k]:cur[k]||"")}"></div>`}).join("")}</div>`).join("")}</div>
+  <button class="btn" data-k="go" style="font-size:16px;padding:17px">احفظ واعرض النتيجة</button>`);
+  act({bk:()=>go("weight"),go:saveRev},(s,v)=>{rvF[s.c]=v})}
+async function saveRev(){if(rvB)return;rvB=true;
+  try{const F=rvF,t=T0(),M={};MEAS.forEach(([k])=>{if(+F[k]>0)M[k]=+F[k]});
+    try{/* آخر نسخة من الخادم، حتى لا يفوت ما سُجّل من جهاز آخر */
+      const[q,g,z]=await Promise.race([Promise.all([getDocs(collection(db,`users/${U.uid}/days`)),getDoc(uref("settings/avg")),getDoc(uref("meas/"+t))]),new Promise((_,j)=>setTimeout(j,3000))]);
+      if(!pend&&!(q.metadata&&q.metadata.fromCache)){const n={};q.forEach(d=>n[d.id]=d.data());days=n;avgs=g.exists()?g.data().m||{}:{};if(z.exists())meas[t]=z.data()}}catch(e){}
+    if(page!="rev")return;
+    if(avSt().left){alert("حُسب المتوسط من جهاز آخر قبل أقل من 7 أيام.");go("weight");return}
+    const od=days[t],om=meas[t],nw=!((od||{}).w>0)&&+F.w>0;if(nw)days[t]={...od,w:+F.w};
+    const S=avSt();if(nw)putKey(days,t,od);if(!S.n){alert("سجّل وزناً واحداً على الأقل");return}
+    const b=writeBatch(db);if(nw)putW(b,t,+F.w,{tm:nowT()});if(Object.keys(M).length){meas[t]={...om,...M};b.set(uref("meas/"+t),meas[t])}
+    putG(b,t,{f:S.f,e:S.e,a:S.a,n:S.n});openRevP(t);
+    track(b.commit()).then(touch,()=>{putKey(days,t,od);putKey(meas,t,om);delete avgs[t];if(page=="revp")go("rev");else draw();warn()})}
+  finally{rvB=false}}
+/* قراءة مختصرة للنتيجة، بصياغة احتمال لا تشخيص */
+function revTxt(x,p,D,mid,gd){if(!p)return "هذه أول مراجعة لك، ومنها نبدأ المقارنة. المراجعة الجاية يظهر لك كم تغيّرت.";
+  const up=goals.wt.target>x.a,wk=D/Math.max(gd,7)*7,has=mid!==null,few=x.n<AVN||p.n<AVN?" أيام الوزن قليلة، فاعتبر الرقم تقريبياً.":"";
+  return (wk<-x.a*.01?"نزولك سريع، أكثر من 1% من وزنك في الأسبوع. انتبه للبروتين والنوم حتى لا تخسر عضلاً."
+  :D<=-.2?(up?"وزنك نزل وهدفك زيادة. راجع كمية أكلك.":!has?"وزنك نازل. قس خصرك وبطنك المرة الجاية، لتعرف هل النزول من محيطك.":mid<0?"وزنك ومحيطك نازلين مع بعض. هذا أفضل اتجاه، استمر على نفس نظامك.":"وزنك نزل ومحيطك ما تحرّك بعد. غالباً يتأخر عنه، راقبه المرة الجاية.")
+  :D<.2?(has&&mid<=-.5?"وزنك ثابت لكن محيطك نزل. غالباً تخسر دهوناً وتحافظ على عضلك، فلا يحبطك الميزان.":"وزنك ثابت تقريباً. إن تكرر الثبات 3 مراجعات، غيّر شيئاً واحداً في أكلك أو حركتك.")
+  :up?"وزنك طالع باتجاه هدفك.":has&&mid<=0?"وزنك زاد ومحيطك ما زاد. قد يكون ماءً أو عضلاً، انتظر المراجعة الجاية قبل أي تغيير.":"وزنك طلع هذه المرة. راجع أيام الأكل في السجل، وابدأ بتعديل واحد بسيط.")+few}
+function vRevP(){const L=avL(),i=L.indexOf(rvd),x=avgs[rvd];if(!x){go("weight");return}
+  const pk=L[i-1],p=avgs[pk],D=p?x.a-p.a:0,f0=avgs[L[0]],ks=Object.keys(meas).sort(),V=L.slice(Math.max(0,i-9),i+1).map(d=>avgs[d].a);
+  const mv1=MEAS.map(([k,n,dir])=>{const a=ks.filter(d=>d<=rvd&&d>(pk||addD(rvd,-7))&&meas[d][k]>0).pop();if(!a)return null;const b=mlast(k,a),z=ks.find(d=>meas[d][k]>0);return{k,n,dir,v:meas[a][k],d:b?meas[a][k]-meas[b][k]:null,s:z&&z!=a&&z!=b?meas[a][k]-meas[z][k]:null}}).filter(Boolean);
+  const mm=mv1.filter(m=>(m.k=="waist"||m.k=="belly")&&m.d!==null),mid=mm.length?mm.reduce((a,m)=>a+m.d,0)/mm.length:null;
+  const n=dd(x.f,x.e)+1,ds=Array.from({length:Math.min(n,366)},(_,j)=>addD(x.f,j)),fd=ds.filter(d=>kc(d)>0),cm=ds.reduce((a,d)=>a+cmin(d),0),ad=ds.filter(d=>(foods[d]||{}).adh=="y").length;
+  const st=[[ds.filter(trained).length,"أيام تمرين"],...(cm?[[cm,"دقيقة كارديو"]]:[]),...(fd.length?[[Math.round(fd.reduce((a,d)=>a+kc(d),0)/fd.length),"متوسط السعرات"]]:[]),...(ad?[[ad,"أيام التزام"]]:[])];
+  let svg="";if(V.length>1){const lo=Math.min(...V)-.3,hi=Math.max(...V)+.3,X=j=>(12+j*276/(V.length-1)).toFixed(1),Y=v=>(68-(v-lo)/(hi-lo)*56).toFixed(1);
+    svg=`<div class="card"><h2>مسار متوسطاتك</h2><svg viewBox="0 0 300 80" width="100%"><polyline fill="none" stroke="var(--act)" stroke-width="2.5" stroke-linejoin="round" points="${V.map((v,j)=>X(j)+","+Y(v)).join(" ")}"/>${V.map((v,j)=>`<circle cx="${X(j)}" cy="${Y(v)}" r="${j==V.length-1?5:3}" fill="var(--act)"/>`).join("")}</svg>${f0!=x&&f0!=p?`<div class="nv"><span class="mu">منذ أول مراجعة</span>${tag(x.a-f0.a)}</div>`:""}</div>`}
+  shell(`<a class="lk np" data-k="bk">→ رجوع للوزن</a><div class="rvl">
+  <div class="card hero"><div class="mu">مراجعة ${wkd(rvd)} ${fmtY(rvd)}</div><div class="hv ${x.n<AVN?"lo":""}">${f1(x.a)}<small>كغ</small></div>${p?`<div class="hd" style="color:var(${Math.abs(D)<.05?"--mu":(D<0)==!(goals.wt.target>x.a)?"--gr":"--rd"})">${Math.abs(D)<.05?"ثابت مثل المراجعة السابقة":(D<0?"نزلت ":"زدت ")+kgs(Math.round(D*10)/10)}</div><div class="mu">المتوسط السابق ${f1(p.a)} كغ · قبل ${nDays(dd(pk,rvd))}</div>`:""}
+    <div style="margin-top:10px">${x.n<AVN?avLow(x.n):`<span class="mu">وزنت ${nDays(x.n)} من ${nDays(n)}</span>`}</div></div>
+  <div class="card ins">${revTxt(x,p,D,mid,p?dd(pk,rvd):7)}</div>
+  ${mv1.length?`<div class="tl">${mv1.map(m=>`<div><span class="mu">${m.n}</span><b>${f1(m.v)}<small>سم</small></b>${m.d===null?'<span class="mu">أول قياس</span>':mtag(m.d,m.dir)}${m.s===null?"":`<div class="mu" style="margin-top:5px">منذ البداية ${m.s>0?"+":m.s<0?"−":""}${f1(Math.abs(m.s))}</div>`}</div>`).join("")}</div>`:'<div class="card"><div class="mu">لم تسجّل قياسات في هذه المراجعة.</div></div>'}
+  ${svg}<div class="card"><h2>خلال هذه الفترة</h2><div class="st">${st.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("")}</div></div></div>
+  <button class="btn np" data-k="pr">طباعة أو حفظ PDF</button>`);
+  act({bk:()=>go("weight"),pr:()=>window.print()})}
 const WCX={"":"غير محدد",wake:"بعد الاستيقاظ",bf:"قبل الأكل",af:"بعد الأكل",bt:"قبل التمرين",at:"بعد التمرين",sl:"قبل النوم"};
 const wInf=o=>[o.tm?fmtT(o.tm):"",o.cx?WCX[o.cx]||"":""].filter(Boolean).join(" · ");
 let wtd="",wrg="all",wrf="",wrn=10;
@@ -411,15 +462,15 @@ function vWeight(){
   shell(`<h1>الوزن</h1><div class="sub">${fmt(T0())}</div>
   <div class="warn">تنبيه: سجّل وزنك أول اليوم، بعد الاستيقاظ وقبل الأكل والشرب.</div>
   <div class="card"><label>التاريخ (اختر يوماً سابقاً لإضافة وزنه أو تصحيحه)</label><input id="wd" type="date" max="${T0()}" value="${sd}"><label>${sd==T0()?"وزن اليوم":"وزن "+fmt(sd)} (كغ)</label><input id="w" type="number" step="0.1" inputmode="decimal" value="${td}"><label>وقت الوزن</label><input id="wtm" type="time" ${!td&&sd==T0()?'data-auto="1"':""} value="${tm0}"><label>متى وزنت؟</label><select id="wcx">${Object.entries(WCX).map(([k,l])=>`<option value="${k}" ${k==(so.cx||"")?"selected":""}>${l}</option>`).join("")}</select><label>ملاحظات (اختياري)</label><textarea id="wnt" maxlength="500" style="min-height:64px" placeholder="مثال: وزنت متأخر، أو نمت قليل">${esc(so.wn||"")}</textarea><div class="mu" style="margin-top:8px">${td?`المسجّل لهذا اليوم: ${f1(td)} كغ${wInf(so)?" · "+wInf(so):""}`:"لا يوجد وزن مسجّل لهذا اليوم"}</div><button class="btn" id="sv">حفظ الوزن</button>${td?`<button class="btn d" id="dw">حذف وزن ${sd==T0()?"اليوم":fmt(sd)}</button>`:""}<div style="margin-top:8px">${trLink()}</div></div>
-  <div class="card"><h2>متوسط وزني</h2>${avH()}</div>
+  <div class="card"><h2>المراجعة الأسبوعية</h2>${avH()}</div>
   <div class="card" id="wrc"><h2>أدنى وأعلى وزن</h2><label>الفترة</label><select id="wr">${Object.entries(WRG).map(([k,l])=>`<option value="${k}" ${wrg==k?"selected":""}>${l}</option>`).join("")}</select>${wrg=="f"?`<label>من تاريخ</label><input id="wrf" type="date" max="${T0()}" value="${wf}">`:""}
   ${v.length?`<div class="st" style="margin-top:14px"><div><span>أدنى</span><b>${f1(lo)}</b><span>${on(lo)}</span></div><div><span>أعلى</span><b>${f1(hi)}</b><span>${on(hi)}</span></div></div>${svg?`<div style="margin-top:14px">${svg}</div>`:""}`:'<div class="mu" style="margin-top:10px">لا توجد أوزان في هذه الفترة</div>'}</div>
   <div class="card"><h2>الأوزان المسجّلة</h2>${ks.slice().reverse().slice(0,wrn).map(d=>`<div class="li"><span>${fmtY(d)}${wInf(days[d])?`<br><span class="mu">${wInf(days[d])}</span>`:""}${days[d].wn?`<div class="note" style="white-space:pre-wrap;word-break:break-word">${esc(days[d].wn)}</div>`:""}</span><b style="white-space:nowrap">${f1(days[d].w)} كغ</b><span style="white-space:nowrap"><a class="wed" data-d0="${d}" style="color:var(--act);padding:8px;cursor:pointer">تعديل</a><a class="wdl" data-d0="${d}" style="color:var(--rd);padding:8px;cursor:pointer">حذف</a></span></div>`).join("")||'<div class="mu">لا توجد أوزان في هذه الفترة</div>'}${ks.length>wrn?`<button class="btn s" id="wmo" style="margin-top:10px">عرض المزيد (${ks.length-wrn})</button>`:""}</div>
-  <div class="card"><h2>سجل المتوسطات</h2>${avL().reverse().slice(0,12).map((d,i,a)=>{const x=avgs[d];return `<div class="li"><span>${fmtY(d)}<br><span class="mu">${fmt(x.f)} - ${fmt(x.e)} · ${nDays(x.n)}</span></span><b style="white-space:nowrap;${x.n<AVN?"color:var(--rd)":""}">${f1(x.a)}</b>${a[i+1]?tag(x.a-avgs[a[i+1]].a):""}${i?"":`<a id="avd" style="color:var(--rd);padding:8px;cursor:pointer">حذف</a>`}</div>`}).join("")||'<div class="mu">كل متوسط تحسبه يُحفظ هنا بتاريخه</div>'}</div>`);
+  <div class="card"><h2>سجل المراجعات</h2>${avL().reverse().slice(0,12).map((d,i,a)=>{const x=avgs[d];return `<div class="li"><span data-av="${d}" style="cursor:pointer;flex:1"><span style="color:var(--act);font-weight:600">${fmtY(d)} ‹</span><br><span class="mu">وزنت ${nDays(x.n)}</span></span><b style="white-space:nowrap;${x.n<AVN?"color:var(--rd)":""}">${f1(x.a)}</b>${a[i+1]?tag(x.a-avgs[a[i+1]].a):""}${i?"":`<a id="avd" style="color:var(--rd);padding:8px;cursor:pointer">حذف</a>`}</div>`}).join("")||'<div class="mu">كل مراجعة تُحفظ هنا، وتقدر تفتح برنتها في أي وقت</div>'}</div>`);
   const del=async d=>{const o=days[d];if(o&&o.w>0&&await ask(`حذف وزن ${fmtY(d)} (${f1(o.w)} كغ)؟ ينتقل إلى سجل المحذوف، ويمكنك استرجاعه منه.`)&&days[d]&&days[d].w>0)delW(d)};
   document.querySelectorAll(".wdl").forEach(a=>a.onclick=()=>del(a.dataset.d0));
   document.querySelectorAll(".wed").forEach(a=>a.onclick=()=>{const d=a.dataset.d0;wtd=d<T0()?d:"";draw();window.scrollTo(0,0);$("#w").focus()});
-  if($("#avd"))$("#avd").onclick=async()=>{const d=avL().pop();if(await ask(`حذف متوسط ${fmtY(d)}؟ ينتقل إلى سجل المحذوف، وأوزانك لا تتأثر.`)&&avgs[d])delG(d)};
+  if($("#avd"))$("#avd").onclick=async()=>{const d=avL().pop();if(await ask(`حذف متوسط ${fmtY(d)}؟ ينتقل إلى سجل المحذوف، وأوزانك وقياساتك لا تتأثر.`)&&avgs[d])delG(d)};
   $("#wr").onchange=e=>{wrg=e.target.value;wrn=10;draw()};
   if($("#wrf"))$("#wrf").onchange=e=>{const d=e.target.value;if(d>T0())alert("لا يمكن اختيار يوم قادم");else wrf=d;wrn=10;draw()};
   if($("#wmo"))$("#wmo").onclick=()=>{wrn+=30;draw()};
@@ -762,18 +813,16 @@ function vHome(){
   const SEC={rings:()=>{const S=wkStat(rvS(T0())),gt=goals.v.gym||4,left=Math.round(plan.kcal-t.k);
   return `<div class="card" style="padding:18px"><div class="mu">هذا الأسبوع</div><div style="display:flex;align-items:baseline;gap:8px;margin:4px 0 16px"><span class="big">${S.gy}</span><span style="font-size:18px">من ${gt} أيام نادي</span></div>
   <div style="display:flex;align-items:center;gap:18px;margin-bottom:16px"><div style="flex:none">${ring(t.k,plan.kcal,"var(--act)","","",110)}</div><div><div class="mu">سعرات اليوم</div><b style="font-size:30px">${Math.round(t.k)}</b><div class="mu">${left>=0?"المتبقي "+left+" من "+plan.kcal:"تجاوزت الهدف بـ "+Math.abs(left)}</div></div></div>${bar("بروتين",t.p,plan.p,"var(--tx)")}</div>`},
-  wq:()=>{const sp=spk30(),dl=(goals.rv-new Date().getDay()+7)%7;
+  wq:()=>{const sp=spk30();
   return `<div class="card"><h2>وزن اليوم</h2><div class="row" style="align-items:center"><input id="qw" type="number" step="0.1" inputmode="decimal" placeholder="كغ" value="${w||""}"><button class="btn" data-k="qws" style="margin:0">${w?"تحديث":"حفظ"}</button></div>
-  ${sp}<div style="border-top:1px solid var(--bd2);margin-top:12px;padding-top:12px"><h2>متوسط وزني</h2>${avH()}</div>
-  <div class="li" style="border:0;padding-bottom:0"><span class="mu">القياس القادم</span><b style="color:var(--act)">${dl==0?"اليوم":dl==1?"غداً":"بعد "+dl+" أيام"} · ${WDN[goals.rv]}</b></div></div>`},
+  ${sp}<div style="border-top:1px solid var(--bd2);margin-top:12px;padding-top:12px"><h2>متوسط وزني</h2>${avH(1)}</div>
+  <div class="li" style="border:0;padding-bottom:0"><span class="mu">المراجعة القادمة</span><b style="color:var(--act)">${(n=>n<1?"اليوم":n==1?"غداً":"بعد "+nDays(n))(avSt().left)}</b></div></div>`},
   start:()=>`<button class="btn" data-k="g0" style="font-size:16px;padding:18px;margin:0 0 14px;background:var(--tx);color:var(--dk);border-radius:18px">▶ ابدأ تمرين اليوم</button>`,
   fq:()=>{const hr=new Date().getHours(),dm=hr<11?0:hr<16?1:hr<21?2:3,ML=["الفطور","الغداء","العشاء","وجبة خفيفة"];
   return `<div class="card"><h2>أضف طعاماً</h2><select id="qm">${ML.map((m,i)=>`<option ${i==dm?"selected":""}>${m}</option>`).join("")}</select><button class="btn" data-oa="1">+ إضافة طعام</button></div>`},
   note:()=>{const o=days[T0()]||{};return `<div class="card"><h2>ملاحظات اليوم</h2>${hasN(o)?noteH(o):'<div class="mu">اكتب أي شيء عن يومك (اختياري)</div>'}<button class="btn" data-k="nte" style="background:var(--s2)">${hasN(o)?"تعديل الملاحظات":"+ إضافة ملاحظة"}</button><a class="lk" data-k="lg" style="margin-top:6px">سجل الأيام السابقة ‹</a></div>`},
   friends:()=>perm.canView&&friends.length?fold("friends","إنجاز الأصدقاء اليوم",`<span class="mu">${friends.filter(f=>((f.ds||[]).find(x=>x.t==T0())||{}).g===1).length}/${friends.length} تمرنوا</span>`,friends.map(cardF).join("")):""};
-  const wd0=new Date().getDay(),isR=wd0==goals.rv,isB=(wd0+1)%7==goals.rv;let bn="";
-  if(isR||isB){const md=!!meas[T0()];
-    bn=`<div class="card" style="border-color:var(--act)"><b>${isR?"📋 اليوم يوم المراجعة الأسبوعية":"📋 غداً يوم المراجعة الأسبوعية"}</b><div class="mu" style="margin:6px 0 4px">${isR?"سجّل قياساتك وراجع نتائج أسبوعك كاملة":"جهّز نفسك: غداً تسجّل القياسات وتراجع نتائج الأسبوع"}</div>${isR?`<div class="row"><button class="btn s ${md?"":"on"}" data-k="bm">${md?"✓ القياسات مسجلة":"سجّل القياسات"}</button><button class="btn s" data-k="bw">ملخص الأسبوع</button><button class="btn s" data-k="br">التقرير</button></div>`:""}</div>`}
+  const bn=dueH();
   shell(`<div class="nv"><h1>مرحباً</h1></div><div class="sub">${fmt(T0())}</div>
   ${bn}${prB()}${goals.ord.filter(k=>!goals.hid[k]).map(k=>SEC[k]()).join("")}
   ${w?"":`<div class="warn">لم تسجل وزنك اليوم. سجّله أول شي بعد الاستيقاظ.</div>`}
@@ -791,7 +840,7 @@ function vSet(){
   const tg=(k,l,u)=>`<div class="li"><div style="flex:1"><div>${l}</div><div class="mu">${u}</div></div><button class="btn s ${on[k]?"on":""}" data-k="gt" data-g="${k}">${on[k]?"ظاهر":"مخفي"}</button></div>`;
   shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>الإعدادات</h1><div class="sub">كل تعديل يُحفظ تلقائياً</div>
   <div class="card"><h2>المظهر</h2><div class="row"><button class="btn s ${goals.th!="w"?"on":""}" data-k="th" data-v="d" style="padding:12px">داكن</button><button class="btn s ${goals.th=="w"?"on":""}" data-k="th" data-v="w" style="padding:12px">دافئ</button></div></div>
-  <div class="card"><h2>يوم المراجعة الأسبوعية</h2><div class="mu" style="margin-bottom:8px">فيه تسجّل قياساتك، وتراجع أسبوعك. يظهر تنبيه في الرئيسية قبله بيوم وفيه.</div><select data-c="rv">${WDO.map(d=>`<option value="${d}" ${goals.rv==d?"selected":""}>${WDN[d]}</option>`).join("")}</select></div>
+  <div class="card"><h2>آخر يوم في الأسبوع</h2><div class="mu" style="margin-bottom:8px">به ينتهي أسبوعك في «ملخص الأسبوع» و«أهدافي الأسبوعية». أما تنبيه المراجعة فيظهر بعد 7 أيام من آخر مراجعة.</div><select data-c="rv">${WDO.map(d=>`<option value="${d}" ${goals.rv==d?"selected":""}>${WDN[d]}</option>`).join("")}</select></div>
   <div class="card"><h2>أهدافي الأسبوعية</h2>${gr("gym","زيارات النادي","أيام في الأسبوع")}${gr("adh","الالتزام بالأكل","أيام في الأسبوع")}${gr("cardio","الكارديو","دقيقة في الأسبوع")}${gr("wlog","تسجيل الوزن","أيام في الأسبوع")}${gr("waist","الخصر المستهدف","سم (0 = بدون هدف)")}${tg("kcal","السعرات","الهدف من خطتك الغذائية: "+plan.kcal*7+" أسبوعياً")}${tg("pro","البروتين","الهدف من خطتك الغذائية: "+plan.p*7+" غ أسبوعياً")}</div>
   <div class="card"><h2>خطتي الغذائية اليومية</h2><div class="row"><div><label>سعرات</label><input id="pk" type="number" value="${plan.kcal}"></div><div><label>بروتين</label><input id="pp" type="number" value="${plan.p}"></div><div><label>كارب</label><input id="pc" type="number" value="${plan.c}"></div><div><label>دهون</label><input id="pf" type="number" value="${plan.f}"></div></div><div class="mu" style="margin-top:8px">السعرات الأسبوعية = ${plan.kcal*7}</div><button class="btn" data-k="sp">حفظ الخطة</button></div>
   <div class="card"><h2>هدف الوزن</h2><div class="row"><div><label>الوزن المستهدف (كغ)</label><input type="number" step="0.1" inputmode="decimal" data-c="wtt" value="${w.target||""}"></div><div><label>الموعد</label><input type="date" data-c="wte" data-clr="1" value="${w.end||""}"></div></div>
@@ -907,7 +956,7 @@ function wkStat(ws){const ds=Array.from({length:7},(_,i)=>addD(ws,i)),t=T0();
 function vWsum(){
   const ws=rvS(wsd),S=wkStat(ws),P=wkStat(addD(ws,-7)),cur=rvS(T0());
   const r=(l,v,d)=>`<div class="li"><span>${l}</span><span><b>${v}</b> ${d||""}</span></div>`;
-  shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>ملخص الأسبوع</h1><div class="sub">الأسبوع ينتهي في يوم المراجعة (من الإعدادات). المقارنة مع الأسبوع الذي قبله.</div>
+  shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>ملخص الأسبوع</h1><div class="sub">آخر يوم في الأسبوع تحدده من الإعدادات. المقارنة مع الأسبوع الذي قبله.</div>
   <div class="card nv"><a data-k="pv">›</a><b>${fmt(ws)} - ${fmt(addD(ws,6))}</b><a data-k="nx" style="${ws>=cur?"opacity:.3":""}">‹</a></div>
   <div class="card">${r("أيام النادي",S.gy+" / 7",nt(S.gy-P.gy))}${r("جلسات الأوزان",S.st,nt(S.st-P.st))}${r("دقائق الكارديو",S.cm,nt(S.cm-P.cm))}${r("حرق الكارديو (سعرة)",S.ck,nt(S.ck-P.ck))}
   ${r("متوسط السعرات"+(S.fdn?" ("+S.fdn+" أيام)":""),S.ak||"—",S.ak&&P.ak?nt(S.ak-P.ak):"")}

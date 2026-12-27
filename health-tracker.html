@@ -20,6 +20,8 @@ main{flex:1;padding:16px 12px 40px;max-width:560px;margin:0 auto;min-width:0}
 h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 8px}
 .sub{font-size:12px;color:var(--mu);margin-bottom:12px}
 .card{background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:13px;margin-bottom:10px}
+/* Safari على الآيفون يعطي خانة التاريخ عرضاً أكبر من البطاقة */
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;min-height:46px;box-sizing:border-box}
 .row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
 label{display:block;font-size:11px;color:var(--mu);margin:8px 0 3px}
 input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--bd);background:var(--in);color:var(--tx);font:inherit}
@@ -84,7 +86,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const VER="3.7.0"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
+const VER="3.7.1"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -230,7 +232,7 @@ let flt=0;
 function homeRe(){if(page!="home")return;const q=$("#qw");if(q&&document.activeElement==q){q.addEventListener("blur",()=>setTimeout(homeRe,300),{once:true});return}
   const v=q?q.value:"";draw();const n=$("#qw");if(n&&v)n.value=v}
 async function go(p){
-  if(bkUrl){URL.revokeObjectURL(bkUrl);bkUrl=""}inf=null;fseq++;fto="";if(!SUBP.includes(p))mbk="";if(p=="weight")wtd="";try{if(p=="home"){const d=T0();if(foods[d]){date=d;food=foods[d]}else if(!await loadFood(d))return;if(Date.now()-flt>6e4){flt=Date.now();loadFriends().then(homeRe)}}if(p=="friends"){await loadFriends()}if(p=="admin")await loadMembers();
+  if(bkUrl){URL.revokeObjectURL(bkUrl);bkUrl=""}inf=null;fseq++;fto="";if(!SUBP.includes(p))mbk="";if(p=="weight"){wtd="";wrn=10}try{if(p=="home"){const d=T0();if(foods[d]){date=d;food=foods[d]}else if(!await loadFood(d))return;if(Date.now()-flt>6e4){flt=Date.now();loadFriends().then(homeRe)}}if(p=="friends"){await loadFriends()}if(p=="admin")await loadMembers();
     if(["train","plans","pedit","wk","hist","cw"].includes(p))await loadLogs()}catch(e){alert("تعذر التحميل، تأكد من الاتصال");return}
   page=p;document.body.classList.add("an");clearTimeout(window._an);window._an=setTimeout(()=>document.body.classList.remove("an"),2000);draw();scrollTo(0,0);
   if((p=="lib"||p=="wk")&&!LIB){await loadLib();if(page==p)draw()}}
@@ -301,22 +303,32 @@ function vTrash(){
     ra:async()=>{const k=Object.keys(trash);if(!await ask(`حذف كل ما في السجل (${k.length}) نهائياً؟ لا يمكن التراجع بعدها.`,"حذف الكل"))return;
       for(let i=0;i<k.length;i+=400)if(!await trTx(b=>k.slice(i,i+400).forEach(id=>trDel(b,id)),()=>{}))return}});
 }
-let wtd=""; /* اليوم المختار في صفحة الوزن؛ الفارغ يعني اليوم الحالي */
+let wtd="",wrg="all",wrf="",wrn=10;
+const nDays=n=>n==1?"يوم واحد":n==2?"يومين":n<11?n+" أيام":n+" يوماً";
+const WRG={all:"كل الفترة",m:"من بداية هذا الشهر",d30:"آخر 30 يوم",d90:"آخر 90 يوم",f:"من تاريخ أختاره"};
+const wFrom=()=>wrg=="m"?T0().slice(0,8)+"01":wrg=="d30"?addD(T0(),-29):wrg=="d90"?addD(T0(),-89):wrg=="f"?wrf||T0().slice(0,8)+"01":""; /* اليوم المختار في صفحة الوزن؛ الفارغ يعني اليوم الحالي */
 function vWeight(){
   const W=weeks(),dn=W.filter(x=>x.done),cur=W.find(x=>!x.done),sd=wtd||T0(),td=(days[sd]||{}).w||"";
   const last=dn[dn.length-1],prev=dn[dn.length-2];
-  const all=Object.values(days).filter(x=>x.w>0).map(x=>x.w);
-  const ks=Object.keys(days).filter(k=>days[k].w>0).sort().slice(-30),v=ks.map(k=>days[k].w);
+  const wf=wFrom(),ks=Object.keys(days).filter(k=>days[k].w>0&&k>=wf&&k<=T0()).sort(),v=ks.map(k=>days[k].w),lo=v.length?Math.min(...v):0,hi=v.length?Math.max(...v):0,on=x=>fmtY(ks[v.lastIndexOf(x)]);
   let svg="";if(v.length>1){const mn=Math.min(...v)-.5,mx=Math.max(...v)+.5;svg=`<svg viewBox="0 0 300 80" width="100%"><polyline fill="none" stroke="var(--act)" stroke-width="2.5" points="${v.map((x,i)=>(8+i*(284/(v.length-1))).toFixed(1)+","+(72-(x-mn)/(mx-mn)*64).toFixed(1)).join(" ")}"/></svg>`}
   shell(`<h1>الوزن</h1><div class="sub">${fmt(T0())}</div>
   <div class="warn">تنبيه: سجّل وزنك أول اليوم، بعد الاستيقاظ وقبل الأكل والشرب.</div>
   <div class="card"><label>التاريخ (اختر يوماً سابقاً لإضافة وزنه أو تصحيحه)</label><input id="wd" type="date" max="${T0()}" value="${sd}"><label>${sd==T0()?"وزن اليوم":"وزن "+fmt(sd)} (كغ)</label><input id="w" type="number" step="0.1" inputmode="decimal" value="${td}"><div class="mu" style="margin-top:8px">${td?`المسجّل لهذا اليوم: ${f1(td)} كغ`:"لا يوجد وزن مسجّل لهذا اليوم"}</div><button class="btn" id="sv">حفظ الوزن</button>${td?`<button class="btn d" id="dw">حذف وزن ${sd==T0()?"اليوم":fmt(sd)}</button>`:""}<div style="margin-top:8px">${trLink()}</div></div>
-  <div class="card"><div class="st"><div><span>متوسط آخر أسبوع مكتمل</span><b>${last?f1(last.a):"—"}</b></div><div><span>التغير</span><b>${last&&prev?f1(last.a-prev.a):"—"}</b></div><div><span>أدنى</span><b>${all.length?f1(Math.min(...all)):"—"}</b></div><div><span>أعلى</span><b>${all.length?f1(Math.max(...all)):"—"}</b></div></div>
-  <div class="mu" style="margin-top:10px">${cur?`الأسبوع الحالي: ${cur.n} أيام مسجلة. يظهر متوسط الأسبوع في يوم المراجعة (${WDN[goals.rv]}).`:"ابدأ بتسجيل وزنك اليوم."}</div></div>
-  ${svg?`<div class="card">${svg}</div>`:""}
-  <div class="card"><h2>الأسابيع المكتملة</h2>${dn.slice().reverse().slice(0,8).map((x,i,a)=>`<div class="li"><span class="mu">${fmt(x.s)} - ${fmt(x.e)}</span><b>${f1(x.a)}</b>${a[i+1]?tag(x.a-a[i+1].a):""}</div>`).join("")||'<div class="mu">لا يوجد أسبوع مكتمل بعد</div>'}</div>`);
+  <div class="card"><h2>المتوسط الأسبوعي</h2><div class="st"><div><span>آخر أسبوع منتهٍ</span><b>${last?f1(last.a):"—"}</b>${last?`<span>من ${nDays(last.n)}</span>`:""}</div><div><span>التغير عن الذي قبله</span><b>${last&&prev?f1(last.a-prev.a):"—"}</b></div></div>
+  <div class="mu" style="margin-top:10px">${cur?`الأسبوع الحالي: سجّلت ${nDays(cur.n)}. يظهر متوسطه في يوم المراجعة (${WDN[goals.rv]}).`:"لم تسجّل وزناً هذا الأسبوع."}</div></div>
+  <div class="card" id="wrc"><h2>أدنى وأعلى وزن</h2><label>الفترة</label><select id="wr">${Object.entries(WRG).map(([k,l])=>`<option value="${k}" ${wrg==k?"selected":""}>${l}</option>`).join("")}</select>${wrg=="f"?`<label>من تاريخ</label><input id="wrf" type="date" max="${T0()}" value="${wf}">`:""}
+  ${v.length?`<div class="st" style="margin-top:14px"><div><span>أدنى</span><b>${f1(lo)}</b><span>${on(lo)}</span></div><div><span>أعلى</span><b>${f1(hi)}</b><span>${on(hi)}</span></div><div><span>المتوسط</span><b>${f1(v.reduce((a,b)=>a+b)/v.length)}</b><span>من ${nDays(v.length)}</span></div></div>${svg?`<div style="margin-top:14px">${svg}</div>`:""}`:'<div class="mu" style="margin-top:10px">لا توجد أوزان في هذه الفترة</div>'}</div>
+  <div class="card"><h2>الأوزان المسجّلة</h2>${ks.slice().reverse().slice(0,wrn).map(d=>`<div class="li"><span>${fmtY(d)}</span><b>${f1(days[d].w)} كغ</b><span style="white-space:nowrap"><a class="wed" data-d0="${d}" style="color:var(--act);padding:8px;cursor:pointer">تعديل</a><a class="wdl" data-d0="${d}" style="color:var(--rd);padding:8px;cursor:pointer">حذف</a></span></div>`).join("")||'<div class="mu">لا توجد أوزان في هذه الفترة</div>'}${ks.length>wrn?`<button class="btn s" id="wmo" style="margin-top:10px">عرض المزيد (${ks.length-wrn})</button>`:""}</div>
+  <div class="card"><h2>الأسابيع المنتهية</h2>${dn.slice().reverse().slice(0,8).map((x,i,a)=>`<div class="li"><span class="mu">${fmt(x.s)} - ${fmt(x.e)}<br>من ${nDays(x.n)}</span><b>${f1(x.a)}</b>${a[i+1]?tag(x.a-a[i+1].a):""}</div>`).join("")||'<div class="mu">لا يوجد أسبوع منتهٍ فيه وزن</div>'}</div>`);
+  const del=async d=>{const o=days[d];if(o&&o.w>0&&await ask(`حذف وزن ${fmtY(d)} (${f1(o.w)} كغ)؟ ينتقل إلى سجل المحذوف، ويمكنك استرجاعه منه.`)&&days[d]&&days[d].w>0)delW(d)};
+  document.querySelectorAll(".wdl").forEach(a=>a.onclick=()=>del(a.dataset.d0));
+  document.querySelectorAll(".wed").forEach(a=>a.onclick=()=>{const d=a.dataset.d0;wtd=d<T0()?d:"";draw();window.scrollTo(0,0);$("#w").focus()});
+  $("#wr").onchange=e=>{wrg=e.target.value;wrn=10;draw()};
+  if($("#wrf"))$("#wrf").onchange=e=>{const d=e.target.value;if(d>T0())alert("لا يمكن اختيار يوم قادم");else wrf=d;wrn=10;draw()};
+  if($("#wmo"))$("#wmo").onclick=()=>{wrn+=30;draw()};
   $("#wd").onchange=e=>{const d=e.target.value;if(d>T0())alert("لا يمكن اختيار يوم قادم");wtd=d&&d<T0()?d:"";draw()};
-  if(td)$("#dw").onclick=async()=>{if(await ask(`حذف وزن ${fmtY(sd)} (${f1(td)} كغ)؟ ينتقل إلى سجل المحذوف، ويمكنك استرجاعه منه.`)&&days[sd])delW(sd)};
+  if(td)$("#dw").onclick=()=>del(sd);
   $("#sv").onclick=async()=>{const w=+$("#w").value,d=wtd||T0();if(!(w>0)){alert("اكتب الوزن");return}
     days[d]={...(days[d]||{}),w};try{await setDoc(doc(db,`users/${U.uid}/days/${d}`),days[d]);touch();if(page=="weight")draw()}catch(e){alert("تعذر الحفظ")}};
 }

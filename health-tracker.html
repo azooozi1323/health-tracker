@@ -137,6 +137,8 @@ body.an .rvl>*{animation:rvi .45s ease-out backwards}body.an .rvl>*:nth-child(2)
 .mns{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.mns a,.plc a{height:48px;line-height:46px;border-radius:14px;text-align:center;font-size:17px;font-weight:700;background:var(--in2);border:1px solid var(--bd);cursor:pointer}.mns a.on,.plc a.on{background:var(--on);color:var(--act);border-color:var(--act)}.plc{display:flex;gap:7px;margin-bottom:8px}.plc a{flex:1;font-size:14px}
 .stp{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0}.stp>a{flex:none;width:52px;height:52px;line-height:50px;border-radius:16px;background:var(--in2);text-align:center;font-size:26px;cursor:pointer}.stp input{width:130px;text-align:center;font-size:44px;font-weight:700;color:var(--act);background:none;border:0;padding:0}
 .wkb{display:flex;gap:6px;align-items:flex-end;margin-top:16px}.wkb>div{flex:1;text-align:center;cursor:pointer;min-width:0}.wkb i{display:block;border-radius:7px;background:var(--bd);margin:4px auto 6px;width:100%;max-width:30px}.wkb b{font-size:12px;min-height:16px;display:block}.wkb span{font-size:11px;color:var(--mu)}.wkb .td span{color:var(--act);font-weight:700}
+@media (max-width:350px){.wkb{gap:3px}.wkb span{font-size:9.5px}}
+.seg{display:flex;gap:4px;background:var(--in);border-radius:14px;padding:4px}.seg a{flex:1;min-height:40px;line-height:40px;border-radius:11px;text-align:center;font-size:14px;font-weight:600;color:var(--mu);cursor:pointer}.seg a.on{background:var(--s2);color:var(--act)}.cpg{display:block;direction:ltr;margin:4px 0 10px}.cpg text{font-size:11px;fill:var(--mu)}
 .gls{display:flex;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid var(--bd2)}.gls>div{flex:1;min-width:0}.gls>a{flex:none;width:44px;height:44px;line-height:42px;border-radius:13px;background:var(--in2);text-align:center;font-size:22px;cursor:pointer}.gls input{width:74px;flex:none;text-align:center;font-weight:700;padding:10px 2px}
 /* صورتا البداية والنهاية تتبدلان فوق بعضهما. اللمس يوقفها */
 .mvx{position:relative;max-width:360px;aspect-ratio:3/2;margin:10px auto;border-radius:12px;overflow:hidden;background:var(--in2);cursor:pointer}.mvx img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.mvx img+img{opacity:0}.mvx.go img+img{animation:mvx 2.8s infinite}.mvx.ps img+img{animation-play-state:paused}@keyframes mvx{0%,42%{opacity:0}50%,92%{opacity:1}to{opacity:0}}
@@ -156,7 +158,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where,writeBatch as writeBatch0,deleteField as deleteField0} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const VER="4.0.0"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
+const VER="4.0.1"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -267,7 +269,7 @@ function openCal(s,done){const o=newSh(),mx=s.max||"9999-12-31",mi=s.min||"",mk=
 /* عجلة الوقت: كل عمود يُحرَّك بالإصبع، والمختار هو ما يقف في الوسط */
 function openTime(s,done){const o=newSh(),H=46,cl=(n,a)=>`<div data-w="${n}" tabindex="0">${a.map((x,i)=>`<a data-i="${i}">${x}</a>`).join("")}</div>`;
   o.innerHTML=`<div class="dbox"><div class="sht">${esc(lblOf(s)||"الوقت")}</div><div class="whl">${cl("a",["ص","م"])}${cl("h",Array.from({length:12},(_,i)=>i+1))}<u>:</u>${cl("m",Array.from({length:60},(_,i)=>p2(i)))}</div>
-    <button class="btn" data-ok="1">تم</button><div class="row" style="margin-top:8px"><button class="btn s" data-now="1" style="padding:12px">الوقت الحالي</button><button class="btn s" data-cl="1" style="padding:12px">بدون وقت</button></div></div>`;
+    <button class="btn" data-ok="1">تم</button><div class="row" style="margin-top:8px"><button class="btn s" data-now="1" style="padding:12px">الوقت الحالي</button>${s.dataset.req?"":'<button class="btn s" data-cl="1" style="padding:12px">بدون وقت</button>'}</div></div>`;
   const C=k=>o.querySelector(`[data-w=${k}]`),at=c=>Math.max(0,Math.min(c.children.length-1,Math.round(c.scrollTop/H))),mark=c=>{const n=at(c);[...c.children].forEach((x,i)=>x.classList.toggle("on",i==n))},to=(c,i)=>{c.scrollTop=i*H;mark(c)};
   const set=t=>{const[h,m]=t.split(":").map(Number);to(C("a"),h<12?0:1);to(C("h"),(h+11)%12);to(C("m"),m)};
   ["a","h","m"].forEach(k=>{C(k).onscroll=e=>mark(e.target)});
@@ -884,7 +886,7 @@ function vCw(){
   shell(`<a class="lk" data-k="bk">→ رجوع</a><div class="mu">${esc(C.name)}</div><h1>${esc(d.name)}</h1><div class="sub">${new Date(cdate+"T12:00:00").toLocaleDateString("ar",{weekday:"long",day:"numeric",month:"long"})}</div>
   ${d.ex.map((x,j)=>{const dn=ss.filter(z=>z.t==x.n);return `<div class="card"><div class="nv"><b>${esc(x.n)}</b>${dn.length?`<span class="tag up">✓ ${dn.reduce((a,z)=>a+(+z.m||0),0)} دقيقة</span>`:""}</div><div class="mu" style="margin:2px 0 8px">الهدف: ${esc(x.r)} دقيقة</div><div class="row"><div><label>الدقائق</label><input id="m${j}" type="number" inputmode="numeric" placeholder="${esc(x.r)}"></div><div><label>النبض</label><input id="h${j}" type="number" inputmode="numeric"></div><div><label>الحرق</label><input id="k${j}" type="number" inputmode="numeric"></div></div><button class="btn" data-k="cs" data-j="${j}">تسجيل</button></div>`}).join("")||'<div class="card"><div class="mu">اليوم بلا كارديو. عدّل الخطة.</div></div>'}
   <button class="btn s" data-k="fr2">تسجيل بلا خطة</button>`);
-  act({bk:()=>go("train"),fr2:()=>go("cardio"),cs:async s=>{const x=d.ex[+s.j],m=+$("#m"+s.j).value||+x.r;if(!(m>0)){alert("اكتب الدقائق");return}await saveCardio({s:ss.concat([{t:x.n,m,h:+$("#h"+s.j).value||0,k:+$("#k"+s.j).value||0,n:""}]),gym:c.gym||0});draw()}});
+  act({bk:()=>go("train"),fr2:()=>go("cardio"),cs:async s=>{const x=d.ex[+s.j],m=+$("#m"+s.j).value||+x.r;if(!(m>0)){alert("اكتب الدقائق");return}await saveCardio({s:ss.concat([{t:x.n,m,h:+$("#h"+s.j).value||0,k:+$("#k"+s.j).value||0,n:"",at:Date.now(),...(cdate==T0()?{tm:agoT(m)}:{})}]),gym:c.gym||0});draw()}});
 }
 function vCPick(){
   const pp=plans.find(p=>p.id==cpk.p),d=pp&&pp.days.find(x=>x.id==cpk.d);if(!d){go("plans");return}
@@ -1245,66 +1247,102 @@ function openMeas(k){const m=MEAS.find(x=>x[0]==k),ks=Object.keys(meas).filter(d
 
 /* ----- الكارديو والنادي ----- */
 async function saveCardio(c){const d=cdate,o=cardio[d];cardio[d]=c;setDoc(uref("cardio/"+d),c).then(touch,()=>{if(cardio[d]==c)putKey(cardio,d,o);if($("#tst"))$("#tst").remove();if(page=="home"||page=="cardio")draw();warn()})}
-/* الكارديو قسم مستقل عن المقاومة، والمشي أولاً. الجلسة: t النوع، m الدقائق، km المسافة، sp السرعة، ic الميلان، h النبض، k الحرق، n ملاحظة، at وقت التسجيل */
-let cbk="home",crn=10;
+/* الكارديو قسم مستقل عن المقاومة، والمشي أولاً. الجلسة: t النوع، m الدقائق، km المسافة، sp السرعة، ic الميلان، h النبض، k الحرق، n ملاحظة، tm وقت البداية، at لحظة التسجيل */
+let cbk="home",crn=5,cpo=0,cps=-1;
 const WKI="مشي على الجهاز",isWk=x=>x.t=="مشي"||x.t==WKI,cName=t=>t=="مشي"?"مشي في الخارج":t;
 /* 150 كانت الأصل في الموقع ولم يخترها أحد، فلا تُعد هدفاً إلا إذا حددها المستخدم (cg) */
 const cGoal=()=>goals.cg||goals.v.cardio!=150?+goals.v.cardio||0:0;
 const rDays=()=>{const w=rvS(T0());return new Set(Object.values(wlogs||{}).filter(l=>l.date>=w&&l.date<=addD(w,6)&&hasSets(l)).map(l=>l.date)).size};
-const cInf=x=>[x.km?f1(x.km*10)/10+" كم":"",x.sp?"سرعة "+x.sp:"",x.ic?"ميلان "+x.ic+"%":"",x.h?"نبض "+x.h:"",x.k?"حرق "+x.k:""].filter(Boolean).join(" · ");
-const cAll=()=>Object.keys(cardio).sort().reverse().flatMap(d=>cses(d).map((x,i)=>({d,i,x})).reverse());
+const cInf=x=>[x.km?Math.round(x.km*100)/100+" كم":"",x.sp?"سرعة "+x.sp:"",x.ic?"ميلان "+x.ic+"%":"",x.h?"نبض "+x.h:"",x.k?"حرق "+x.k:""].filter(Boolean).join(" · ");
+const cAll=()=>Object.keys(cardio).sort().reverse().flatMap(d=>cses(d).map((x,i)=>({d,i,x})).reverse().sort((a,b)=>(b.x.tm||"").localeCompare(a.x.tm||"")));
+/* وقت البداية المتوقع: الآن ناقص مدة الجلسة */
+const agoT=m=>{const[h,n]=nowT().split(":").map(Number),t=Math.max(0,h*60+n-(+m||0));return p2(Math.floor(t/60))+":"+p2(t%60)};
 const cWk=()=>{const w=rvS(T0());return Array.from({length:7},(_,i)=>addD(w,i))};
 const cSub=()=>{const m=cWk().reduce((a,d)=>a+cmin(d),0),g=cGoal();return (m?m+(g?" من "+g:"")+" دقيقة":"لا شيء بعد")+"<br>هذا الأسبوع"};
-const cAct=b=>({co:()=>{cbk=b;crn=10;go("cardio")},cw:()=>openC(),cn:()=>openC({o:1}),gl:()=>openGoals()});
+const cAct=b=>({co:()=>{cbk=b;crn=5;cpo=0;cps=-1;go("cardio")},cw:()=>openC(),cn:()=>openC({o:1}),gl:()=>openGoals()});
 const cHead=()=>{const D=cWk(),m=D.reduce((a,d)=>a+cmin(d),0),n=D.reduce((a,d)=>a+cses(d).length,0),g=cGoal();
   return `<div class="nv"><h2 style="margin:0">الكارديو هذا الأسبوع</h2><span class="mu" data-k="gl" role="button" style="cursor:pointer;padding:6px 0">${g?`الهدف ${g} ✎`:"+ حدد هدفاً"}</span></div>
   <div style="margin-top:6px"><b style="font-size:32px;line-height:1.3;color:var(--act)">${m}</b> <span class="mu">دقيقة${n?" · "+(n==1?"جلسة واحدة":n==2?"جلستان":n+(n<11?" جلسات":" جلسة")):""}</span></div>
   ${g?`<div class="bar" style="margin-top:8px"><i style="width:${Math.min(m/g,1)*100}%;background:${m>=g?"var(--gr)":"var(--act)"}"></i></div><div class="mu" style="margin-top:6px">${m>=g?"حققت هدف الأسبوع ✓":"باقي "+(g-m)+" دقيقة"}</div>`:""}`};
 const cBtns=`<div style="display:flex;gap:10px;margin-top:14px"><button class="btn" data-k="cw" style="flex:2;margin:0;font-size:16px;padding:16px">+ مشي</button><button class="btn" data-k="cn" style="flex:1;margin:0;background:var(--s2);white-space:nowrap;padding:16px 6px">نوع آخر</button></div>`;
-const cardCard=()=>`<div class="card">${cHead()}${cses(T0()).length?`<div class="mu" style="margin-top:8px">✓ اليوم: ${cses(T0()).map(x=>esc(x.t)+" "+x.m+" د").join("، ")}</div>`:""}${cBtns}<a class="lk" data-k="co" style="margin-top:6px">جلساتي وتقدمي ‹</a></div>`;
-/* سرعة المشي: آخر 30 يوماً مقابل 30 قبلها، وكل مكان وحده لأن ميلان الجهاز يغيّر السرعة */
-function cFit(){const t=T0(),R=[[addD(t,-29),t],[addD(t,-59),addD(t,-30)]],L=cAll().filter(z=>isWk(z.x)&&z.x.m>0&&(z.x.km>0||z.x.sp>0));
-  const st=(T,[a,b])=>{const v=L.filter(z=>z.x.t==T&&z.d>=a&&z.d<=b).map(z=>z.x),h=v.filter(x=>x.h>0),m=v.reduce((q,x)=>q+x.m,0);return{n:v.length,s:m?v.reduce((q,x)=>q+(x.km>0?x.km*60:x.sp*x.m),0)/m:0,h:h.length?Math.round(h.reduce((q,x)=>q+x.h,0)/h.length):0}};
-  const B=["مشي",WKI].map(T=>{const n=st(T,R[0]),o=st(T,R[1]);if(n.n<2)return "";const c=o.n>=2,d=n.s-o.s;
-    return `<div class="li"><div><b>${cName(T)}</b><div class="mu">${c?f1(o.s)+" ← ":""}${f1(n.s)} كم/س${n.h?` · نبض ${c&&o.h?o.h+" ← ":""}${n.h}`:""}</div></div>${c?(Math.abs(d)<.05?'<span class="tag eq">= نفسها</span>':`<span class="tag ${d>0?"up":"eq"}">${d>0?"▲ أسرع":"▼ أبطأ"} ${f1(Math.abs(d))}</span>`):'<span class="mu">المقارنة لاحقاً</span>'}</div>`}).join("");
-  return `<div class="card"><h2>لياقتك في المشي</h2>${B?`${B}<div class="mu" style="margin-top:10px;line-height:1.7">متوسط السرعة من ${fmt(R[0][0])} إلى ${fmt(t)}، مقابل 30 يوماً قبلها.</div>`:'<div class="mu" style="line-height:1.7">سجّل المسافة أو السرعة في مشيتين أو أكثر، ويظهر هنا هل صرت أسرع.</div>'}</div>`}
+const cardCard=()=>`<div class="card">${cHead()}${cses(T0()).length?`<div class="mu" style="margin-top:8px">✓ اليوم: ${cses(T0()).map(x=>esc(x.t)+" "+x.m+" د"+(x.tm?" "+fmtT(x.tm):"")).join("، ")}</div>`:""}${cBtns}<a class="lk" data-k="co" style="margin-top:6px">جلساتي وتقدمي ‹</a></div>`;
+/* تطور اللياقة: مقياس واحد في كل رسم، ونوع واحد من الكارديو، لأن ميلان الجهاز يغيّر النبض والسرعة. المدة والمقياس والنوع تُحفظ في goals.cp */
+const CPM={h:["النبض","متوسط النبض","نبضة/د"],s:["السرعة","متوسط السرعة","كم/س"],m:["الدقائق","مجموع الدقائق","دقيقة"]},CPR={w:"أسبوع",m:"شهر",y:"سنة"};
+const spd=x=>x.km>0&&x.m>0?x.km*60/x.m:+x.sp||0,cVal=(x,k)=>k=="h"?+x.h||0:k=="s"?spd(x):+x.m||0;
+const wAvg=(L,k)=>{const v=L.filter(x=>cVal(x,k)>0&&x.m>0),m=v.reduce((a,x)=>a+ +x.m,0);return m?v.reduce((a,x)=>a+cVal(x,k)*x.m,0)/m:0};
+const cAgg=(L,k)=>k=="m"?L.reduce((a,x)=>a+(+x.m||0),0):wAvg(L,k),cFm=(v,k)=>k=="s"?f1(v):String(Math.round(v));
+function cPer(r,o){const t=T0();if(r!="y"){const n=r=="w"?7:30,e=addD(t,-n*o);return Array.from({length:n},(_,i)=>{const d=addD(e,i-n+1);return{a:d,b:d}})}
+  const[y,m]=t.split("-").map(Number);return Array.from({length:12},(_,i)=>{const k=y*12+m-1-12*o-11+i,q=Math.floor(k/12)+"-"+p2(k%12+1);return{a:q+"-01",b:q+"-31"}})}
+const mnN=d=>new Date(d.slice(0,7)+"-15T12:00:00").toLocaleDateString("ar",{month:"long"});
+function cProg(){const A=cAll(),has=[...new Set(A.map(z=>z.x.t))],c=goals.cp||{},r=CPR[c.r]?c.r:"m",k=CPM[c.k]?c.k:"h",lw=A.find(z=>isWk(z.x))||A[0],ty=has.includes(c.t)?c.t:lw?lw.x.t:"";
+  if(!A.length)return `<div class="card"><h2>تطور لياقتك</h2><div class="mu" style="line-height:1.7">سجّل النبض مع كل مشية، ويظهر هنا رسم يبين تطورك في أسبوع أو شهر أو سنة.</div></div>`;
+  const inP=P=>A.filter(z=>z.x.t==ty&&z.d>=P[0].a&&z.d<=P[P.length-1].b).map(z=>z.x),P=cPer(r,cpo),C=inP(P),O=inP(cPer(r,cpo+1)),v=P.map(b=>cAgg(A.filter(z=>z.x.t==ty&&z.d>=b.a&&z.d<=b.b).map(z=>z.x),k)),on=v.map((x,i)=>x>0?i:-1).filter(i=>i>=0);
+  if(cps>=P.length||!(v[cps]>0))cps=-1;const cur=cAgg(C,k),old=cAgg(O,k),df=+cFm(cur,k)-+cFm(old,k),last=P[P.length-1],yr=d=>d.slice(0,4),nm1=b=>r=="y"?mnN(b.a)+" "+yr(b.a):wkd(b.a)+" "+fmt(b.a);
+  const span=r=="y"?`${mnN(P[0].a)}${yr(P[0].a)!=yr(last.a)?" "+yr(P[0].a):""} - ${mnN(last.a)} ${yr(last.a)}`:`${fmt(P[0].a)} - ${fmt(last.a)}${yr(last.a)!=yr(T0())?" "+yr(last.a):""}`;
+  const seg=(z,o,s)=>`<div class="seg">${Object.entries(o).map(([i,l])=>`<a data-k="${z}" data-v="${i}" role="button" aria-pressed="${i==s}" class="${i==s?"on":""}">${l}</a>`).join("")}</div>`;
+  /* الرسم: من الأقدم يساراً إلى الأحدث يميناً مثل رسم الوزن، والتواريخ تحته */
+  let G="";if(on.length){const W=320,H=176,x0=30,x1=312,y0=14,y1=146,X=i=>x0+(i+.5)*(x1-x0)/P.length;let lo=k=="m"?0:Math.min(...on.map(i=>v[i])),hi=Math.max(...on.map(i=>v[i]));
+    const mn=k=="s"?.2:2,st=(k=="s"?[.2,.5,1,2,5]:[2,5,10,20,50,100,200,500,1000]).find(q=>q>=Math.max((hi-lo)/3,mn))||2000;lo=k=="m"?0:Math.floor((lo-st*.2)/st)*st;hi=Math.max(Math.ceil((hi+st*.1)/st)*st,lo+2*st);
+    const Y=q=>y1-(q-lo)/(hi-lo)*(y1-y0),T=[];for(let q=lo;q<=hi+1e-6;q+=st)T.push(q);const bw=Math.min(24,(x1-x0)/P.length-2),lb=r=="w"?i=>wkd(P[i].a).replace("ال",""):r=="y"?i=>i%3==2?mnN(P[i].a):"":i=>i%7==1?fmt(P[i].a):"";
+    G=`<svg class="cpg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${CPM[k][1]}، ${span}">${T.map(q=>`<line x1="${x0}" x2="${x1}" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--bd2)"/><text x="${x0-6}" y="${Y(q)+4}" text-anchor="end">${cFm(q,k)}</text>`).join("")}
+      ${k=="m"?on.map(i=>{const h=y1-Y(v[i]),q=Math.min(4,h,bw/2),a=X(i)-bw/2;return `<path d="M${a} ${y1}v${-(h-q)}q0 ${-q} ${q} ${-q}h${bw-2*q}q${q} 0 ${q} ${q}v${h-q}z" fill="var(--act)" opacity="${cps<0||cps==i?1:.4}"/>`}).join(""):`${on.length>1?`<polyline fill="none" stroke="var(--act)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${on.map(i=>X(i).toFixed(1)+","+Y(v[i]).toFixed(1)).join(" ")}"/>`:""}${cps>=0?`<line x1="${X(cps)}" x2="${X(cps)}" y1="${y0}" y2="${y1}" stroke="var(--mu)" stroke-dasharray="3 3"/>`:""}${on.map(i=>`<circle cx="${X(i)}" cy="${Y(v[i])}" r="${cps==i?6:4}" fill="var(--act)" stroke="var(--cd)" stroke-width="2"/>`).join("")}`}
+      ${P.map((_,i)=>lb(i)?`<text x="${r!="w"&&i==P.length-1?x1+7:X(i)}" y="${H-10}" text-anchor="${r!="w"&&i==P.length-1?"end":"middle"}">\u2067${lb(i)}\u2069</text>`:"").join("")}
+      ${on.map((i,j)=>{const a=j?(X(on[j-1])+X(i))/2:x0,b=j<on.length-1?(X(i)+X(on[j+1]))/2:x1;return `<rect data-k="cpt" data-i="${i}" x="${a}" y="0" width="${b-a}" height="${H}" fill="transparent" style="cursor:pointer"><title>${nm1(P[i])}: ${cFm(v[i],k)}</title></rect>`}).join("")}</svg>`}
+  /* الحكم على اللياقة من جلسات فيها النبض والسرعة معاً: نزول النبض وحده قد يعني مشياً أبطأ */
+  const V=(()=>{const f=L=>L.filter(x=>x.h>0&&spd(x)>0),a=f(C),b=f(O),pn={w:"الأسبوع",m:"الشهر",y:"السنة"}[r];if(!C.some(x=>x.h>0))return k=="m"?"":"سجّل متوسط النبض مع المشي ليظهر تطور لياقتك.";
+    if(!a.length)return "سجّل المسافة أو السرعة مع النبض، فنزول النبض وحده قد يعني أن الجلسة أبطأ.";if(a.length<2||b.length<2)return "المقارنة تظهر عند وجود جلستين فأكثر، فيهما النبض والسرعة، في هذه المدة والتي قبلها.";
+    const h=wAvg(a,"h")-wAvg(b,"h"),q=wAvg(a,"s")-wAvg(b,"s"),ic=L=>L.reduce((z,x)=>z+(+x.ic||0),0)/L.length;if(Math.abs(ic(a)-ic(b))>1)return "الميلان مختلف عن المدة السابقة، فالمقارنة غير دقيقة.";
+    if(h<=-2&&q>=-.1||h<=1&&q>=.2)return `<b style="color:var(--gr)">✓ لياقتك تتحسن:</b> ${h<=-2?"نبض أقل":"نبض مماثل"} و${q>=.2?"سرعة أعلى":"سرعة مماثلة"} مقارنة ب${r=="y"?"السنة السابقة":r=="w"?"الأسبوع السابق":"الشهر السابق"}.`;
+    if(h>=3&&q<=.1)return "نبضك أعلى من المدة السابقة دون زيادة في السرعة. قد يكون السبب تعباً أو حراً أو قلة نوم.";if(Math.abs(h)<3&&Math.abs(q)<.2)return "مستواك ثابت مقارنة بالمدة السابقة.";return "السرعة والنبض تغيّرا معاً، فلا يمكن الحكم على اللياقة من هذه المدة."})();
+  const sel=cps>=0;
+  return `<div class="card"><h2>تطور لياقتك</h2>${seg("cpr",CPR,r)}
+  <div class="nv" style="margin:6px 0 2px"><a data-k="cpb" role="button" aria-label="المدة السابقة">›</a><span style="font-size:13px;font-weight:600">${span}</span><a data-k="cpn" role="button" aria-label="المدة التالية" style="${cpo?"":"opacity:.3"}">‹</a></div>
+  ${has.length>1?`<div class="chips" style="margin:4px 0 8px;padding:0 0 2px">${has.map(t=>`<a class="chip ${t==ty?"on":""}" data-k="cpy" data-v="${esc(t)}" role="button" style="padding:7px 12px;font-size:12px">${esc(cName(t))}</a>`).join("")}</div>`:""}
+  <div class="nv" style="min-height:58px"><div><div class="mu">${sel?nm1(P[cps]):CPM[k][1]}</div><b style="font-size:28px;line-height:1.3">${cur?cFm(sel?v[cps]:cur,k):"—"}</b> <span class="mu">${cur?CPM[k][2]:""}</span></div>${!sel&&cur&&old?`<div style="text-align:left"><span class="tag eq">${df?(df>0?"▲ \u2066+":"▼ \u2066−")+cFm(Math.abs(df),k)+"\u2069":"= نفسه"}</span><div class="mu" style="margin-top:4px">عن المدة السابقة</div></div>`:""}</div>
+  ${G||`<div class="mu" style="text-align:center;padding:34px 0">لا يوجد ${CPM[k][0]=="النبض"?"نبض مسجّل":CPM[k][0]=="السرعة"?"مسافة أو سرعة مسجّلة":"تسجيل"} في هذه المدة</div>`}
+  ${seg("cpk",{h:CPM.h[0],s:CPM.s[0],m:CPM.m[0]},k)}${V?`<div style="margin-top:12px;font-size:13px;line-height:1.7">${V}</div>`:""}</div>`}
 function vCardio(){
   const D=cWk(),t=T0(),mx=Math.max(30,...D.map(cmin)),A=cAll(),g=(cardio[t]||{}).gym,CP=curC();
   shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>الكارديو</h1><div class="sub">المشي وغيره، مستقل عن تمارين المقاومة</div>
   <div class="card">${cHead()}<div class="wkb">${D.map(d=>{const m=cmin(d);return `<div data-k="cd" data-v="${d}" class="${d==t?"td":""}" role="button" style="${d>t?"opacity:.35;pointer-events:none":""}"><b>${m||""}</b><i style="height:${m?Math.max(8,m/mx*64):5}px;${m?"background:var(--act)":""}"></i><span>${wkd(d).replace("ال","")}</span></div>`}).join("")}</div><div class="mu" style="margin-top:8px;text-align:center">اضغط أي يوم لتضيف له</div>${cBtns}</div>
-  <div class="card"><h2>جلساتي</h2>${A.slice(0,crn).map(({d,i,x})=>`<div class="li" data-k="ce" data-d="${d}" data-i="${i}" role="button" style="cursor:pointer"><div style="min-width:0"><b>${esc(cName(x.t))}</b><div class="mu">${d==t?"اليوم":d==addD(t,-1)?"أمس":wkd(d)+" "+fmt(d)}${cInf(x)?" · "+cInf(x):""}</div>${x.n?`<div class="note" style="overflow-wrap:anywhere">${esc(x.n)}</div>`:""}</div><span style="flex:none"><b>${+x.m||0}</b> <span class="mu">د ‹</span></span></div>`).join("")||'<div class="mu">أول مشية تسجّلها تظهر هنا</div>'}${A.length>crn?`<button class="btn s" data-k="cm" style="margin-top:12px">عرض المزيد (${A.length-crn})</button>`:""}</div>
-  ${cFit()}
+  ${cProg()}
+  <div class="card"><h2>جلساتي</h2>${A.slice(0,crn).map(({d,i,x})=>`<div class="li" data-k="ce" data-d="${d}" data-i="${i}" role="button" style="cursor:pointer"><div style="min-width:0"><b>${esc(cName(x.t))}</b><div class="mu">${d==t?"اليوم":d==addD(t,-1)?"أمس":wkd(d)+" "+fmt(d)}${x.tm?" · "+fmtT(x.tm):""}</div>${cInf(x)?`<div class="mu">${cInf(x)}</div>`:""}${x.n?`<div class="note" style="overflow-wrap:anywhere">${esc(x.n)}</div>`:""}</div><span style="flex:none"><b>${+x.m||0}</b> <span class="mu">د ‹</span></span></div>`).join("")||'<div class="mu">أول مشية تسجّلها تظهر هنا</div>'}${A.length>crn?`<button class="btn s" data-k="cm" style="margin-top:12px">عرض المزيد (${A.length-crn})</button>`:""}</div>
   <div class="card" style="padding:4px 16px"><div class="li" data-k="cp" role="button" style="cursor:pointer"><div><b>خطة الكارديو</b><div class="mu">${CP?esc(CP.name):"اختيارية، لا تحتاجها للتسجيل"}</div></div><span class="mu">‹</span></div>
   <div class="li"><div><b>ذهبت إلى النادي اليوم</b><div class="mu">يُحسب وحده إذا سجّلت تمريناً أو كارديو</div></div><button class="btn s ${g?"on":""}" data-k="gy">${g?"✓ نعم":"تسجيل"}</button></div></div>${trLink()}`);
-  act({...cAct(cbk),bk:()=>{tmode=null;go(mbk||cbk)},cd:s=>openC({d:s.v}),ce:s=>openC({d:s.d,i:+s.i}),cm:()=>{crn+=30;draw()},cp:()=>{tmode="c";go("train")},
+  act({...cAct(cbk),bk:()=>{tmode=null;go(mbk||cbk)},cd:s=>openC({d:s.v}),ce:s=>openC({d:s.d,i:+s.i}),cm:()=>{crn+=30;draw()},cpr:s=>cpS({r:s.v}),cpk:s=>cpS({k:s.v},1),cpy:s=>cpS({t:s.v}),cpb:()=>{cpo++;cps=-1;draw()},cpn:()=>{if(!cpo)return;cpo--;cps=-1;draw()},cpt:s=>{cps=cps==+s.i?-1:+s.i;draw()},cp:()=>{tmode="c";go("train")},
     gy:async()=>{cdate=t;const c=cardio[t]||{};await saveCardio({s:c.s||[],gym:c.gym?0:1});draw()}});
 }
+const cpS=(x,keep)=>{goals.cp={...(goals.cp||{}),...x};if(!keep)cpo=0;cps=-1;saveG();draw()};
 const putC=(d,s)=>{cdate=d;return saveCardio({s,gym:(cardio[d]||{}).gym||0})};
 /* نافذة الجلسة: المدة معبأة بآخر جلسة من نفس النوع، فتكفي ضغطة حفظ. وما عداها اختياري */
 function openC(a={}){const E=a.i!==undefined,x0=E?cses(a.d)[a.i]:null;if(E&&!x0)return;const A=cAll(),lw=A.find(z=>isWk(z.x)),OT=CT.filter(t=>!isWk({t}));
   let d=a.d||T0(),wk=E?isWk(x0):!a.o,ty=E?x0.t:wk?(lw?lw.x.t:"مشي"):(A.find(z=>!isWk(z.x))||{x:{t:OT[0]}}).x.t;if(!wk&&!OT.includes(ty))OT.unshift(ty);
   const lastM=()=>+((A.find(z=>z.x.t==ty)||{x:{}}).x.m)||30,F={m:E?x0.m:lastM(),km:"",sp:"",ic:"",h:"",k:"",n:""};if(E)for(const k in F)if(x0[k])F[k]=x0[k];
-  let mt=E,op=E&&!!(cInf(x0)||x0.n);const o=newSh();o.style.zIndex=45;if($("#tst"))$("#tst").remove();
+  let mt=E,tm=E?x0.tm||"":"",tt=E,op=E&&!!(cInf({...x0,h:0})||x0.n);const aT=()=>{if(!tt)tm=d==T0()?agoT(F.m):""},tL=()=>tm?fmtT(tm):"اختر الوقت";const o=newSh();o.style.zIndex=45;if($("#tst"))$("#tst").remove();
   const num=(k,l,p)=>`<div><label>${l}</label><input data-f="${k}" type="number" step="any" inputmode="decimal" placeholder="${p}" value="${F[k]}"></div>`;
-  const R2=()=>{const y=addD(T0(),-1),D=[[T0(),"اليوم"],[y,"أمس"],["x",d!=T0()&&d!=y?fmt(d):"يوم آخر"]];
+  const pkT=go=>{const i=document.createElement("input");i.value=tm;i.dataset.req=1;openTime(i,()=>{tm=i.value;tt=true;R2();if(go)sv()})};
+  const R2=()=>{aT();const y=addD(T0(),-1),D=[[T0(),"اليوم"],[y,"أمس"],["x",d!=T0()&&d!=y?fmt(d):"يوم آخر"]];
     o.innerHTML=`<div class="dbox"><div class="sht">${E?"تعديل الجلسة":wk?"تسجيل مشي":"تسجيل كارديو"}</div>
     ${wk?`<div class="plc">${["مشي",WKI].map(t=>`<a data-t="${t}" role="button" class="${t==ty?"on":""}">${t==WKI?"على الجهاز":"في الخارج"}</a>`).join("")}</div>`:`<div class="tgs" style="margin-bottom:8px">${OT.map(t=>`<a class="chip ${t==ty?"on":""}" data-t="${esc(t)}" role="button">${esc(t)}</a>`).join("")}</div>`}
     <div class="stp"><a data-s="5" role="button" aria-label="زيادة 5">+</a><div style="text-align:center"><input data-f="m" type="number" inputmode="numeric" aria-label="المدة بالدقائق" value="${F.m}"><div class="mu">دقيقة</div></div><a data-s="-5" role="button" aria-label="نقص 5">−</a></div>
     <div class="mns">${[15,20,30,45,60].map(n=>`<a data-m="${n}" role="button" class="${n==F.m?"on":""}">${n}</a>`).join("")}</div>
     ${E?`<div class="mu" style="text-align:center;margin-top:12px">${wkd(d)} ${fmtY(d)}</div>`:`<div class="plc" style="margin:12px 0 0">${D.map(([v,l])=>`<a data-dy="${v}" role="button" class="${v==d||v=="x"&&d!=T0()&&d!=y?"on":""}">${l}</a>`).join("")}</div>`}
-    <div class="mdt ${op?"op":""}" data-o="1" role="button"><span>تفاصيل اختيارية (المسافة، النبض...)</span><i>⌄</i></div>
-    ${op?`<div class="row">${ty==WKI?num("sp","السرعة (كم/س)","5.5")+num("ic","الميلان %","6"):""}${num("km","المسافة (كم)","2.5")}</div><div class="row">${num("h","متوسط النبض","120")}${num("k","الحرق من الساعة","180")}</div><label>ملاحظة</label><input data-f="n" maxlength="300" value="${esc(F.n)}">`:""}
-    <button class="btn" data-x="1" style="font-size:16px;padding:16px">حفظ</button>${E?'<button class="btn d" data-x="d">حذف</button>':""}<button class="btn s" data-x="0" style="width:100%;margin-top:8px">إلغاء</button></div>`};
-  R2();o.oninput=e=>{const f=e.target.dataset.f;if(!f)return;F[f]=f!="n"&&e.target.validity.badInput?NaN:e.target.value;if(f=="m"){mt=true;o.querySelectorAll("[data-m]").forEach(z=>z.classList.toggle("on",z.dataset.m==F.m))}};
-  o.onclick=e=>{const q=e.target.closest("a,[data-x],[data-o]");if(e.target==o){o.remove();return}if(!q)return;const s=q.dataset;
-    if(s.t){ty=s.t;if(!mt)F.m=lastM();R2()}else if(s.m){F.m=+s.m;mt=true;R2()}else if(s.s){F.m=Math.max(5,Math.min(600,(+F.m||0)+ +s.s));mt=true;R2()}else if(s.o){op=!op;R2()}
+    <div class="row" style="margin-top:6px"><div><label>وقت البداية</label><div class="sel" data-tm="1" role="button" ${tm?"":'style="border-color:var(--am)"'}><span id="ctm" ${tm?"":'style="color:var(--am)"'}>${tL()}</span>${ICT}</div></div>${num("h","متوسط النبض (اختياري)","120")}</div>
+    <div class="mdt ${op?"op":""}" data-o="1" role="button"><span>تفاصيل اختيارية (المسافة، السعرات...)</span><i>⌄</i></div>
+    ${op?`<div class="row">${ty==WKI?num("sp","السرعة (كم/س)","5.5")+num("ic","الميلان %","6"):""}${num("km","المسافة (كم)","2.5")}</div>${num("k","الحرق من الساعة","180")}<label>ملاحظة</label><input data-f="n" maxlength="300" value="${esc(F.n)}">`:""}
+    <button class="btn" data-x="1" style="font-size:16px;padding:16px;position:sticky;bottom:0;z-index:1">حفظ</button>${E?'<button class="btn d" data-x="d">حذف</button>':""}<button class="btn s" data-x="0" style="width:100%;margin-top:8px">إلغاء</button></div>`};
+  R2();o.oninput=e=>{const f=e.target.dataset.f;if(!f)return;F[f]=f!="n"&&e.target.validity.badInput?NaN:e.target.value;if(f=="m"){mt=true;aT();o.querySelector("#ctm").textContent=tL();o.querySelectorAll("[data-m]").forEach(z=>z.classList.toggle("on",z.dataset.m==F.m))}};
+  o.onclick=e=>{const q=e.target.closest("a,[data-x],[data-o],[data-tm]");if(e.target==o){o.remove();return}if(!q)return;const s=q.dataset;
+    if(s.tm)pkT();else if(s.t){ty=s.t;if(!mt)F.m=lastM();R2()}else if(s.m){F.m=+s.m;mt=true;R2()}else if(s.s){F.m=Math.max(5,Math.min(600,(+F.m||0)+ +s.s));mt=true;R2()}else if(s.o){op=!op;R2()}
     else if(s.dy=="x"){const i=document.createElement("input");i.value=d;i.max=T0();openCal(i,()=>{if(i.value&&i.value<=T0())d=i.value;R2()})}else if(s.dy){d=s.dy;R2()}
     else if(s.x=="0")o.remove();else if(s.x=="d"){o.remove();delC(d,a.i)}
-    else if(s.x){const m=Math.round(+F.m);if(!(m>0&&m<=600)){alert("اكتب المدة بالدقائق");return}
+    else if(s.x)sv()};
+  const sv=()=>{{const m=Math.round(+F.m);if(!(m>0&&m<=600)){alert("اكتب المدة بالدقائق");return}
       const LM={km:[100,"المسافة"],sp:[30,"السرعة"],ic:[40,"الميلان"],h:[230,"النبض"],k:[5000,"الحرق"]};for(const k in LM)if(!(+F[k]>=0&&+F[k]<=LM[k][0])){alert("راجع رقم "+LM[k][1]);return}
-      const x={...(x0||{at:Date.now()}),t:ty,m,h:+F.h||0,k:+F.k||0,n:F.n.trim()};for(const k of["km","sp","ic"])if(+F[k]>0&&(k=="km"||ty==WKI))x[k]=+F[k];else delete x[k];
+      if(!tm&&!E){pkT(true);return}if(tm&&d==T0()&&tm>nowT()){alert("وقت البداية لم يأتِ بعد. راجع الوقت أو اليوم.");return}
+      const x={...(x0||{at:Date.now()}),t:ty,m,h:+F.h||0,k:+F.k||0,n:F.n.trim(),...(tm?{tm}:{})};for(const k of["km","sp","ic"])if(+F[k]>0&&(k=="km"||ty==WKI))x[k]=+F[k];else delete x[k];
       const L=cses(d).slice(),od=L.slice();if(E)L[a.i]=x;else L.push(x);putC(d,L);o.remove();draw();
-      toast(E?"حُفظ التعديل ✓":`${cName(ty)} ${m} دقيقة ✓`,()=>{putC(d,E?cses(d).map(z=>z==x?x0:z):cses(d).filter(z=>z!=x));draw()})}};
+      toast(E?"حُفظ التعديل ✓":`${cName(ty)} ${m} دقيقة، ${fmtT(tm)} ✓`,()=>{putC(d,E?cses(d).map(z=>z==x?x0:z):cses(d).filter(z=>z!=x));draw()})}};
   pop(o)}
 /* الأهداف في نافذة واحدة، تُفتح من بطاقة الكارديو وبطاقة التمرين. 0 في الكارديو = بلا هدف */
 function openGoals(){const o=newSh();o.style.zIndex=45;if($("#tst"))$("#tst").remove();const V={cardio:cGoal(),gym:goals.v.gym||4,kcal:plan.kcal,p:plan.p},Q=[["cardio","الكارديو","دقيقة في الأسبوع",10,3000],["gym","تمارين المقاومة","أيام في الأسبوع",1,7],["kcal","السعرات","في اليوم",50,9000],["p","البروتين","غ في اليوم",5,500]];
@@ -1358,7 +1396,7 @@ const canL=l=>{const p=plans.find(x=>x.id==l.plan);return !!p&&p.days.some(x=>x.
 function vDay(){
   const d=ldy,o=days[d]||{},f=foods[d]||{},I=f.items||[],sm=k=>Math.round(I.reduce((a,x)=>a+(+x[k]||0),0)),G={},no='<div class="mu">لم يُسجّل شيء</div>';I.forEach(i=>(G[i.m||"أخرى"]=G[i.m||"أخرى"]||[]).push(i));
   const T=dLogs(d).map(l=>`<div style="margin-bottom:10px"><b>${esc(lgN(l))}</b><div class="mu">${lgC(l)}</div>${effH(l)}${Object.entries(l.ex).filter(([,e])=>okSets(e).length).map(([id,e])=>`<div class="li"><span>${esc(nm(id))}${e.note?`<div class="note">${esc(e.note)}</div>`:""}</span><span class="mu" dir="ltr" style="text-align:left">${okSets(e).map(x=>f1(x.w)+"×"+x.r).join(" · ")}</span></div>`).join("")}<div class="row" style="margin-top:10px">${canL(l)?`<button class="btn s" data-k="we" data-i="${esc(keyL(l))}" style="padding:12px">تعديل التمرين</button>`:""}<button class="btn s" data-ef="${esc(keyL(l))}" style="padding:12px">المدة والجهد</button></div>${canL(l)?"":'<div class="mu" style="margin-top:6px">خطة هذا التمرين محذوفة، فلا يمكن تعديل مجموعاته.</div>'}</div>`).join("")
-    +cses(d).map(x=>`<div class="li"><span>${esc(x.t)}${x.n?`<div class="note">${esc(x.n)}</div>`:""}</span><span class="mu">${+x.m||0} دقيقة${cInf(x)?" · "+cInf(x):""}</span></div>`).join("")||((cardio[d]||{}).gym?'<div>✓ ذهبت إلى النادي</div>':no),TC=`<div class="card"><h2>التمارين</h2>${T}</div>`;
+    +cses(d).map(x=>`<div class="li"><span>${esc(x.t)}${x.n?`<div class="note">${esc(x.n)}</div>`:""}</span><span class="mu">${x.tm?fmtT(x.tm)+" · ":""}${+x.m||0} دقيقة${cInf(x)?" · "+cInf(x):""}</span></div>`).join("")||((cardio[d]||{}).gym?'<div>✓ ذهبت إلى النادي</div>':no),TC=`<div class="card"><h2>التمارين</h2>${T}</div>`;
   shell(`<a class="lk" data-k="bk">→ رجوع${lgf=="t"?"":" لسجل الأيام"}</a><h1>${d==T0()?"اليوم":wkd(d)}</h1><div class="sub">${fmtY(d)}</div>
   <div class="card nv" style="gap:6px"><a data-k="pv">›</a><div style="flex:1;min-width:0"><input id="ld" type="date" max="${T0()}" value="${d}"></div><a data-k="nx" style="${d>=T0()?"opacity:.3":""}">‹</a></div>
   ${lgf=="t"?TC:""}<div class="card"><h2>الملاحظات</h2>${hasN(o)?noteH(o):no}<button class="btn" data-k="nte" style="background:var(--s2)">${hasN(o)?"تعديل الملاحظات":"+ إضافة ملاحظة"}</button></div>
@@ -1446,7 +1484,7 @@ function rpText(f,t,on){
       const g=(exOf(id)||{}).g||((plans.flatMap(p=>p.days.flatMap(d=>d.ex)).find(e=>e.id==id)||{}).g)||"";const ns=S.reduce((q,z)=>q+z.sets.length,0);if(g)gc[g]=(gc[g]||0)+ns;
       L.push(`- ${nm(id)}${g?" ("+g+")":""}: ${S.length} جلسات | أعلى وزن ${f1(a)}→${f1(b)} كغ (${b>a?"+":b<a?"−":""}${f1(Math.abs(b-a))})${stall?" | راكد آخر 3 جلسات":""}`)});
     if(ids.length){L.push("\n## متوسط المجموعات الأسبوعية لكل عضلة");Object.entries(gc).forEach(([g,q])=>L.push(`${g}: ${f1(q/(n/7))} مجموعة في الأسبوع`))}}
-  if(on.c){L.push("\n## الكارديو");let c=0;ds.forEach(d=>cses(d).forEach(x=>{c++;L.push(`${d}: ${x.t} ${x.m} دقيقة${x.km?" ، "+x.km+" كم":""}${x.sp?" ، سرعة "+x.sp:""}${x.ic?" ، ميلان "+x.ic+"%":""}${x.h?" ، نبض "+x.h:""}${x.k?" ، حرق "+x.k+" سعرة":""}${x.n?" ، "+x.n:""}`)}));if(!c)L.push("لا توجد بيانات")}
+  if(on.c){L.push("\n## الكارديو");let c=0;ds.forEach(d=>cses(d).forEach(x=>{c++;L.push(`${d}${x.tm?" "+x.tm:""}: ${x.t} ${x.m} دقيقة${x.km?" ، "+x.km+" كم":""}${x.sp?" ، سرعة "+x.sp:""}${x.ic?" ، ميلان "+x.ic+"%":""}${x.h?" ، نبض "+x.h:""}${x.k?" ، حرق "+x.k+" سعرة":""}${x.n?" ، "+x.n:""}`)}));if(!c)L.push("لا توجد بيانات")}
   L.push(`\nأيام الذهاب للنادي/التمرين: ${ds.filter(trained).length} من ${n}`);
   return L.join("\n")}
 function vAi(){

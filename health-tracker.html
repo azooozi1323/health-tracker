@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" id="thc" content="#0e1317">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet">
 <script>const thc=v=>{document.getElementById("thc").content=v=="w"?"#f4f0e8":"#0e1317"};try{document.documentElement.dataset.th=localStorage.getItem("ht_th")||"d";thc(document.documentElement.dataset.th)}catch(e){}</script>
 <style>
 :root{--bg:#0e1317;--cd:#161d23;--bd:#26303a;--tx:#e9eef2;--mu:#8d9aa6;--ac:#0f8f78;--act:#c8f04a;--gr:#6fe0a8;--rd:#ff8a8a;--am:#f2c14e;--nav:#0a0e11;--on:#18262a;--in:#0f151a;--in2:#1d2427;--s2:#222c35;--dnb:#3d1f22;--upb:#16382d;--wnb:#25211a;--nb:#2f2914;--bd2:#202a33;--dk:#0e1317;--sh:none}
@@ -39,7 +39,7 @@ input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--b
 .li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:14px}
 .mu{color:var(--mu);font-size:12px}
 .warn{background:var(--wnb);color:var(--am);border-radius:12px;padding:10px;font-size:12px;font-weight:600;margin-bottom:10px}
-.st{display:flex;text-align:center}.st>div{flex:1}.st b{display:block;font-size:19px}.st span{font-size:11px;color:var(--mu)}.hn{color:var(--act);overflow-wrap:anywhere}.mrl{cursor:pointer;gap:12px;justify-content:flex-start}.mrl svg{flex:none;color:var(--act)}.mrl>div{flex:1;min-width:0;overflow-wrap:anywhere}.stg{margin-top:3px}.tgs{display:flex;flex-wrap:wrap;gap:4px}.tgs:not(:empty){margin-top:5px}.stg .up{color:var(--gr)}.stg .dn{color:var(--rd)}
+.st{display:flex;text-align:center}.st>div{flex:1}.st b{display:block;font-size:19px}.st span{font-size:11px;color:var(--mu)}.hn{font-family:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;font-weight:700;font-size:1.15em;color:var(--act);overflow-wrap:anywhere}.mrl{cursor:pointer;gap:12px;justify-content:flex-start}.mrl svg{flex:none;color:var(--act)}.mrl>div{flex:1;min-width:0;overflow-wrap:anywhere}.stg{margin-top:3px}.tgs{display:flex;flex-wrap:wrap;gap:4px}.tgs:not(:empty){margin-top:5px}.stg .up{color:var(--gr)}.stg .dn{color:var(--rd)}
 .tag{padding:3px 8px;border-radius:10px;font-size:12px;font-weight:700}
 .up{background:var(--upb);color:var(--gr)}.dn{background:var(--dnb);color:var(--rd)}.eq{background:var(--s2);color:var(--mu)}
 .bar{height:7px;border-radius:5px;background:var(--bd)}.bar i{display:block;height:7px;border-radius:5px}
@@ -152,7 +152,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where,writeBatch as writeBatch0,deleteField as deleteField0} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const VER="3.9.10"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
+const VER="3.9.11"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");

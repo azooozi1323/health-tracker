@@ -140,6 +140,7 @@ body.an .rvl>*{animation:rvi .45s ease-out backwards}body.an .rvl>*:nth-child(2)
 .tip{margin-top:12px;border-top:1px solid var(--bd2);padding-top:10px;font-size:14px;line-height:1.7}.tip b{display:block;font-size:13px}.tip div+div{margin-top:8px}
 .efg{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.efg a{height:46px;line-height:46px;border-radius:13px;text-align:center;font-size:18px;font-weight:700;background:var(--in2);border:1px solid var(--bd);cursor:pointer}.efg a.on{background:var(--act);color:var(--dk);border-color:var(--act)}
 .tmr #tm{min-height:56px;display:flex;align-items:center;justify-content:center}.tmr #tm>div{flex:1}.tmr{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:5}.exc{scroll-margin-top:130px}
+@media (max-width:480px){.prd{display:block}}
 @media (max-width:350px){.exc{padding:14px 10px}.sr{gap:3px}.sr .n{width:14px;flex:none}.sr .w{width:52px}.ck{width:40px}.sr input{font-size:16px}.tmr #tm>div{gap:6px!important}.tmr svg{width:46px;height:46px}.tmr b{font-size:14px!important}.tmr .btn.s{padding:9px 7px;font-size:12px}}
 @media print{#tst{display:none}}
 #net{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:536px;margin:0 auto;z-index:70;pointer-events:none;background:var(--dnb);color:var(--rd);border:1px solid var(--rd);border-radius:14px;padding:12px;font-size:13px;font-weight:600;line-height:1.6;text-align:center}#net.ok{background:var(--upb);color:var(--gr);border-color:var(--gr)}
@@ -763,22 +764,36 @@ function tagHtml(id,L,P){const s=okSets(L.ex[id]);if(!s.length)return "";const c
 function sug(x,pv){const n=String(x.r).match(/\d+/g);if(!n||!pv||pv.sets.length<Math.max(1,+x.s||0))return null;const top=Math.max(...n.map(Number)),w=tw(pv);
   return w>0&&pv.sets.every(z=>z.r>=top)?{w,top}:null}
 
-/* تطور التمرين: آخر جلسة مقارنة بجلسة قبلها بـ30 يوماً، أو بأول جلسة إن لم توجد. إذا تساوى الوزن تُقارن التكرارات */
-function prgOf(id,S){S=S||sess(id);const c=S[S.length-1];if(!c)return null;const m=S.filter(x=>x.date<=addD(c.date,-30)).pop(),o=S.length>1?m||S[0]:null,w=o?tw(c)-tw(o):0;
-  return{S,c,o,m:!!m,d:o?(w||tr(c)-tr(o)):null,u:w?"كغ":"تكرار"}}
+/* تطور التمرين داخل مدة يختارها المستخدم (goals.pr): أول جلسة في المدة مقابل آخر جلسة فيها. إذا تساوى الوزن تُقارن التكرارات */
+const PRR={d30:"آخر 30 يوم",d90:"آخر 90 يوم",m:"من بداية هذا الشهر",all:"كل الفترة",f:"تواريخ أختارها"};
+function prP(){const x=goals.pr||{},r=PRR[x.r]?x.r:"d30",t0=T0(),D=v=>/^\d{4}-\d\d-\d\d$/.test(v||"")&&v<=t0;
+  if(r=="f"){const t=D(x.t)?x.t:t0,f=D(x.f)&&x.f<=t?x.f:addD(t,-29);return{r,f,t}}
+  return{r,t:t0,f:r=="d30"?addD(t0,-29):r=="d90"?addD(t0,-89):r=="m"?t0.slice(0,8)+"01":Object.values(wlogs||{}).filter(hasSets).map(l=>l.date).sort()[0]||t0}}
+const prT=p=>`من ${fmtY(p.f)} إلى ${p.t==T0()?"اليوم":fmtY(p.t)}`;
+function prgOf(id,P,A){const S=(A||sess(id)).filter(x=>!P||(x.date>=P.f&&x.date<=P.t)),c=S[S.length-1];if(!c)return null;const o=S.length>1?S[0]:null,w=o?tw(c)-tw(o):0;
+  return{S,c,o,n:new Set(S.map(x=>x.date)).size,d:o?(w||tr(c)-tr(o)):null,u:w?"كغ":"تكرار"}}
 const topT=s=>tw(s)>0?`${f1(tw(s))} كغ × ${tr(s)}`:`${tr(s)} تكرار`;
 const logIds=()=>[...new Set(Object.values(wlogs||{}).flatMap(l=>Object.keys(l.ex||{}).filter(id=>okSets(l.ex[id]).length)))];
-function progCard(){const A=logIds().map(id=>prgOf(id));if(!A.length)return "";const R=A.filter(x=>x.o&&x.c.date>=addD(T0(),-30)),n=R.filter(x=>x.d>0).length;
-  return `<div class="card ex" data-k="pg" role="button" style="padding:18px"><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:18px">تطورك</div><div class="mu" style="margin-top:3px">${R.length?(n?`تقدّمت في <b style="color:var(--gr)">${n}</b> من ${R.length} ${R.length<11&&R.length>2?"تمارين":"تمرين"}`:"أرقام كل تمرين وتغيّرها"):"أرقام كل تمرين وتغيّرها"}</div></div><span class="mu" style="font-size:20px">‹</span></div>`}
+/* البطاقتان في صف واحد حتى لا تطول صفحة التمارين */
+const half=(k,t,s,v)=>`<div class="card" data-k="${k}" ${v?`data-v="${v}"`:""} role="button" style="flex:1;min-width:0;padding:15px 14px;cursor:pointer"><div class="nv"><b style="font-size:17px">${t}</b><span class="mu" style="font-size:18px">‹</span></div><div class="mu" style="margin-top:3px;overflow-wrap:anywhere">${s}</div></div>`;
+function progS(){const P=prP(),A=logIds().map(id=>prgOf(id,P)).filter(x=>x&&x.o),n=A.filter(x=>x.d>0).length;return A.length?`تقدّمت في <b style="color:var(--gr)">${n}</b> من ${A.length}<br>${PRR[P.r]}`:PRR[P.r]}
 let pgd="";
-function vProg(){const P=curP(),ids=logIds(),inP=new Set(P?P.days.flatMap(d=>d.ex.map(e=>e.id)):[]),out=ids.filter(id=>!inP.has(id));
+function vProg(){const P=curP(),pr=prP(),ids=logIds(),inP=new Set(P?P.days.flatMap(d=>d.ex.map(e=>e.id)):[]),out=ids.filter(id=>!inP.has(id));
   const D=P&&P.days.find(d=>d.id==pgd);if(!D&&!(pgd=="x"&&P&&out.length))pgd="";
-  const L=(D?D.ex.map(e=>e.id):pgd=="x"?out:ids).map(id=>({id,p:prgOf(id)}));if(!D)L.sort((a,b)=>a.p.c.date<b.p.c.date?1:-1);
+  let L=(D?D.ex.map(e=>e.id):pgd=="x"?out:ids).map(id=>({id,p:prgOf(id,pr)}));if(!D)L=L.filter(x=>x.p).sort((a,b)=>a.p.c.date<b.p.c.date?1:-1);
+  const G=L.filter(x=>x.p),Q=G.filter(x=>x.p.o),nd=new Set(G.flatMap(x=>x.p.S.map(s=>s.date))).size,up=Q.filter(x=>x.p.d>0).length,dw=Q.filter(x=>x.p.d<0).length;
   const ch=P&&ids.length?[["","الكل"],...P.days.map(d=>[d.id,d.name]),...(out.length?[["x","خارج الخطة"]]:[])]:[];
-  shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>تطورك</h1><div class="sub">آخر مرة مقارنة بما قبلها بشهر، أو بأول مرة سجّلت فيها</div>
+  shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>تطورك</h1>
+  <div class="card" style="margin-top:10px"><label style="margin-top:0">المدة</label><select id="pr" data-c="pr">${Object.entries(PRR).map(([k,l])=>`<option value="${k}" ${pr.r==k?"selected":""}>${l}</option>`).join("")}</select>
+    ${pr.r=="f"?`<div class="row prd"><div><label>من تاريخ</label><input type="date" data-c="pf" max="${T0()}" value="${pr.f}"></div><div><label>إلى تاريخ</label><input type="date" data-c="pt" max="${T0()}" value="${pr.t}"></div></div>`:`<div class="mu" style="margin-top:8px">${prT(pr)}</div>`}
+    <div class="st" style="margin-top:14px;border-top:1px solid var(--bd2);padding-top:12px"><div><b>${nd}</b><span>أيام التمرين</span></div><div><b style="color:var(--gr)">${up}</b><span>تقدّمت فيها</span></div><div><b ${dw?'style="color:var(--rd)"':""}>${dw}</b><span>نزلت فيها</span></div></div></div>
   ${ch.length?`<div class="chips">${ch.map(([k,n])=>`<a class="chip ${k==pgd?"on":""}" data-k="pd" data-v="${esc(k)}" role="button">${esc(n)}</a>`).join("")}</div>`:""}
-  ${L.length?`<div class="card" style="padding:4px 16px">${L.map(({id,p})=>`<div class="li" ${p?`data-k="hs" data-i="${esc(id)}" role="button" style="cursor:pointer"`:""}><div style="min-width:0"><b style="overflow-wrap:anywhere">${esc(nm(id))}</b><div class="mu">${p?`${topT(p.c)} · ${ago(dd(p.c.date,T0()))}`:"لم تسجّله بعد"}</div></div>${p?`<span style="flex:none;display:flex;align-items:center;gap:8px">${p.o?dtag(p.d,p.u):'<span class="tag eq">أول مرة</span>'}<span class="mu">‹</span></span>`:""}</div>`).join("")}</div>`:`<div class="card"><div class="mu">${ids.length?"لا توجد تمارين في هذا اليوم.":"سجّل أول تمرين، ويظهر تطورك هنا."}</div></div>`}`);
-  act({bk:()=>go("train"),pd:(s,t)=>{const x=t.parentNode.scrollLeft;pgd=s.v;draw();$(".chips").scrollLeft=x},hs:s=>{hid=s.i;hback="prog";go("hist")}})}
+  ${L.length?`<div class="card" style="padding:4px 16px">${L.map(({id,p})=>`<div class="li" data-k="hs" data-i="${esc(id)}" role="button" style="cursor:pointer"><div style="min-width:0"><b style="overflow-wrap:anywhere">${esc(nm(id))}</b><div class="mu">${p?`${p.o&&topT(p.o)!=topT(p.c)?topT(p.o)+" ← ":""}${topT(p.c)}<br>تمرّنته ${nDays(p.n)}`:"لم تتمرنه في هذه المدة"}</div></div><span style="flex:none;display:flex;align-items:center;gap:8px">${p?(p.o?dtag(p.d,p.u):'<span class="tag eq">مرة واحدة</span>'):""}<span class="mu">‹</span></span></div>`).join("")}</div><div class="mu" style="margin:0 4px 14px">التغير هو الفرق بين أول مرة وآخر مرة في هذه المدة</div>`:`<div class="card"><div class="mu">${ids.length?"لا توجد تمارين مسجّلة في هذه المدة.":"سجّل أول تمرين، ويظهر تطورك هنا."}</div></div>`}`);
+  const set=x=>{goals.pr={...(goals.pr||{}),...x};saveG();draw()};
+  act({bk:()=>go("train"),pd:(s,t)=>{const x=t.parentNode.scrollLeft;pgd=s.v;draw();$(".chips").scrollLeft=x},hs:s=>{hid=s.i;hback="prog";go("hist")}},
+  (s,v,fin)=>{if(!fin)return;if(s.c=="pr"){if(v!=pr.r)set(v=="f"?{r:v,f:pr.f,t:pr.t}:{r:v})}
+    else if(s.c=="pf"||s.c=="pt"){if(!v||v>T0()){if(v)alert("لا يمكن اختيار يوم قادم");draw();return}
+      if(s.c=="pf")set({f:v,t:v>pr.t?v:pr.t});else set({t:v,f:v<pr.f?v:pr.f})}})}
 
 /* ---------- صفحة التمارين ---------- */
 let tmode=null,pcat=null,cwd="",cpk=null;
@@ -788,10 +803,10 @@ function vTrain(){
   if(!tmode&&RP&&RP.days.length){const x=tw0();
     shell(`<h1>التمارين</h1><div class="sub">${esc(RP.name)}</div>${startCard()}
     <div class="card"><div class="nv"><h2 style="margin:0">أيام الخطة</h2><a class="lk" data-k="ep" style="margin:0;font-size:14px;color:var(--act);padding:10px 0">تعديل</a></div>${RP.days.map(d=>`<div class="li" data-k="od" data-i="${d.id}" role="button" style="cursor:pointer"><div style="min-width:0"><b>${esc(d.name)}</b><div class="mu">${esc(dSub(d))}</div></div>${x.d==d?`<span class="tag up">${x.L?"اليوم":"دورك"}</span>`:'<span class="mu">‹</span>'}</div>`).join("")}</div>
-    ${progCard()}${opt("c","كارديو",CP?"الخطة الحالية: "+esc(CP.name):"بدون خطة")}
+    <div style="display:flex;gap:10px;align-items:stretch">${logIds().length?half("pg","تطورك",progS()):""}${half("tm","كارديو",CP?esc(CP.name):"بدون خطة","c")}</div>
     <div class="card acc">${acc("tt","الخطط والمكتبة","",[["pl","الخطط","ارسم خطتك وعدّلها"],["lb","مكتبة التمارين","ابحث وشاهد الشرح"],["st","إعدادات التمارين","الخطة الحالية ومدة الراحة"]].map(([k,t,u])=>`<div class="li" data-k="${k}" style="cursor:pointer"><div><b>${t}</b><div class="mu">${u}</div></div><span class="mu">‹</span></div>`).join(""))}</div>`);
     act({g0:startToday,pg:()=>{pgd="";go("prog")},od:s=>{wday=s.i;wdate=T0();wp="";go("wk")},ep:()=>{editP=RP.id;go("pedit")},tm:s=>{tmode=s.v;draw()},st:()=>go("tset"),pl:()=>{pcat=null;go("plans")},lb:()=>{pick=null;go("lib")}});return}
-  if(!tmode){shell(`<h1>ابدأ التمارين</h1><div class="sub">اختر نوع التمرين</div>${opt("r","مقاومة",RP?"الخطة الحالية: "+esc(RP.name):"لا توجد خطة فعّالة")}${opt("c","كارديو",CP?"الخطة الحالية: "+esc(CP.name):"لا توجد خطة فعّالة")}${progCard()}<div class="mu" style="margin:18px 4px 6px">أدوات التمارين</div><div class="card" style="padding:4px 16px">${[["pl","الخطط","ارسم خطتك وعدّلها"],["lb","مكتبة التمارين","ابحث وشاهد الشرح"],["st","إعدادات التمارين","الخطة الحالية ومدة الراحة"]].map(([k,t,u])=>`<div class="li" data-k="${k}" style="cursor:pointer"><div><b>${t}</b><div class="mu">${u}</div></div><span class="mu">‹</span></div>`).join("")}</div>`);
+  if(!tmode){shell(`<h1>ابدأ التمارين</h1><div class="sub">اختر نوع التمرين</div>${opt("r","مقاومة",RP?"الخطة الحالية: "+esc(RP.name):"لا توجد خطة فعّالة")}${opt("c","كارديو",CP?"الخطة الحالية: "+esc(CP.name):"لا توجد خطة فعّالة")}${logIds().length?opt("pg","تطورك",progS().replace("<br>"," · ")).replace('data-k="tm"','data-k="pg"'):""}<div class="mu" style="margin:18px 4px 6px">أدوات التمارين</div><div class="card" style="padding:4px 16px">${[["pl","الخطط","ارسم خطتك وعدّلها"],["lb","مكتبة التمارين","ابحث وشاهد الشرح"],["st","إعدادات التمارين","الخطة الحالية ومدة الراحة"]].map(([k,t,u])=>`<div class="li" data-k="${k}" style="cursor:pointer"><div><b>${t}</b><div class="mu">${u}</div></div><span class="mu">‹</span></div>`).join("")}</div>`);
     act({pg:()=>{pgd="";go("prog")},tm:s=>{tmode=s.v;draw()},st:()=>go("tset"),pl:()=>{pcat=null;go("plans")},lb:()=>{pick=null;go("lib")}});return}
   const isC=tmode=="c",P=isC?CP:RP,t0=isC?"الكارديو":"المقاومة";
   if(!P){shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>${t0}</h1><div class="card"><div class="mu" style="margin-bottom:8px">لا توجد خطة ${t0} فعّالة. ارسم خطة من «الخطط» ثم فعّلها من إعدادات التمارين.</div><div class="row"><button class="btn s" data-k="pl">الخطط</button><button class="btn s" data-k="st">الإعدادات</button></div></div>${isC?'<button class="btn" data-k="fr2">كارديو حر (بدون خطة)</button>':""}`);
@@ -1041,12 +1056,13 @@ function vWk(){
 
 /* ---------- سجل تمرين ---------- */
 function vHist(){
-  const S=sess(hid),g=prgOf(hid,S),mx=S.length?Math.max(...S.map(tw)):0,V=mx>0?tw:tr,un=mx>0?"كغ":"تكرار",best=S.length?Math.max(...S.map(V)):0;
-  const Q=S.slice(-20),pts=Q.map(V);let svg="";
-  if(pts.length>1){const mn=Math.min(...pts)-1,mm=Math.max(...pts)+1;svg=`<div class="card"><div class="mu" style="margin-bottom:6px">${mx>0?"أعلى وزن":"أكثر تكرارات"} في كل جلسة${S.length>20?" · آخر 20 جلسة":""}</div><svg viewBox="0 0 300 80" width="100%"><polyline fill="none" stroke="var(--act)" stroke-width="2.5" points="${pts.map((x,i)=>(8+i*(284/(pts.length-1))).toFixed(1)+","+(72-(x-mn)/(mm-mn)*64).toFixed(1)).join(" ")}"/></svg><div class="mu" style="display:flex;justify-content:space-between;direction:ltr"><span dir="rtl">${fmt(Q[0].date)}: ${f1(pts[0])} ${un}</span><span dir="rtl">${fmt(Q[Q.length-1].date)}: ${f1(pts[pts.length-1])} ${un}</span></div></div>`}
+  /* من «تطورك» تُحسب الأرقام داخل المدة المختارة، ومن غيرها على كل الفترة. قائمة الجلسات كاملة دائماً */
+  const S=sess(hid),pr=hback=="prog"?prP():null,g=prgOf(hid,pr,S),I=g?g.S:[],mx=I.length?Math.max(...I.map(tw)):0,V=mx>0?tw:tr,un=mx>0?"كغ":"تكرار",best=I.length?Math.max(...I.map(V)):0;
+  const Q=I.slice(-20),pts=Q.map(V);let svg="";
+  if(pts.length>1){const mn=Math.min(...pts)-1,mm=Math.max(...pts)+1;svg=`<div class="card"><div class="mu" style="margin-bottom:6px">${mx>0?"أعلى وزن":"أكثر تكرارات"} في كل جلسة${I.length>20?" · آخر 20 جلسة":""}</div><svg viewBox="0 0 300 80" width="100%"><polyline fill="none" stroke="var(--act)" stroke-width="2.5" points="${pts.map((x,i)=>(8+i*(284/(pts.length-1))).toFixed(1)+","+(72-(x-mn)/(mm-mn)*64).toFixed(1)).join(" ")}"/></svg><div class="mu" style="display:flex;justify-content:space-between;direction:ltr"><span dir="rtl">${fmt(Q[0].date)}: ${f1(pts[0])} ${un}</span><span dir="rtl">${fmt(Q[Q.length-1].date)}: ${f1(pts[pts.length-1])} ${un}</span></div></div>`}
   shell(`<a class="lk" data-k="bk">→ رجوع</a><div class="nv"><h1>${esc(nm(hid))}</h1><a class="lk" data-k="rn">تعديل الاسم</a></div>
   ${nm(hid)!=onm(hid)?`<div class="mu" style="margin-bottom:10px">الاسم الأصلي: ${esc(onm(hid))}</div>`:""}
-  ${S.length?`<div class="card"><div class="st"><div><span>آخر مرة</span><b>${f1(V(g.c))} ${un}</b></div><div><span>${mx>0?"أعلى وزن":"أكثر تكرارات"}</span><b style="color:var(--act)">${f1(best)} ${un}</b></div><div><span>${g.m?"خلال شهر":"منذ أول مرة"}</span>${g.o?`<div class="stg">${dtag(g.d,g.u)}</div>`:"<b>—</b>"}</div></div></div>${svg}`:'<div class="card"><div class="mu">لا توجد جلسات مسجلة لهذا التمرين بعد.</div></div>'}
+  ${S.length?`<div class="card"><div class="mu" style="text-align:center;margin-bottom:10px">${pr?(pr.r=="f"?"":PRR[pr.r]+": ")+prT(pr):"كل الفترة"}${g?"<br>تمرّنته "+nDays(g.n):""}</div>${g?`<div class="st"><div><span>آخر مرة</span><b>${f1(V(g.c))} ${un}</b></div><div><span>${mx>0?"أعلى وزن":"أكثر تكرارات"}</span><b style="color:var(--act)">${f1(best)} ${un}</b></div><div><span>التغير</span>${g.o?`<div class="stg">${dtag(g.d,g.u)}</div>`:"<b>—</b>"}</div></div>`:`<div class="mu" style="text-align:center">لم تتمرنه في هذه المدة</div>`}</div>${svg}`:'<div class="card"><div class="mu">لا توجد جلسات مسجلة لهذا التمرين بعد.</div></div>'}
   ${S.length?'<div class="mu" style="margin-bottom:8px">اضغط على أي جلسة لتعديلها</div>':""}${S.slice().reverse().map(s=>`<div class="card" data-k="eh" data-i="${s.k}" style="cursor:pointer"><div class="nv" style="font-size:12px;color:var(--mu)"><span>${fmt(s.date)}</span><span>${s.rpe?"الشدة "+s.rpe+"/10":""}</span></div><div style="font-weight:700;margin-top:4px;font-size:14px">${s.sets.map(x=>f1(x.w)+"×"+x.r).join(" · ")}</div>${s.note?`<div class="note">${esc(s.note)}</div>`:""}</div>`).join("")}`);
   act({bk:()=>go(hback),rn:()=>renameEx(hid),eh:s=>{const l=wlogs[s.i];if(!l)return;const p=plans.find(x=>x.id==l.plan);if(!p||!p.days.some(x=>x.id==l.day)){alert("خطة هذا التمرين محذوفة أو تغيّرت");return}wp=l.plan;wday=l.day;wdate=l.date;go("wk")}});
 }

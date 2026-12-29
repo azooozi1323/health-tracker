@@ -158,7 +158,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where,writeBatch as writeBatch0,deleteField as deleteField0} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const VER="4.0.1"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
+const VER="4.0.2"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -1427,6 +1427,11 @@ function vWsum(){
 }
 
 /* ----- الأصدقاء ----- */
+/* إضافة صديق لا تفتح له الموقع. فإن كان من يضيفه مالكاً أو مديراً وحساب الصديق غير مفعّل، نعرض تفعيله. يعيد true إذا سأل */
+async function askActv(e){if(!ADM)return false;let q;try{q=await getDoc(doc(db,"allowed",e))}catch(x){return false}
+  const m=q.exists()?q.data():null;if(m&&(m.active||m.admin&&!OWN))return false;
+  if(!await ask((m?"حساب "+e+" موقوف":"حساب "+e+" غير مفعّل")+"، فلا يستطيع دخول الموقع. هل تفعّله الآن؟"+(OWN?"":" إن كان هذا بريد المالك فلا يحتاج تفعيلاً."),"تفعيل",true))return true;
+  try{await setDoc(doc(db,"allowed",e),m?{active:true}:{active:true,canShare:true,canView:true,added:Date.now()},{merge:true});toast("فُعّل حسابه ✓ يغلق الموقع ويفتحه")}catch(x){alert("تعذر التفعيل. فعّله من صفحة «الإدارة».")}return true}
 function vFriends(){
   const S=shareDoc||{viewers:[],name:"",priv:DEFP},pv={...DEFP,...(S.priv||{})};
   shell(`<h1>الأصدقاء</h1><div class="sub">شارك تقدمك مع أصدقائك المقرّبين فقط</div>
@@ -1438,8 +1443,8 @@ function vFriends(){
   ${perm.canView?`<h2 style="margin-top:6px">أصدقائي</h2>${friendsErr?'<div class="warn">تعذر تحميل الأصدقاء. أعد المحاولة لاحقاً.</div>':""}${friends.map(cardF).join("")||'<div class="mu">لا أحد شاركك بياناته بعد</div>'}`:'<div class="warn">المشرف أوقف رؤية الأصدقاء لحسابك.</div>'}`);
   act({rv:s=>shChg(d=>d.viewers.splice(+s.i,1),()=>"تعذر الحذف. صديقك ما زال يرى بياناتك، حاول مرة ثانية."),
     av:async()=>{const e=$("#ve").value.trim().toLowerCase();if(!e.includes("@")){alert("اكتب بريداً صحيحاً");return}if(e==(U.email||"").toLowerCase()){alert("هذا بريدك أنت");return}
-      ensureShare();if(shareDoc.viewers.includes(e)){alert("هذا البريد مضاف من قبل");return}if(shareDoc.viewers.length>=MAXV)return;
-      shChg(d=>d.viewers.push(e),n=>"تعذرت إضافة صديقك، ولم يتغير شيء."+(n>3?" قد تكون قواعد الحماية ما زالت تسمح بـ3 فقط.":""))},
+      ensureShare();if(shareDoc.viewers.includes(e)){if(!await askActv(e))alert("هذا البريد مضاف من قبل");return}if(shareDoc.viewers.length>=MAXV)return;
+      await shChg(d=>d.viewers.push(e),n=>"تعذرت إضافة صديقك، ولم يتغير شيء."+(n>3?" قد تكون قواعد الحماية ما زالت تسمح بـ3 فقط.":""));if(shareDoc.viewers.includes(e))await askActv(e)},
     tg:s=>shChg(d=>{d.priv[s.v]=!d.priv[s.v]},()=>"تعذر حفظ التغيير، ورجع كما كان. حاول مرة ثانية."),
     fo:s=>{frI=+s.i;frBk="friends";go("fr")}},
   (s,v,fin)=>{if(s.c=="nm"&&fin){ensureShare();setNm(v)}});

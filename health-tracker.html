@@ -147,7 +147,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where,writeBatch,deleteField} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const VER="3.9.2"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
+const VER="3.9.3"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -716,10 +716,10 @@ async function savePlan(P){try{const{id,...r}=P;await setDoc(doc(db,`users/${U.u
 async function saveL(L,k){try{await setDoc(doc(db,`users/${U.uid}/wlog/${k}`),L);touch()}catch(e){warn()}}
 async function loadLogs(){if(wlogs)return;const m={};(await getDocs(collection(db,`users/${U.uid}/wlog`))).forEach(d=>m[d.id]=d.data());wlogs=m}
 async function loadLib(){if(LIB)return;libErr=false;
-  try{let raw=null;try{raw=JSON.parse(localStorage.getItem("ht_lib1")||"null")}catch(e){}
-    if(!raw){const r=await fetch(LIBURL);if(!r.ok)throw 0;const j=await r.json();
-      raw=j.map(x=>({id:x.id,n:x.name,e:x.equipment||"",l:x.level||"",p:x.primaryMuscles||[],s:x.secondaryMuscles||[],t:x.instructions||[],m:(x.images||[]).length}));
-      try{localStorage.setItem("ht_lib1",JSON.stringify(raw))}catch(e){}}
+  try{let raw=null;try{raw=JSON.parse(localStorage.getItem("ht_lib2")||"null")}catch(e){}
+    if(!raw)try{const r=await fetch(LIBURL);if(!r.ok)throw 0;const j=await r.json();
+      raw=j.map(x=>({id:x.id,n:x.name,e:x.equipment||"",l:x.level||"",p:x.primaryMuscles||[],s:x.secondaryMuscles||[],t:x.instructions||[],m:(x.images||[]).length,c:x.category||""}));
+      try{localStorage.removeItem("ht_lib1");localStorage.setItem("ht_lib2",JSON.stringify(raw))}catch(e){}}catch(e){try{raw=JSON.parse(localStorage.getItem("ht_lib1")||"null")}catch(x){}if(!raw)throw e}
     LIB=raw.map(x=>({...x,g:M2G[x.p[0]]||"الأرجل"}));LIBM={};LIB.forEach(x=>LIBM[x.id]=x)}catch(e){libErr=true}}
 async function renameEx(id){const v=await askIn("الاسم الجديد للتمرين (اتركه فارغاً للرجوع للاسم الأصلي)",nm(id));if(v===null)return;const t=v.trim();if(t)exn[id]=t;else delete exn[id];await saveCfg();draw()}
 function addEx(pid,did,id){const P=plans.find(x=>x.id==pid),d=P&&P.days.find(x=>x.id==did);if(!d||d.ex.some(x=>x.id==id))return false;const e=exOf(id)||{};d.ex.push({id,n:e.n||id,g:e.g||"",s:3,r:"10"});savePlan(P);return true}
@@ -832,16 +832,34 @@ function vPEdit(){
 }
 
 /* ---------- المكتبة ---------- */
+/* أقسام العرض في المكتبة فقط. عضلة التمرين المحفوظة في الخطة (g) لا تتغير */
+const STR="الإطالات",CRD="كارديو وقفز",LS=[...GN,CRD,STR];
+const SUBM={"الأرجل":[["quadriceps","أمامية"],["hamstrings","خلفية"],["calves","سمانة"],["adductors","داخلية"]],"الظهر":[["lats","الظهر العريض"],["middle back","المنتصف"],["lower back","أسفل الظهر"],["traps","الترابيس"]]};
+let subm="";const subOn=()=>(SUBM[grp]||[]).some(x=>x[0]==subm)?subm:"";
+const secOf=x=>x.c=="stretching"||(!x.c&&/^(إطالة|تدليك)/.test(arN(x.id)))?STR:(x.c=="cardio"||x.c=="plyometrics")&&POPI[x.id]===undefined?CRD:x.g;
+/* البحث: كل كلمة تُطابق وحدها وبأي ترتيب، من الاسم والعضلة والأداة، ومعها الأسماء الدارجة */
+const TAGM={biceps:"بايسبس بايسيبس باي",triceps:"ترايسبس ترايسيبس تراي",shoulders:"كتف كتوف",lats:"ظهر لاتس مجنص",chest:"صدر",quadriceps:"رجل رجول فخذ امامي",hamstrings:"رجل رجول فخذ خلفي هامسترنج",calves:"سمانه بطات ساق رجل رجول",adductors:"رجل رجول فخذ",abdominals:"بطن معده",glutes:"مؤخره ارداف",traps:"ترابيس ترابس ظهر",forearms:"ساعد سواعد","middle back":"ظهر","lower back":"ظهر قطنيه"};
+const TAGE={machine:"جهاز اجهزه مكينه ماكينه",dumbbell:"دمبل دامبل دنبل",cable:"كيبل كابل",barbell:"بار باربل"};
+const TAGN=[["بنش","ضغط"],["رفرفه","نشر"],["فلاي","تفتيح فراشه"],["سكوات","قرفصاء سكوت"],["لانجز","طعن لنجز لانج"],["ديدلفت","رفعه ميته ددلفت"],["تجديف","سحب"],["بوش","ضغط"],["عقله","سحب"]];
+const wrd=t=>nrm(t).split(/[^a-z0-9\u0621-\u064a]+/).filter(Boolean).map(w=>{const y=w.replace(/^(بال|وال|ال|لل)(?=.{3})/,"");return y.length>4?y.replace(/ه$/,""):y});
+const STOPW=new Set(["تمرين","تمارين","على","علي","في","مع","من"]),hayC={};
+function hay(x){const k=x.id+"|"+dn(x);if(hayC[k])return hayC[k];const n=[...wrd(dn(x)),...wrd(arN(x.id)),...wrd(x.n)],p=(x.p||[])[0];
+  return hayC[k]={n,a:[...n,...wrd([mus(x),x.g,secOf(x),EQAR[x.e]&&x.e?EQAR[x.e]:"",TAGM[p]||"",TAGE[x.e]||"",...TAGN.filter(([w])=>n.includes(wrd(w)[0])).map(y=>y[1])].join(" "))]}}
+function libFind(A,s){let t=wrd(s);const u=t.filter(w=>!STOPW.has(w));if(u.length)t=u;if(!t.length)return [];
+  const hit=(W,w)=>W.some(y=>y.startsWith(w)||(y[0]=="ب"&&w.length>2&&y.slice(1).startsWith(w)));
+  let L=A.filter(x=>t.every(w=>hit(hay(x).a,w)));if(!L.length)L=A.filter(x=>t.every(w=>w.length>2&&hay(x).a.some(y=>y.includes(w))));
+  const cu=new Set(custom.map(c=>c.id)),r=new Map(L.map(x=>[x,(secOf(x)==STR?1e7:0)+(cu.has(x.id)?-1:POPI[x.id]!==undefined?POPI[x.id]:t.every(w=>hit(hay(x).n,w))?1e5:1e6)]));
+  return L.sort((a,b)=>r.get(a)-r.get(b))}
 function libList(){
-  const A=exAll(),s=nrm(q.trim()),cu=new Set(custom.map(c=>c.id));
-  const L=A.filter(x=>(s||x.g==grp)&&(!eqf||x.e==eqf)&&(!s||nrm(dn(x)).includes(s)||nrm(x.n).includes(s))),ky=x=>cu.has(x.id)?-1:POPI[x.id]===undefined?1e9:POPI[x.id];
-  L.sort((a,b)=>ky(a)-ky(b));
+  const A=exAll().filter(x=>!eqf||x.e==eqf),s=nrm(q.trim()),sb=subOn(),cu=new Set(custom.map(c=>c.id));
+  const L=s?libFind(A,s):A.filter(x=>secOf(x)==grp&&(!sb||(x.p||[])[0]==sb)),ky=x=>cu.has(x.id)?-1:POPI[x.id]===undefined?1e9:POPI[x.id];
+  if(!s)L.sort((a,b)=>ky(a)-ky(b));
   const P=curP(),inP=new Set(P?P.days.flatMap(d=>d.ex.map(e=>e.id)):[]);
   const pp=pick&&plans.find(p=>p.id==pick.p),pd=pp&&pp.days.find(d=>d.id==pick.d),inD=new Set(pd?pd.ex.map(e=>e.id):[]);if(pick&&pick.mode=="today"){const L0=wlogs[pick.key];L0&&(L0.add||[]).forEach(e=>inD.add(e.id))}
   const cards=L.slice(0,lim).map(x=>{const st=pick?(inD.has(x.id)?'<span style="color:var(--gr);font-weight:700;font-size:13px">✓ مضاف لهذا اليوم</span>':`<button class="btn s" data-k="add" data-i="${esc(x.id)}">+ إضافة</button>`):(inP.has(x.id)?'<span style="color:var(--gr);font-weight:700;font-size:13px">✓ في خطتي</span>':"");
     const ln=cu.has(x.id)?`<span style="color:var(--act);font-weight:700">${esc(x.g)}</span><span class="mu"> · تمرين خاص</span>`:`<span style="color:var(--act);font-weight:700">${esc(mus(x))}</span><span class="mu"> · ${esc(EQAR[x.e]||"")}</span>`;
     return `<div class="card ex" data-k="det" data-i="${esc(x.id)}"><div class="thumb">${x.m?`<img loading="lazy" alt="" src="${IMG}${esc(x.id)}/0.jpg" onerror="this.parentNode.textContent='صورة'">`:"صورة"}</div><div style="flex:1;min-width:0">${nmH(x.id)}<div style="font-size:12px;margin:4px 0 6px">${ln}</div>${st}</div></div>`}).join("");
-  return `<div class="mu" style="margin-bottom:8px">${s?"نتائج البحث":esc(grp)} · ${L.length} تمرين</div>${cards||'<div class="mu">لا توجد نتائج</div>'}${L.length>lim?`<button class="btn s" data-k="more" style="display:block;margin:6px auto">عرض المزيد (${L.length-lim})</button>`:""}`}
+  return `<div class="mu" style="margin-bottom:8px">${s?"نتائج البحث":esc(grp)+(sb?" · "+SUBM[grp].find(x=>x[0]==sb)[1]:"")} · ${L.length} تمرين${eqf?" · "+esc(EQAR[eqf])+" فقط":""}</div>${cards||`<div class="mu" style="padding:14px 0">لا توجد نتائج${eqf?". اختر «كل الأدوات» لتوسيع البحث":s?". جرّب كلمة أقصر، مثل اسم العضلة أو الأداة":""}</div>`}${L.length>lim?`<button class="btn s" data-k="more" style="display:block;margin:6px auto">عرض المزيد (${L.length-lim})</button>`:""}`}
 function infoTop(x){
   const ms=a=>(a||[]).map(m=>MAR[m]||m).join("، "),en=enN(x.id);
   return `<div class="nv"><h2 style="margin:0;color:var(--tx);font-size:18px">${esc(nm(x.id))}</h2><a class="lk" data-k="icl">إغلاق ✕</a></div>
@@ -871,16 +889,17 @@ function vLib(){
   ${libErr?'<div class="warn">تعذر تحميل المكتبة. تأكد من الاتصال ثم أعد المحاولة.</div><button class="btn s" data-k="rt">إعادة المحاولة</button>':""}
   ${pd?`<div class="card" style="border-color:var(--act)"><div class="mu">تضيف تمارين إلى</div><b>${esc(pd.name)}</b> <span class="mu">· ${esc(pp.name)}</span><button class="btn" data-k="dn">تم</button></div>`:'<div class="sub">اضغط على تمرين لرؤية التفاصيل وإضافته لخطتك</div>'}
   <input id="q" placeholder="ابحث بالعربي أو الإنجليزي..." value="${esc(q)}" style="margin-bottom:10px">
-  <div class="chips">${GN.map(g=>`<a class="chip ${!q.trim()&&g==grp?"on":""}" data-k="grp" data-v="${g}">${g}</a>`).join("")}</div>
+  <div class="chips">${LS.map(g=>`<a class="chip ${!q.trim()&&g==grp?"on":""}" data-k="grp" data-v="${g}">${g}</a>`).join("")}</div>
+  ${SUBM[grp]?`<div class="chips" id="sbs" style="${q.trim()?"display:none":""}">${[["","الكل"],...SUBM[grp]].map(([k,n])=>`<a class="chip ${subOn()==k?"on":""}" data-k="sbm" data-v="${k}" style="font-size:12.5px;padding:7px 12px">${n}</a>`).join("")}</div>`:""}
   <select data-c="eq" style="margin-bottom:10px"><option value="">كل الأدوات</option>${Object.entries(EQAR).filter(([k])=>k).map(([k,v])=>`<option value="${k}" ${eqf==k?"selected":""}>${v}</option>`).join("")}</select>
   <div id="lst">${libList()}</div>
   <div class="card" style="margin-top:10px"><a class="lk" data-k="tc">${addc?"إخفاء":"+ تمرين غير موجود؟ أضفه بنفسك"}</a>${addc?`<label>اسم التمرين</label><input id="cn"><label>العضلة</label><select id="cg">${GN.map(g=>`<option ${g==grp?"selected":""}>${g}</option>`).join("")}</select><button class="btn" data-k="ca">إضافة التمرين</button>`:""}</div>
   ${sheetDet()}`);
-  $("#q").oninput=e=>{q=e.target.value;lim=30;$("#lst").innerHTML=libList();document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",!q.trim()&&c.dataset.v==grp))};
+  $("#q").oninput=e=>{q=e.target.value;lim=30;$("#lst").innerHTML=libList();document.querySelectorAll(".chip[data-k=grp]").forEach(c=>c.classList.toggle("on",!q.trim()&&c.dataset.v==grp));if($("#sbs"))$("#sbs").style.display=q.trim()?"none":""};
   const cl=()=>{det=null;dmsg="";draw()};
   act({bk0:()=>{tmode=null;go(mbk||"train")},rt:async()=>{libErr=false;draw();await loadLib();if(page=="lib")draw()},
     dn:()=>{const b=pick.back,id=pick.p;pick=null;if(b=="wk")go("wk");else{editP=id;go("pedit")}},
-    grp:s=>{grp=s.v;q="";lim=30;draw()},more:()=>{lim+=30;$("#lst").innerHTML=libList()},
+    grp:(s,t)=>{const x=t.parentNode.scrollLeft;grp=s.v;subm="";q="";lim=30;draw();$(".chips").scrollLeft=x},sbm:s=>{subm=s.v;lim=30;draw()},more:()=>{lim+=30;$("#lst").innerHTML=libList()},
     det:s=>{det=s.i;dmsg="";draw()},cl:(s,t,)=>cl(),icl:()=>cl(),no:()=>{},cpn:(s,t)=>copyTxt(enN(s.i)||s.i,t),
     add:s=>{if(!pick)return;if(pick.mode=="today"){const L=wlogs[pick.key],e=exOf(s.i)||{},dd=plans.find(p=>p.id==pick.p).days.find(y=>y.id==pick.d);if(L&&!(L.add||[]).some(z=>z.id==s.i)&&!dd.ex.some(z=>z.id==s.i)){(L.add=L.add||[]).push({id:s.i,n:e.n||s.i,g:e.g||"",s:3,r:"10"});saveL(L,pick.key);$("#lst").innerHTML=libList()}}else if(addEx(pick.p,pick.d,s.i))$("#lst").innerHTML=libList()},
     ren:s=>renameEx(s.i),hs:s=>{hid=s.i;hback="lib";det=null;go("hist")},

@@ -261,7 +261,7 @@ const scr=v=>typeof v=="string"?v.replace(/[<>"]/g,c=>({"<":"‹",">":"›",'"':
 const okPD=y=>opt(y.ex,a=>arO(a)),okF=v=>opt(v.items,a=>arO(a)),okL=v=>/^\d{4}-\d\d-\d\d$/.test(v.date)&&isO(v.ex)&&Object.values(v.ex).every(e=>isO(e)&&arO(e.sets))&&opt(v.add,a=>arO(a)),okD=k=>/^\d{4}-\d\d-\d\d$/.test(k),isS=x=>typeof x=="string",okR=v=>isO(v)&&okD(v.f)&&okD(v.e)&&v.a>0&&v.n>0,okI=v=>isO(v)&&isS(v.n)&&["g","m","p"].includes(v.u)&&["k","p","c","f"].every(z=>v[z]>=0),okN=v=>opt(v.nt,isS)&&opt(v.tg,a=>Array.isArray(a)&&a.every(isS));
 const BKV={days:(k,v)=>okD(k)&&okN(v)&&opt(v.tm,x=>x===""||/^([01]\d|2[0-3]):[0-5]\d$/.test(x))&&opt(v.cx,isS)&&opt(v.wn,isS),food:(k,v)=>okD(k)&&okF(v),meas:k=>okD(k),cardio:(k,v)=>okD(k)&&opt(v.s,a=>arO(a)),wlog:(k,v)=>okL(v),plans:(k,v)=>typeof v.name=="string"&&opt(v.start,x=>typeof x=="string")&&opt(v.days,a=>arO(a,okPD)),
   trash:(k,v)=>["w","f","m","c","p","pd","px","pa","s","n","g","i"].includes(v.k)&&v.at>0&&(v.k=="w"?v.w>0&&okD(v.d):isO(v.v)&&(!"fmcng".includes(v.k)||okD(v.d))&&(v.k!="g"||okR(v.v))&&(v.k!="n"||okN(v.v))&&(v.k!="p"||arO(v.v.days,okPD))&&(v.k!="pd"||arO(v.v.ex))&&(v.k!="s"||arO(v.v.items))&&(v.k!="i"||isS(v.id)&&okI(v.v))&&(v.k!="pa"||okD(v.d)&&typeof v.key=="string")),
-  settings:(k,v)=>BKS.includes(k)&&(k=="avg"?opt(v.p,x=>isO(x)&&okD(x.for)&&okD(x.to)&&isS(x.why))&&opt(v.m,m=>isO(m)&&Object.entries(m).every(([d,x])=>okD(d)&&okR(x))):k=="ingr"?opt(v.m,m=>isO(m)&&Object.values(m).every(okI)):k=="meals"?opt(v.list,a=>arO(a,m=>arO(m.items))):k=="exlib"?opt(v.names,isO)&&opt(v.custom,a=>arO(a)):k=="goals"?["on","v","wt","hid"].every(z=>opt(v[z],isO))&&opt(v.ord,Array.isArray)&&opt(v.rv,x=>[0,1,2,3,4,5,6].includes(x)):true)};
+  settings:(k,v)=>BKS.includes(k)&&(k=="avg"?opt(v.p,x=>isO(x)&&okD(x.for)&&okD(x.to)&&isS(x.why))&&opt(v.m,m=>isO(m)&&Object.entries(m).every(([d,x])=>okD(d)&&okR(x))):k=="ingr"?opt(v.m,m=>isO(m)&&Object.values(m).every(okI))&&opt(v.h,isO):k=="meals"?opt(v.list,a=>arO(a,m=>arO(m.items))):k=="exlib"?opt(v.names,isO)&&opt(v.custom,a=>arO(a)):k=="goals"?["on","v","wt","hid"].every(z=>opt(v[z],isO))&&opt(v.ord,Array.isArray)&&opt(v.rv,x=>[0,1,2,3,4,5,6].includes(x)):true)};
 function bkParse(t){let j;try{j=JSON.parse(t)}catch(e){return null}if(!isO(j)||j.app!="health-tracker"||j.v!==1||!isO(j.data))return null;const R={};
   for(const c of[...BKC,"settings"]){const m=j.data[c]===undefined?{}:j.data[c];if(!isO(m))return null;R[c]={};for(const[k,x]of Object.entries(m)){const v=scr(x);if(!/^[^\/<>"]{1,200}$/.test(k)||!isO(v)||!BKV[c](k,v))return null;R[c][k]=v}}
   return{at:+j.at||0,uid:j.uid,data:R}}
@@ -274,7 +274,7 @@ async function bkRestore(f){let b;try{b=bkParse(await f.text())}catch(e){b=null}
   const m=await dlg(`<div class="dm">نسخة ${b.at?fmtY(iso(new Date(b.at))):"بلا تاريخ"}<div class="mu" style="font-weight:400;margin-top:6px">${esc(bkCnt(b.data))}</div>${b.uid!=U.uid?'<div style="font-size:14px;margin-top:8px;color:var(--rd)">تنبيه: هذه النسخة من حساب آخر.</div>':""}</div><button class="btn" data-d="fill" style="margin:0 0 4px">إضافة الناقص فقط</button><div class="mu" style="margin-bottom:12px">الموجود عندك الآن لا يتغير</div><button class="btn d" data-d="all" style="margin:0 0 4px">استبدال الموجود بالنسخة</button><div class="mu" style="margin-bottom:12px">يعود ما في الملف كما كان، وما سجّلته بعده في أيام أخرى يبقى</div><button class="btn s" data-d="0" style="width:100%">إلغاء</button>`);
   if(!m)return;if(m=="all"&&!await ask("ما عدّلته بعد هذه النسخة في نفس الأيام والخطط والإعدادات سيُستبدل، ولا ينتقل إلى سجل المحذوف. متابعة؟","استبدال"))return;
   let now;try{now=await bkRead()}catch(e){alert("تعذر الاتصال، ولم يتغير شيء. تأكد من النت ثم أعد المحاولة.");return}
-  const W=[];for(const c in b.data)for(const[k,v]of Object.entries(b.data[c])){if(c=="days"){const x=dayMix(now[c][k]||{},v,m=="all");if(x)W.push([c+"/"+k,x]);continue}if(k=="avg"&&now[c][k]){const o=now[c][k].m||{},x=v.m||{};if(m=="all"||Object.keys(x).some(d=>!o[d]))W.push([c+"/"+k,{...(m=="all"?{...now[c][k],...v}:now[c][k]),m:m=="all"?{...o,...x}:{...x,...o}}]);continue}if(k=="ingr"&&now[c][k]){const o=now[c][k].m||{},x=v.m||{};if(m=="all"||Object.keys(x).some(i=>!o[i]))W.push([c+"/"+k,{m:m=="all"?{...o,...x}:{...x,...o}}]);continue}const o=now[c][k],em=!o||(c=="food"&&!(o.items||[]).length&&!o.adh);if(m=="all"||em)W.push([c+"/"+k,v])}
+  const W=[];for(const c in b.data)for(const[k,v]of Object.entries(b.data[c])){if(c=="days"){const x=dayMix(now[c][k]||{},v,m=="all");if(x)W.push([c+"/"+k,x]);continue}if(k=="avg"&&now[c][k]){const o=now[c][k].m||{},x=v.m||{};if(m=="all"||Object.keys(x).some(d=>!o[d]))W.push([c+"/"+k,{...(m=="all"?{...now[c][k],...v}:now[c][k]),m:m=="all"?{...o,...x}:{...x,...o}}]);continue}if(k=="ingr"&&now[c][k]){const o=now[c][k].m||{},x=v.m||{};if(m=="all"||Object.keys(x).some(i=>!o[i]))W.push([c+"/"+k,{m:m=="all"?{...o,...x}:{...x,...o},h:(m=="all"&&v.h)||now[c][k].h||{}}]);continue}const o=now[c][k],em=!o||(c=="food"&&!(o.items||[]).length&&!o.adh);if(m=="all"||em)W.push([c+"/"+k,v])}
   if(!W.length){alert("كل ما في النسخة موجود عندك. لم يتغير شيء.");return}
   let n=0;try{for(;n<W.length;n+=200){const t=writeBatch(db);W.slice(n,n+200).forEach(([k,v])=>t.set(uref(k),v));await track(t.commit())}}
   catch(e){await dlg(`<div class="dm">${n?"اكتمل جزء من الاسترجاع ثم توقف. أعد المحاولة بنفس الملف.":"تعذر الاسترجاع، ولم يتغير شيء."}</div><button class="btn" data-d="1" style="margin-top:0">حسناً</button>`);if(n)location.reload();return}
@@ -323,7 +323,7 @@ function tag(d){if(d==null)return "";const r=Math.round(d*10)/10;return r<0?`<sp
 
 async function load(){
   const C=n=>getDocs(collection(db,`users/${U.uid}/${n}`)),S1=n=>getDoc(doc(db,`users/${U.uid}/settings/${n}`)),O=(q,o)=>{q.forEach(d=>o[d.id]=d.data());return o};
-  const [dS,pS,gS,fS,eS,cS,mS,wS,plS,shS,mlS,tS,avS,inS]=await Promise.all([C("days"),S1("plan"),S1("goals"),C("food"),S1("exlib"),C("cardio"),C("meas"),C("wlog"),C("plans"),getDoc(doc(db,`share/${U.uid}`)).catch(()=>null),S1("meals"),C("trash"),S1("avg"),S1("ingr").catch(e=>{if(e.code=="permission-denied")return null;throw e})]);trash=O(tS,{});setAv(avS);ingC=inS&&inS.exists()?inS.data().m||{}:{};
+  const [dS,pS,gS,fS,eS,cS,mS,wS,plS,shS,mlS,tS,avS,inS]=await Promise.all([C("days"),S1("plan"),S1("goals"),C("food"),S1("exlib"),C("cardio"),C("meas"),C("wlog"),C("plans"),getDoc(doc(db,`share/${U.uid}`)).catch(()=>null),S1("meals"),C("trash"),S1("avg"),S1("ingr").catch(e=>{if(e.code=="permission-denied")return null;throw e})]);trash=O(tS,{});setAv(avS);{const x=inS&&inS.exists()?inS.data():{};ingC=x.m||{};ingH=x.h||{}}
   days=O(dS,{});if(pS.exists())plan={...plan,...pS.data()};
   if(gS.exists()){const x=gS.data();goals={...DG,...x,on:{...DG.on,...x.on},v:{...DG.v,...x.v},wt:{...DG.wt,...x.wt},hid:{...x.hid},ord:(x.ord&&x.ord.includes("wq"))?[...x.ord.filter(k=>DG.ord.includes(k)),...DG.ord.filter(k=>!x.ord.includes(k))]:DG.ord.slice()};if(goals.hid.fq&&!goals.hid.rings)goals.hid.fq=false;goals.hid.rings=true}
   setTh(goals.th);
@@ -558,17 +558,11 @@ function vWeight(){
 const UN={g:"الغرام",m:"الملي",p:"الحبة"},UPR={g:"100 غ",m:"100 مل",p:"حبة"},UQ={g:[50,100,150,200],m:[5,10,15,30],p:[1,2,3,4]};
 const INB=["rice|رز أبيض مطبوخ|بسمتي، مثل الوليمة وأبو كاس|g|130|2.7|28.2|0.3",
 "riceraw|رز أبيض نيء|الوزن قبل الطبخ|g|365|7.1|80|0.7",
-"ricebr|رز بني مطبوخ||g|123|2.7|25.6|1",
 "chbr|صدر دجاج مطبوخ|مشوي أو مسلوق، بدون جلد|g|165|31|0|3.6",
 "chraw|صدر دجاج نيء|الوزن قبل الطبخ|g|120|22.5|0|2.6",
 "chth|فخذ دجاج مطبوخ|بدون جلد وعظم|g|179|24.8|0|8.2",
 "chsk|دجاج مشوي بالجلد|بدون عظم|g|239|27.3|0|13.6",
 "fish|سمك فيليه أبيض مطبوخ|بلطي وما يشبهه، بدون قلي|g|128|26.2|0|2.7",
-"fishraw|سمك فيليه أبيض نيء|بلطي، الوزن قبل الطبخ|g|96|20.1|0|1.7",
-"hamour|سمك هامور مطبوخ|بدون قلي|g|118|24.8|0|1.3",
-"salmon|سلمون مطبوخ||g|206|22.1|0|12.4",
-"tuna|تونة معلبة بالماء|بعد التصفية|g|116|25.5|0|0.8",
-"shrimp|روبيان مطبوخ|بدون قلي|g|99|24|0.2|0.3",
 "beef|لحم مفروم مطبوخ|قليل الدهن 10%|g|217|26.1|0|11.8",
 "lamb|لحم غنم مطبوخ|بدون عظم|g|294|24.5|0|20.9",
 "egg|بيض مسلوق|حبة كبيرة|p|78|6.3|0.6|5.3",
@@ -586,16 +580,6 @@ const INB=["rice|رز أبيض مطبوخ|بسمتي، مثل الوليمة و�
 "pasta|مكرونة مطبوخة|باستا|g|158|5.8|30.9|0.9",
 "potato|بطاطس مسلوقة|بطاطا|g|87|1.9|20.1|0.1",
 "swpot|بطاطا حلوة مشوية||g|90|2|20.7|0.2",
-"milk|حليب كامل الدسم||m|63|3.2|4.9|3.4",
-"milklf|حليب قليل الدسم||m|43|3.5|5.1|1",
-"yog|زبادي كامل الدسم||g|61|3.5|4.7|3.3",
-"yoggr|زبادي يوناني خالي الدسم||g|59|10.2|3.6|0.4",
-"cheddar|جبن شيدر||g|403|22.9|3.4|33.3",
-"whey|بروتين واي|عدّلها من ملصق منتجك|g|400|80|8|6",
-"foul|فول مسلوق|بدون زيت|g|110|7.6|19.7|0.4",
-"lentil|عدس مطبوخ||g|116|9|20.1|0.4",
-"chick|حمص حب مسلوق||g|164|8.9|27.4|2.6",
-"hummus|حمص بالطحينة||g|166|7.9|14.3|9.6",
 "dates|تمر|بدون نوى|g|282|2.5|75|0.4",
 "banana|موز|بدون قشر|g|89|1.1|22.8|0.3",
 "apple|تفاح||g|52|0.3|13.8|0.2",
@@ -606,10 +590,8 @@ const INB=["rice|رز أبيض مطبوخ|بسمتي، مثل الوليمة و�
 "broc|بروكلي مطبوخ||g|35|2.4|7.2|0.4",
 "pb|زبدة فول سوداني||g|598|22.2|22.3|51.4",
 "almond|لوز||g|579|21.2|21.6|49.9",
-"tahini|طحينة||g|595|17|21.2|53.8",
-"honey|عسل||g|304|0.3|82.4|0",
-"sugar|سكر||g|387|0|100|0"].map(l=>{const[id,n,a,u,k,p,c,f]=l.split("|");return{id,n,a,u,k:+k,p:+p,c:+c,f:+f}});
-let ingC={};
+"honey|عسل||g|304|0.3|82.4|0"].map(l=>{const[id,n,a,u,k,p,c,f]=l.split("|");return{id,n,a,u,k:+k,p:+p,c:+c,f:+f}});
+let ingC={},ingH={}; /* ingH الجاهز الذي أخفاه المستخدم من قائمته */
 const r2=x=>Math.round(x*100)/100,ingB=id=>INB.find(x=>x.id==id),ingOf=id=>id?(ingC[id]?{a:(ingB(id)||{}).a||"",...ingC[id],id}:ingB(id)):undefined;
 const qTx=(u,q)=>u=="p"?(q==1?"حبة":q==2?"حبتان":q+(Number.isInteger(q)&&q>2&&q<11?" حبات":" حبة")):q+(u=="m"?" مل":" غ");
 const ingIt=(x,q)=>{const z=q/(x.u=="p"?1:100);return{n:`${x.n} (${qTx(x.u,q)})`,k:Math.round(x.k*z),p:r1(x.p*z),c:r1(x.c*z),f:r1(x.f*z),ii:x.id,iq:q}};
@@ -617,7 +599,9 @@ const itm=i=>({n:i.n,p:+i.p||0,c:+i.c||0,f:+i.f||0,k:+i.k||0,...(i.ii&&+i.iq>0?{
 /* الأكثر استخداماً أولاً، ثم ما أضافه المستخدم، ثم الجاهز. ls آخر كمية */
 function ingL(q){const U0={};Object.keys(foods).filter(d=>d<=T0()).sort().reverse().slice(0,60).forEach(d=>((foods[d]||{}).items||[]).slice().reverse().forEach(i=>{if(i.ii)(U0[i.ii]=U0[i.ii]||{n:0,ls:i.iq}).n++}));
   const w=nrm(q||"").split(/\s+/).filter(Boolean);
-  return Object.keys(ingC).filter(id=>!ingB(id)).concat(INB.map(x=>x.id)).map(id=>({...ingOf(id),us:(U0[id]||{}).n||0,ls:(U0[id]||{}).ls||0})).filter(x=>{const t=nrm(x.n+" "+(x.a||""));return w.every(y=>t.includes(y))}).sort((a,b)=>b.us-a.us)}
+  return Object.keys(ingC).filter(id=>!ingB(id)).concat(INB.map(x=>x.id).filter(id=>!ingH[id])).map(id=>({...ingOf(id),us:(U0[id]||{}).n||0,ls:(U0[id]||{}).ls||0})).filter(x=>{const t=nrm(x.n+" "+(x.a||""));return w.every(y=>t.includes(y))}).sort((a,b)=>b.us-a.us)}
+const hidL=()=>INB.filter(x=>ingH[x.id]).map(x=>ingOf(x.id));
+const setHid=(id,on)=>{const o=ingH[id];putKey(ingH,id,on?1:undefined);return setDoc(uref("settings/ingr"),{h:{[id]:on?1:deleteField()}},{merge:true}).catch(e=>{putKey(ingH,id,o);throw e})};
 const macH=x=>`<b>${Math.round(x.k)}</b> سعرة · ب ${r1(x.p)} · ك ${r1(x.c)} · د ${r1(x.f)}`;
 const ingRow=x=>`<div class="qf" data-ig="${esc(x.id)}" role="button" style="cursor:pointer"><div><b>${esc(x.n)}</b><span class="mu">${x.a?esc(x.a)+" · ":""}${r1(x.k)} سعرة لكل ${UPR[x.u]}</span></div><span class="mu" style="font-size:20px;padding:0 8px">‹</span></div>`;
 
@@ -1262,7 +1246,8 @@ function openAdd(){fseq++;fto="";
   o.className="dlg bs";o.style.zIndex=45;if($("#tst"))$("#tst").remove();pop(o);
   const close=()=>o.remove(),add=items=>{st.ad.push(addF(items,slot(),x=>{st.ad=st.ad.filter(y=>y!=x);if(o.isConnected)R2()}));st.o=-1};
   const foot=()=>{const a=st.ad.flat();return a.length&&(st.v=="l"||st.v=="g")?`<div style="position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--cd);padding:10px 0 calc(6px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><b style="color:var(--gr)">✓ أُضيف ${a.length==1?"صنف":a.length==2?"صنفان":a.length+(a.length<11?" أصناف":" صنفاً")}</b><div class="mu">${Math.round(fsum(a).k)} سعرة</div></div><a class="lk" data-oa2="un" style="margin:0;padding:12px 6px">تراجع</a><button class="btn" data-oa2="x" style="width:auto;margin:0;padding:13px 26px">تم</button></div>`:""};
-  const gls=()=>{const a=ingL(st.s);return `${a.map(ingRow).join("")||'<div class="mu" style="padding:14px 0">لا يوجد مكوّن بهذا الاسم. أضفه مرة واحدة ويبقى عندك.</div>'}<button class="btn" data-oa2="gn" style="background:var(--s2)">+ مكوّن جديد${st.s.trim()?" «"+esc(st.s.trim())+"»":""}</button>`};
+  const gls=()=>{const a=ingL(st.s);return `${a.map(ingRow).join("")||'<div class="mu" style="padding:14px 0">لا يوجد مكوّن بهذا الاسم. أضفه مرة واحدة ويبقى عندك.</div>'}<button class="btn" data-oa2="gn" style="background:var(--s2)">+ مكوّن جديد${st.s.trim()?" «"+esc(st.s.trim())+"»":""}</button>${hidL().length?`<a class="lk" data-oa2="hl" style="display:block;margin-top:6px;padding:12px 0;text-align:center">المكوّنات المخفية (${hidL().length})</a>`:""}`};
+  const hide=(id,on)=>setHid(id,on).catch(()=>{if(o.isConnected&&(st.v=="g"||st.v=="h"))R2();warn()});
   const calc=()=>{const t=ingIt(ingOf(st.g),+st.q>0?+st.q:0);return `<div class="st">${[[t.k,"سعرة"],[t.p,"بروتين"],[t.c,"كارب"],[t.f,"دهون"]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>`};
   const lst=()=>{const q=st.s.trim().toLowerCase();L=sugF(slot()).filter(x=>!q||x.n.toLowerCase().includes(q)||(x.id&&x.items.some(i=>i.n.toLowerCase().includes(q)))).slice(0,40);
     return `${L.map((x,i)=>fRow(x,i,1)+(st.o==i?`<div class="chips" style="flex-wrap:wrap;overflow:visible;margin:8px 0;padding:0">${[["0.5","½"],["1.5","1½"],["2","2"],["3","3"]].map(([v,l])=>`<a class="chip" data-oq="${v}" role="button">${l}</a>`).join("")}<input data-oc="1" type="number" step="0.25" inputmode="decimal" placeholder="رقم آخر" style="width:92px;padding:9px"><a class="chip" data-oa2="oc" role="button">إضافة</a><a class="lk" data-oa2="ed" style="margin:0;padding:9px 4px">تعديل الأرقام قبل الإضافة</a></div>`:"")).join("")||`<div class="mu" style="padding:14px 0">${q?"لا يوجد في وجباتك السابقة":"لا توجد أطعمة سابقة بعد"}</div>`}${q?(a=>a.length?`<div class="mu" style="margin-top:14px">مكوّنات بالكمية</div>${a.map(ingRow).join("")}`:"")(ingL(st.s).slice(0,6)):""}<button class="btn" data-oa2="nw" style="background:var(--s2)">+ طعام جديد${q?" «"+esc(st.s.trim())+"»":""}</button><a class="lk" data-oa2="mg" style="display:block;margin-top:8px">⚙ إدارة وجباتي</a>`};
@@ -1272,7 +1257,8 @@ function openAdd(){fseq++;fto="";
     if(st.v=="q"){const x=ingOf(st.g),ls=(ingL().find(y=>y.id==st.g)||{}).ls;
       o.innerHTML=`<div class="dbox">${hd(esc(x.n))}<div class="mu" style="margin-bottom:10px">لكل ${UPR[x.u]}: ${macH(x)}</div>${slots(slot())}<label>الكمية ب${UN[x.u]}</label><input data-oqn="1" type="number" step="any" inputmode="decimal" value="${esc(st.q)}" placeholder="${x.u=="p"?"مثال: 3":x.u=="m"?"مثال: 10":"مثال: 75"}" style="font-size:22px;font-weight:700">
         <div class="chips" style="flex-wrap:wrap;overflow:visible;margin:10px 0 14px;padding:0">${ls&&!UQ[x.u].includes(ls)?`<a class="chip" data-qv="${ls}" role="button">آخر مرة ${qTx(x.u,ls)}</a>`:""}${UQ[x.u].map(v=>`<a class="chip" data-qv="${v}" role="button">${qTx(x.u,v)}</a>`).join("")}</div>${x.u=="m"?'<div class="mu" style="margin:-6px 0 12px">ملعقة صغيرة 5 مل، وكبيرة 15 مل</div>':""}
-        <div id="fc">${calc()}</div><button class="btn" data-oa2="qa">إضافة إلى ${slot()}</button><a class="lk" data-oa2="ge" style="margin-top:6px;padding:10px 0">تعديل قيم المكوّن</a></div>`;return}
+        <div id="fc">${calc()}</div><button class="btn" data-oa2="qa">إضافة إلى ${slot()}</button><a class="lk" data-oa2="ge" style="margin-top:6px;padding:10px 0">تعديل قيم المكوّن</a>${ingB(st.g)&&!ingH[st.g]?`<a class="lk" data-oa2="hi" style="margin:6px 0 0;margin-inline-start:22px;padding:10px 0;color:var(--mu)">إخفاء من القائمة</a>`:""}</div>`;return}
+    if(st.v=="h"){o.innerHTML=`<div class="dbox">${hd("المكوّنات المخفية")}${hidL().map(x=>`<div class="qf"><div style="cursor:default"><b>${esc(x.n)}</b><span class="mu">${r1(x.k)} سعرة لكل ${UPR[x.u]}</span></div><button class="btn s" data-hs="${esc(x.id)}" style="padding:12px 18px">إظهار</button></div>`).join("")||'<div class="mu" style="padding:14px 0">لا توجد مكوّنات مخفية</div>'}</div>`;return}
     if(st.v=="e"){const e=st.e;
       o.innerHTML=`<div class="dbox">${hd(e.id?"تعديل المكوّن":"مكوّن جديد")}<label>الاسم</label><input data-oe="n" value="${esc(e.n)}" placeholder="مثال: جبنة قليلة الدسم"><label>القيم المكتوبة لكل</label><div class="slt">${Object.keys(UPR).map(u=>`<a class="chip ${e.u==u?"on":""}" data-ou="${u}" role="button">${UPR[u]}</a>`).join("")}</div>
         <div class="row">${[["k","سعرات"],["p","بروتين"]].map(([k,l])=>`<div><label>${l}</label><input data-oe="${k}" type="number" step="any" inputmode="decimal" value="${esc(e[k])}"></div>`).join("")}</div><div class="row">${[["c","كارب"],["f","دهون"]].map(([k,l])=>`<div><label>${l}</label><input data-oe="${k}" type="number" step="any" inputmode="decimal" value="${esc(e[k])}"></div>`).join("")}</div>
@@ -1288,8 +1274,9 @@ function openAdd(){fseq++;fto="";
     const p=v("p"),c=v("c"),f=v("f"),k=v("k")||Math.round(4*p+4*c+9*f);if(!(k>0)){alert("اكتب السعرات أو البروتين والكارب والدهون");return}
     if(e.u!="p"&&(p+c+f>101||k>905)){alert("القيم أكبر من الممكن لكل "+UPR[e.u]+". تأكد من الأرقام.");return}
     const id=e.id||rid("i"),x={n,u:e.u,k,p,c,f},old=ingC[id];ingC[id]=x;st.s="";opQ(id);setDoc(uref("settings/ingr"),{m:{[id]:x}},{merge:true}).catch(()=>{putKey(ingC,id,old);if(o.isConnected&&st.g==id){st.v="g";R2()}warn()})};
-  o.onclick=async e=>{if(e.target==o){close();return}const g=q=>e.target.closest(q),ig=g("[data-ig]"),ot=g("[data-ot]"),qv=g("[data-qv]"),ou=g("[data-ou]"),sl=g("[data-sl]"),oq=g("[data-oq]"),fa=g("[data-fa]"),fq=g("[data-fq]"),t=g("[data-oa2]");
+  o.onclick=async e=>{if(e.target==o){close();return}const g=q=>e.target.closest(q),ig=g("[data-ig]"),ot=g("[data-ot]"),qv=g("[data-qv]"),ou=g("[data-ou]"),hs=g("[data-hs]"),sl=g("[data-sl]"),oq=g("[data-oq]"),fa=g("[data-fa]"),fq=g("[data-fq]"),t=g("[data-oa2]");
     if(sl){fsl=sl.dataset.sl;st.o=-1;reF();R2()}
+    else if(hs){hide(hs.dataset.hs,false);if(!hidL().length)st.v="g";R2()}
     else if(ig)opQ(ig.dataset.ig);
     else if(ot){st.v=ot.dataset.ot;st.o=-1;R2();top0()}
     else if(qv){st.q=qv.dataset.qv;o.querySelector("[data-oqn]").value=st.q;o.querySelector("#fc").innerHTML=calc()}
@@ -1298,8 +1285,10 @@ function openAdd(){fseq++;fto="";
     else if(fa){const x=L[+fa.dataset.fa];if(x){add(x.items);if(st.s){st.s=""}R2()}}
     else if(fq){const i=+fq.dataset.fq,z=L[i].items;if(z.length==1&&ingOf(z[0].ii)){opQ(z[0].ii,z[0].iq);return}st.o=st.o==i?-1:i;R2()}
     else if(t){const a=t.dataset.oa2;
-      if(a=="gb"){if(st.v=="e"&&st.e.id)opQ(st.e.id,st.q);else{st.v=st.bk;R2()}}
+      if(a=="gb"){if(st.v=="h"){st.v="g";R2()}else if(st.v=="e"&&st.e.id)opQ(st.e.id,st.q);else{st.v=st.bk;R2()}}
       else if(a=="gn"){st.bk="g";st.e={id:"",n:st.s.trim(),u:"g",k:"",p:"",c:"",f:""};st.v="e";R2();top0()}
+      else if(a=="hi"){hide(st.g,true);st.v="g";st.s="";R2();top0()}
+      else if(a=="hl"){st.v="h";R2();top0()}
       else if(a=="ge"){st.e={...ingOf(st.g)};st.v="e";R2();top0()}
       else if(a=="es")svI();
       else if(a=="ex"){const id=st.e.id,b=ingB(id);if(!await ask(b?`الرجوع للقيم الأصلية لـ «${b.n}»؟ قيمك الحالية تنتقل إلى سجل المحذوف.`:`حذف مكوّن «${ingC[id].n}»؟ ينتقل إلى سجل المحذوف، ويمكنك استرجاعه منه.`,b?"رجوع":"حذف"))return;if(!ingC[id])return;const w=delI(id);st.v="g";st.s="";R2();if(!await w&&o.isConnected&&st.v=="g")RL()}

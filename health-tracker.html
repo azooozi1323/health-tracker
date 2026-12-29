@@ -39,7 +39,7 @@ input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--b
 .li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:14px}
 .mu{color:var(--mu);font-size:12px}
 .warn{background:var(--wnb);color:var(--am);border-radius:12px;padding:10px;font-size:12px;font-weight:600;margin-bottom:10px}
-.st{display:flex;text-align:center}.st>div{flex:1}.st b{display:block;font-size:19px}.st span{font-size:11px;color:var(--mu)}
+.st{display:flex;text-align:center}.st>div{flex:1}.st b{display:block;font-size:19px}.st span{font-size:11px;color:var(--mu)}.stg{margin-top:3px}.stg .up{color:var(--gr)}.stg .dn{color:var(--rd)}
 .tag{padding:3px 8px;border-radius:10px;font-size:12px;font-weight:700}
 .up{background:var(--upb);color:var(--gr)}.dn{background:var(--dnb);color:var(--rd)}.eq{background:var(--s2);color:var(--mu)}
 .bar{height:7px;border-radius:5px;background:var(--bd)}.bar i{display:block;height:7px;border-radius:5px}
@@ -151,7 +151,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where,writeBatch,deleteField} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const VER="3.9.5"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
+const VER="3.9.6"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -210,7 +210,7 @@ const NAME={home:"الرئيسية",weight:"الوزن",food:"الأكل",train:
 const SUBP=["log","day","lib","cardio","wsum","ai","wtrash","backup"];let mbk="";
 function shell(body){
   const ks=["home","weight","train","food","meas","report","friends","admin","more"],pg=page=="wtrash"?trb:page,sel=mbk&&SUBP.includes(pg)?mbk:"";
-  const nav=ks.map(k=>`<a class="${(sel||{meals:"food",set:"admin",pedit:"train",cpick:"train",plans:"train",lib:"train",wk:"train",cw:"train",tset:"train",hist:"train",cardio:"train",wsum:"home",ai:"home",log:"more",day:"more",rev:"weight",revp:"weight",fr:"friends"}[pg]||pg)==k?"on":""}" data-p="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${k=="admin"&&!ADM?"الإعدادات":NAME[k]}</a>`).join("");
+  const nav=ks.map(k=>`<a class="${(sel||{meals:"food",set:"admin",pedit:"train",prog:"train",cpick:"train",plans:"train",lib:"train",wk:"train",cw:"train",tset:"train",hist:"train",cardio:"train",wsum:"home",ai:"home",log:"more",day:"more",rev:"weight",revp:"weight",fr:"friends"}[pg]||pg)==k?"on":""}" data-p="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${k=="admin"&&!ADM?"الإعدادات":NAME[k]}</a>`).join("");
   R.innerHTML=`<div class="app"><nav>${nav}<a style="margin-top:20px;font-size:10px;font-weight:600;opacity:.6;cursor:default">نسخة ${VER}</a><a id="out" style="margin-top:4px">خروج</a></nav><main><div class="logo">ABU <b>HAKEEM</b></div>${body}</main></div>`;
   document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>{if(a.dataset.p=="lib")pick=null;if(a.dataset.p=="train")tmode=null;if(a.dataset.p=="plans")pcat=null;go(a.dataset.p=="admin"&&!ADM?"set":a.dataset.p)});
   $("#out").onclick=logout;document.querySelectorAll("[data-tr]").forEach(a=>a.onclick=openTr);document.querySelectorAll("[data-av]").forEach(a=>a.onclick=()=>a.dataset.av=="1"?openRev():openRevP(a.dataset.av));document.querySelectorAll("[data-po]").forEach(a=>a.onclick=openPost);document.querySelectorAll("main [data-ef]").forEach(a=>a.onclick=()=>openEff(a.dataset.ef));document.querySelectorAll("[data-ac]").forEach(a=>a.onclick=()=>{const k=a.dataset.ac;FO[k]=!FO[k];a.parentNode.classList.toggle("op",FO[k]);a.setAttribute("aria-expanded",FO[k]);try{localStorage.setItem("ht_fold",JSON.stringify(FO))}catch(e){}});enh();bindMeals();
@@ -354,11 +354,11 @@ function homeRe(){if(page!="home")return;const q=$("#qw");if(q&&document.activeE
   const v=q?q.value:"";draw();const n=$("#qw");if(n&&v)n.value=v}
 async function go(p){
   if(bkUrl){URL.revokeObjectURL(bkUrl);bkUrl=""}inf=null;fseq++;fto="";if(!SUBP.includes(p))mbk="";fsl="";qed=false;if($("#tst"))$("#tst").remove();if(p=="weight"){wtd="";wrn=10;wed=false}if(p=="meas"){mdt=T0();mrn=10}try{if(p=="home"){const d=T0();if(foods[d]){date=d;food=foods[d]}else if(!await loadFood(d))return;if(Date.now()-flt>6e4){flt=Date.now();loadFriends().then(homeRe)}}if(p=="friends"){await loadFriends()}if(p=="admin")await loadMembers();
-    if(["train","plans","pedit","wk","hist","cw"].includes(p))await loadLogs()}catch(e){alert("تعذر التحميل، تأكد من الاتصال");return}
+    if(["train","plans","pedit","wk","hist","cw","prog"].includes(p))await loadLogs()}catch(e){alert("تعذر التحميل، تأكد من الاتصال");return}
   page=p;document.body.classList.add("an");clearTimeout(window._an);window._an=setTimeout(()=>document.body.classList.remove("an"),2000);draw();scrollTo(0,0);
-  if((p=="lib"||p=="wk")&&!LIB){await loadLib();if(page==p)draw()}}
+  if(["lib","wk","prog","hist"].includes(p)&&!LIB){await loadLib();if(page==p)draw()}}
 async function loadMembers(){members=[];(await getDocs(collection(db,"allowed"))).forEach(d=>members.push({e:d.id,...d.data()}))}
-function draw(){const y=window.scrollY;({home:vHome,set:vSet,weight:vWeight,food:vFood,admin:vAdmin,train:vTrain,plans:vPlans,pedit:vPEdit,report:vReport,meals:vMeals,lib:vLib,wk:vWk,hist:vHist,meas:vMeas,cardio:vCardio,wsum:vWsum,friends:vFriends,fr:vFriend,ai:vAi,more:vMore,wtrash:vTrash,backup:vBackup,log:vLog,day:vDay,rev:vRev,revp:vRevP,tset:vTSet,cw:vCw,cpick:vCPick})[page]();window.scrollTo(0,y)}
+function draw(){const y=window.scrollY;({home:vHome,set:vSet,weight:vWeight,food:vFood,admin:vAdmin,train:vTrain,plans:vPlans,pedit:vPEdit,report:vReport,meals:vMeals,lib:vLib,wk:vWk,hist:vHist,prog:vProg,meas:vMeas,cardio:vCardio,wsum:vWsum,friends:vFriends,fr:vFriend,ai:vAi,more:vMore,wtrash:vTrash,backup:vBackup,log:vLog,day:vDay,rev:vRev,revp:vRevP,tset:vTSet,cw:vCw,cpick:vCPick})[page]();window.scrollTo(0,y)}
 
 function weeks(){const m={};for(const[k,v]of Object.entries(days))if(v.w>0){const s=rvS(k);(m[s]=m[s]||[]).push(v.w)}
   const t=T0();return Object.keys(m).sort().map(s=>({s,e:addD(s,6),n:m[s].length,a:m[s].reduce((x,y)=>x+y)/m[s].length,done:addD(s,6)<=t}))}
@@ -763,6 +763,23 @@ function tagHtml(id,L,P){const s=okSets(L.ex[id]);if(!s.length)return "";const c
 function sug(x,pv){const n=String(x.r).match(/\d+/g);if(!n||!pv||pv.sets.length<Math.max(1,+x.s||0))return null;const top=Math.max(...n.map(Number)),w=tw(pv);
   return w>0&&pv.sets.every(z=>z.r>=top)?{w,top}:null}
 
+/* تطور التمرين: آخر جلسة مقارنة بجلسة قبلها بـ30 يوماً، أو بأول جلسة إن لم توجد. إذا تساوى الوزن تُقارن التكرارات */
+function prgOf(id,S){S=S||sess(id);const c=S[S.length-1];if(!c)return null;const m=S.filter(x=>x.date<=addD(c.date,-30)).pop(),o=S.length>1?m||S[0]:null,w=o?tw(c)-tw(o):0;
+  return{S,c,o,m:!!m,d:o?(w||tr(c)-tr(o)):null,u:w?"كغ":"تكرار"}}
+const topT=s=>tw(s)>0?`${f1(tw(s))} كغ × ${tr(s)}`:`${tr(s)} تكرار`;
+const logIds=()=>[...new Set(Object.values(wlogs||{}).flatMap(l=>Object.keys(l.ex||{}).filter(id=>okSets(l.ex[id]).length)))];
+function progCard(){const A=logIds().map(id=>prgOf(id));if(!A.length)return "";const R=A.filter(x=>x.o&&x.c.date>=addD(T0(),-30)),n=R.filter(x=>x.d>0).length;
+  return `<div class="card ex" data-k="pg" role="button" style="padding:18px"><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:18px">تطورك</div><div class="mu" style="margin-top:3px">${R.length?(n?`تقدّمت في <b style="color:var(--gr)">${n}</b> من ${R.length} ${R.length<11&&R.length>2?"تمارين":"تمرين"}`:"أرقام كل تمرين وتغيّرها"):"أرقام كل تمرين وتغيّرها"}</div></div><span class="mu" style="font-size:20px">‹</span></div>`}
+let pgd="";
+function vProg(){const P=curP(),ids=logIds(),inP=new Set(P?P.days.flatMap(d=>d.ex.map(e=>e.id)):[]),out=ids.filter(id=>!inP.has(id));
+  const D=P&&P.days.find(d=>d.id==pgd);if(!D&&!(pgd=="x"&&P&&out.length))pgd="";
+  const L=(D?D.ex.map(e=>e.id):pgd=="x"?out:ids).map(id=>({id,p:prgOf(id)}));if(!D)L.sort((a,b)=>a.p.c.date<b.p.c.date?1:-1);
+  const ch=P&&ids.length?[["","الكل"],...P.days.map(d=>[d.id,d.name]),...(out.length?[["x","خارج الخطة"]]:[])]:[];
+  shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>تطورك</h1><div class="sub">آخر مرة مقارنة بما قبلها بشهر، أو بأول مرة سجّلت فيها</div>
+  ${ch.length?`<div class="chips">${ch.map(([k,n])=>`<a class="chip ${k==pgd?"on":""}" data-k="pd" data-v="${esc(k)}" role="button">${esc(n)}</a>`).join("")}</div>`:""}
+  ${L.length?`<div class="card" style="padding:4px 16px">${L.map(({id,p})=>`<div class="li" ${p?`data-k="hs" data-i="${esc(id)}" role="button" style="cursor:pointer"`:""}><div style="min-width:0"><b style="overflow-wrap:anywhere">${esc(nm(id))}</b><div class="mu">${p?`${topT(p.c)} · ${ago(dd(p.c.date,T0()))}`:"لم تسجّله بعد"}</div></div>${p?`<span style="flex:none;display:flex;align-items:center;gap:8px">${p.o?dtag(p.d,p.u):'<span class="tag eq">أول مرة</span>'}<span class="mu">‹</span></span>`:""}</div>`).join("")}</div>`:`<div class="card"><div class="mu">${ids.length?"لا توجد تمارين في هذا اليوم.":"سجّل أول تمرين، ويظهر تطورك هنا."}</div></div>`}`);
+  act({bk:()=>go("train"),pd:(s,t)=>{const x=t.parentNode.scrollLeft;pgd=s.v;draw();$(".chips").scrollLeft=x},hs:s=>{hid=s.i;hback="prog";go("hist")}})}
+
 /* ---------- صفحة التمارين ---------- */
 let tmode=null,pcat=null,cwd="",cpk=null;
 function vTrain(){
@@ -771,11 +788,11 @@ function vTrain(){
   if(!tmode&&RP&&RP.days.length){const x=tw0();
     shell(`<h1>التمارين</h1><div class="sub">${esc(RP.name)}</div>${startCard()}
     <div class="card"><div class="nv"><h2 style="margin:0">أيام الخطة</h2><a class="lk" data-k="ep" style="margin:0;font-size:14px;color:var(--act);padding:10px 0">تعديل</a></div>${RP.days.map(d=>`<div class="li" data-k="od" data-i="${d.id}" role="button" style="cursor:pointer"><div style="min-width:0"><b>${esc(d.name)}</b><div class="mu">${esc(dSub(d))}</div></div>${x.d==d?`<span class="tag up">${x.L?"اليوم":"دورك"}</span>`:'<span class="mu">‹</span>'}</div>`).join("")}</div>
-    ${opt("c","كارديو",CP?"الخطة الحالية: "+esc(CP.name):"بدون خطة")}
+    ${progCard()}${opt("c","كارديو",CP?"الخطة الحالية: "+esc(CP.name):"بدون خطة")}
     <div class="card acc">${acc("tt","الخطط والمكتبة","",[["pl","الخطط","ارسم خطتك وعدّلها"],["lb","مكتبة التمارين","ابحث وشاهد الشرح"],["st","إعدادات التمارين","الخطة الحالية ومدة الراحة"]].map(([k,t,u])=>`<div class="li" data-k="${k}" style="cursor:pointer"><div><b>${t}</b><div class="mu">${u}</div></div><span class="mu">‹</span></div>`).join(""))}</div>`);
-    act({g0:startToday,od:s=>{wday=s.i;wdate=T0();wp="";go("wk")},ep:()=>{editP=RP.id;go("pedit")},tm:s=>{tmode=s.v;draw()},st:()=>go("tset"),pl:()=>{pcat=null;go("plans")},lb:()=>{pick=null;go("lib")}});return}
-  if(!tmode){shell(`<h1>ابدأ التمارين</h1><div class="sub">اختر نوع التمرين</div>${opt("r","مقاومة",RP?"الخطة الحالية: "+esc(RP.name):"لا توجد خطة فعّالة")}${opt("c","كارديو",CP?"الخطة الحالية: "+esc(CP.name):"لا توجد خطة فعّالة")}<div class="mu" style="margin:18px 4px 6px">أدوات التمارين</div><div class="card" style="padding:4px 16px">${[["pl","الخطط","ارسم خطتك وعدّلها"],["lb","مكتبة التمارين","ابحث وشاهد الشرح"],["st","إعدادات التمارين","الخطة الحالية ومدة الراحة"]].map(([k,t,u])=>`<div class="li" data-k="${k}" style="cursor:pointer"><div><b>${t}</b><div class="mu">${u}</div></div><span class="mu">‹</span></div>`).join("")}</div>`);
-    act({tm:s=>{tmode=s.v;draw()},st:()=>go("tset"),pl:()=>{pcat=null;go("plans")},lb:()=>{pick=null;go("lib")}});return}
+    act({g0:startToday,pg:()=>{pgd="";go("prog")},od:s=>{wday=s.i;wdate=T0();wp="";go("wk")},ep:()=>{editP=RP.id;go("pedit")},tm:s=>{tmode=s.v;draw()},st:()=>go("tset"),pl:()=>{pcat=null;go("plans")},lb:()=>{pick=null;go("lib")}});return}
+  if(!tmode){shell(`<h1>ابدأ التمارين</h1><div class="sub">اختر نوع التمرين</div>${opt("r","مقاومة",RP?"الخطة الحالية: "+esc(RP.name):"لا توجد خطة فعّالة")}${opt("c","كارديو",CP?"الخطة الحالية: "+esc(CP.name):"لا توجد خطة فعّالة")}${progCard()}<div class="mu" style="margin:18px 4px 6px">أدوات التمارين</div><div class="card" style="padding:4px 16px">${[["pl","الخطط","ارسم خطتك وعدّلها"],["lb","مكتبة التمارين","ابحث وشاهد الشرح"],["st","إعدادات التمارين","الخطة الحالية ومدة الراحة"]].map(([k,t,u])=>`<div class="li" data-k="${k}" style="cursor:pointer"><div><b>${t}</b><div class="mu">${u}</div></div><span class="mu">‹</span></div>`).join("")}</div>`);
+    act({pg:()=>{pgd="";go("prog")},tm:s=>{tmode=s.v;draw()},st:()=>go("tset"),pl:()=>{pcat=null;go("plans")},lb:()=>{pick=null;go("lib")}});return}
   const isC=tmode=="c",P=isC?CP:RP,t0=isC?"الكارديو":"المقاومة";
   if(!P){shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>${t0}</h1><div class="card"><div class="mu" style="margin-bottom:8px">لا توجد خطة ${t0} فعّالة. ارسم خطة من «الخطط» ثم فعّلها من إعدادات التمارين.</div><div class="row"><button class="btn s" data-k="pl">الخطط</button><button class="btn s" data-k="st">الإعدادات</button></div></div>${isC?'<button class="btn" data-k="fr2">كارديو حر (بدون خطة)</button>':""}`);
     act({bk:()=>{tmode=null;draw()},pl:()=>{pcat=tmode;go("plans")},st:()=>go("tset"),fr2:()=>{cdate=T0();go("cardio")}});return}
@@ -1024,12 +1041,12 @@ function vWk(){
 
 /* ---------- سجل تمرين ---------- */
 function vHist(){
-  const S=sess(hid),mx=S.length?Math.max(...S.map(tw)):0,cut=addD(T0(),-30),old=S.filter(s=>s.date<=cut).pop()||S[0],bs=old?tw(old):0;
-  const pts=S.slice(-20).map(tw);let svg="";
-  if(pts.length>1){const mn=Math.min(...pts)-1,mm=Math.max(...pts)+1;svg=`<div class="card"><svg viewBox="0 0 300 80" width="100%"><polyline fill="none" stroke="var(--act)" stroke-width="2.5" points="${pts.map((x,i)=>(8+i*(284/(pts.length-1))).toFixed(1)+","+(72-(x-mn)/(mm-mn)*64).toFixed(1)).join(" ")}"/></svg></div>`}
+  const S=sess(hid),g=prgOf(hid,S),mx=S.length?Math.max(...S.map(tw)):0,V=mx>0?tw:tr,un=mx>0?"كغ":"تكرار",best=S.length?Math.max(...S.map(V)):0;
+  const Q=S.slice(-20),pts=Q.map(V);let svg="";
+  if(pts.length>1){const mn=Math.min(...pts)-1,mm=Math.max(...pts)+1;svg=`<div class="card"><div class="mu" style="margin-bottom:6px">${mx>0?"أعلى وزن":"أكثر تكرارات"} في كل جلسة${S.length>20?" · آخر 20 جلسة":""}</div><svg viewBox="0 0 300 80" width="100%"><polyline fill="none" stroke="var(--act)" stroke-width="2.5" points="${pts.map((x,i)=>(8+i*(284/(pts.length-1))).toFixed(1)+","+(72-(x-mn)/(mm-mn)*64).toFixed(1)).join(" ")}"/></svg><div class="mu" style="display:flex;justify-content:space-between;direction:ltr"><span dir="rtl">${fmt(Q[0].date)}: ${f1(pts[0])} ${un}</span><span dir="rtl">${fmt(Q[Q.length-1].date)}: ${f1(pts[pts.length-1])} ${un}</span></div></div>`}
   shell(`<a class="lk" data-k="bk">→ رجوع</a><div class="nv"><h1>${esc(nm(hid))}</h1><a class="lk" data-k="rn">تعديل الاسم</a></div>
   ${nm(hid)!=onm(hid)?`<div class="mu" style="margin-bottom:10px">الاسم الأصلي: ${esc(onm(hid))}</div>`:""}
-  ${S.length?`<div class="card"><div class="st"><div><span>أعلى وزن</span><b style="color:var(--act)">${f1(mx)} كغ</b></div><div><span>${old&&old.date<=cut?"قبل 30 يوم":"أول جلسة"}</span><b>${f1(bs)} كغ</b></div><div><span>التغير</span><b style="color:${mx>=bs?"var(--gr)":"var(--rd)"}">${mx>=bs?"+":"−"}${f1(Math.abs(mx-bs))}</b></div></div></div>${svg}`:'<div class="card"><div class="mu">لا توجد جلسات مسجلة لهذا التمرين بعد.</div></div>'}
+  ${S.length?`<div class="card"><div class="st"><div><span>آخر مرة</span><b>${f1(V(g.c))} ${un}</b></div><div><span>${mx>0?"أعلى وزن":"أكثر تكرارات"}</span><b style="color:var(--act)">${f1(best)} ${un}</b></div><div><span>${g.m?"خلال شهر":"منذ أول مرة"}</span>${g.o?`<div class="stg">${dtag(g.d,g.u)}</div>`:"<b>—</b>"}</div></div></div>${svg}`:'<div class="card"><div class="mu">لا توجد جلسات مسجلة لهذا التمرين بعد.</div></div>'}
   ${S.length?'<div class="mu" style="margin-bottom:8px">اضغط على أي جلسة لتعديلها</div>':""}${S.slice().reverse().map(s=>`<div class="card" data-k="eh" data-i="${s.k}" style="cursor:pointer"><div class="nv" style="font-size:12px;color:var(--mu)"><span>${fmt(s.date)}</span><span>${s.rpe?"الشدة "+s.rpe+"/10":""}</span></div><div style="font-weight:700;margin-top:4px;font-size:14px">${s.sets.map(x=>f1(x.w)+"×"+x.r).join(" · ")}</div>${s.note?`<div class="note">${esc(s.note)}</div>`:""}</div>`).join("")}`);
   act({bk:()=>go(hback),rn:()=>renameEx(hid),eh:s=>{const l=wlogs[s.i];if(!l)return;const p=plans.find(x=>x.id==l.plan);if(!p||!p.days.some(x=>x.id==l.day)){alert("خطة هذا التمرين محذوفة أو تغيّرت");return}wp=l.plan;wday=l.day;wdate=l.date;go("wk")}});
 }

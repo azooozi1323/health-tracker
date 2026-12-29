@@ -136,7 +136,7 @@ body.an .rvl>*{animation:rvi .45s ease-out backwards}body.an .rvl>*:nth-child(2)
 #tst{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:14px;right:14px;max-width:440px;margin:0 auto;z-index:48;display:flex;align-items:center;gap:10px;background:var(--s2);border:1px solid var(--act);border-radius:16px;padding:6px 16px;font-size:14px;font-weight:600}#tst span{flex:1;min-width:0;overflow-wrap:anywhere}#tst a{color:var(--act);padding:12px 6px;cursor:pointer}
 .efg{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.efg a{height:46px;line-height:46px;border-radius:13px;text-align:center;font-size:18px;font-weight:700;background:var(--in2);border:1px solid var(--bd);cursor:pointer}.efg a.on{background:var(--act);color:var(--dk);border-color:var(--act)}
 .tmr #tm{min-height:56px;display:flex;align-items:center;justify-content:center}.tmr #tm>div{flex:1}.tmr{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:5}.exc{scroll-margin-top:130px}
-@media (max-width:350px){.exc{padding:14px 10px}.sr{gap:3px}.sr .n{width:14px;flex:none}.sr .w{width:52px}.ck{width:40px}.sr input{font-size:16px}.tmr .mu{display:none}}
+@media (max-width:350px){.exc{padding:14px 10px}.sr{gap:3px}.sr .n{width:14px;flex:none}.sr .w{width:52px}.ck{width:40px}.sr input{font-size:16px}.tmr #tm>div{gap:6px!important}.tmr svg{width:46px;height:46px}.tmr b{font-size:14px!important}.tmr .btn.s{padding:9px 7px;font-size:12px}}
 @media print{#tst{display:none}}
 #net{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:536px;margin:0 auto;z-index:70;pointer-events:none;background:var(--dnb);color:var(--rd);border:1px solid var(--rd);border-radius:14px;padding:12px;font-size:13px;font-weight:600;line-height:1.6;text-align:center}#net.ok{background:var(--upb);color:var(--gr);border-color:var(--gr)}
 </style></head><body>
@@ -147,7 +147,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where,writeBatch,deleteField} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const VER="3.9.1"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
+const VER="3.9.2"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -750,9 +750,9 @@ function vTrain(){
     shell(`<h1>التمارين</h1><div class="sub">${esc(RP.name)}</div>${startCard()}
     <div class="card"><div class="nv"><h2 style="margin:0">أيام الخطة</h2><a class="lk" data-k="ep" style="margin:0;font-size:14px;color:var(--act);padding:10px 0">تعديل</a></div>${RP.days.map(d=>`<div class="li" data-k="od" data-i="${d.id}" role="button" style="cursor:pointer"><div style="min-width:0"><b>${esc(d.name)}</b><div class="mu">${esc(dSub(d))}</div></div>${x.d==d?`<span class="tag up">${x.L?"اليوم":"دورك"}</span>`:'<span class="mu">‹</span>'}</div>`).join("")}</div>
     ${opt("c","كارديو",CP?"الخطة الحالية: "+esc(CP.name):"بدون خطة")}
-    <div class="card acc">${acc("tt","الخطط والمكتبة","",[["pl","الخطط","ارسم خطتك وعدّلها"],["lb","مكتبة التمارين","ابحث وشاهد الشرح"],["st","إعدادات التمارين","تفعيل الخطة الحالية"]].map(([k,t,u])=>`<div class="li" data-k="${k}" style="cursor:pointer"><div><b>${t}</b><div class="mu">${u}</div></div><span class="mu">‹</span></div>`).join(""))}</div>`);
+    <div class="card acc">${acc("tt","الخطط والمكتبة","",[["pl","الخطط","ارسم خطتك وعدّلها"],["lb","مكتبة التمارين","ابحث وشاهد الشرح"],["st","إعدادات التمارين","الخطة الحالية ومدة الراحة"]].map(([k,t,u])=>`<div class="li" data-k="${k}" style="cursor:pointer"><div><b>${t}</b><div class="mu">${u}</div></div><span class="mu">‹</span></div>`).join(""))}</div>`);
     act({g0:startToday,od:s=>{wday=s.i;wdate=T0();wp="";go("wk")},ep:()=>{editP=RP.id;go("pedit")},tm:s=>{tmode=s.v;draw()},st:()=>go("tset"),pl:()=>{pcat=null;go("plans")},lb:()=>{pick=null;go("lib")}});return}
-  if(!tmode){shell(`<h1>ابدأ التمارين</h1><div class="sub">اختر نوع التمرين</div>${opt("r","مقاومة",RP?"الخطة الحالية: "+esc(RP.name):"لا توجد خطة فعّالة")}${opt("c","كارديو",CP?"الخطة الحالية: "+esc(CP.name):"لا توجد خطة فعّالة")}<div class="mu" style="margin:18px 4px 6px">أدوات التمارين</div><div class="card" style="padding:4px 16px">${[["pl","الخطط","ارسم خطتك وعدّلها"],["lb","مكتبة التمارين","ابحث وشاهد الشرح"],["st","إعدادات التمارين","تفعيل الخطة الحالية"]].map(([k,t,u])=>`<div class="li" data-k="${k}" style="cursor:pointer"><div><b>${t}</b><div class="mu">${u}</div></div><span class="mu">‹</span></div>`).join("")}</div>`);
+  if(!tmode){shell(`<h1>ابدأ التمارين</h1><div class="sub">اختر نوع التمرين</div>${opt("r","مقاومة",RP?"الخطة الحالية: "+esc(RP.name):"لا توجد خطة فعّالة")}${opt("c","كارديو",CP?"الخطة الحالية: "+esc(CP.name):"لا توجد خطة فعّالة")}<div class="mu" style="margin:18px 4px 6px">أدوات التمارين</div><div class="card" style="padding:4px 16px">${[["pl","الخطط","ارسم خطتك وعدّلها"],["lb","مكتبة التمارين","ابحث وشاهد الشرح"],["st","إعدادات التمارين","الخطة الحالية ومدة الراحة"]].map(([k,t,u])=>`<div class="li" data-k="${k}" style="cursor:pointer"><div><b>${t}</b><div class="mu">${u}</div></div><span class="mu">‹</span></div>`).join("")}</div>`);
     act({tm:s=>{tmode=s.v;draw()},st:()=>go("tset"),pl:()=>{pcat=null;go("plans")},lb:()=>{pick=null;go("lib")}});return}
   const isC=tmode=="c",P=isC?CP:RP,t0=isC?"الكارديو":"المقاومة";
   if(!P){shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>${t0}</h1><div class="card"><div class="mu" style="margin-bottom:8px">لا توجد خطة ${t0} فعّالة. ارسم خطة من «الخطط» ثم فعّلها من إعدادات التمارين.</div><div class="row"><button class="btn s" data-k="pl">الخطط</button><button class="btn s" data-k="st">الإعدادات</button></div></div>${isC?'<button class="btn" data-k="fr2">كارديو حر (بدون خطة)</button>':""}`);
@@ -766,8 +766,12 @@ function vTrain(){
 }
 function vTSet(){
   const blk=(t,L,cur,k)=>`<div class="card"><h2>${t}</h2>${L.map(p=>`<div class="li"><div><b>${esc(p.name)}</b><div class="mu">${p.days.length} أيام</div></div>${p.id==cur?'<span class="tag up">الفعّالة</span>':`<button class="btn s" data-k="ac" data-v="${k}" data-i="${p.id}">تفعيل</button>`}</div>`).join("")||'<div class="mu">لا توجد خطط. ارسمها من صفحة الخطط.</div>'}</div>`;
-  shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>إعدادات التمارين</h1><div class="sub">اختر الخطة الحالية، وغيّرها متى شئت</div>${blk("خطط المقاومة",plans.filter(p=>p.kind!="c"),curPlan,"r")}${blk("خطط الكارديو",plans.filter(p=>p.kind=="c"),curCard,"c")}`);
-  act({bk:()=>go("train"),ac:async s=>{const p=plans.find(x=>x.id==s.i),r=s.v=="r";if(!await ask("تفعيل «"+p.name+"» كخطة "+(r?"المقاومة":"الكارديو")+" الحالية؟ (هذا التفعيل خاص بخطط "+(r?"المقاومة":"الكارديو")+" فقط)","تفعيل",true))return;if(r)curPlan=s.i;else curCard=s.i;await saveCfg();draw()}});
+  shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>إعدادات التمارين</h1><div class="sub">مدة الراحة والخطة الحالية</div>
+  <div class="card"><h2>الراحة بين المجموعات</h2><div class="mu">مدة واحدة لكل التمارين، وتبقى كما هي حتى تغيّرها</div>
+    <div class="nv" style="margin:14px 0"><button class="btn s" data-k="rt" data-v="-15" aria-label="أقل 15 ثانية" style="min-width:64px;padding:13px;font-size:18px" ${rsV()<=15?"disabled":""}>−</button><div style="text-align:center"><b style="font-size:28px;color:var(--act)">${rsV()}</b><div class="mu">ثانية</div></div><button class="btn s" data-k="rt" data-v="15" aria-label="أكثر 15 ثانية" style="min-width:64px;padding:13px;font-size:18px" ${rsV()>=600?"disabled":""}>+</button></div>
+    <div class="nv" style="border-top:1px solid var(--bd2);padding-top:12px"><div><b>صوت عند انتهاء الراحة</b><div class="mu">لا يُسمع إذا كان الجوال صامتاً أو مقفلاً</div></div><button class="btn s ${goals.rq?"":"on"}" data-k="rq" style="min-width:64px">${goals.rq?"متوقف":"يعمل"}</button></div></div>
+  ${blk("خطط المقاومة",plans.filter(p=>p.kind!="c"),curPlan,"r")}${blk("خطط الكارديو",plans.filter(p=>p.kind=="c"),curCard,"c")}`);
+  act({bk:()=>go("train"),rt:s=>{goals.rs=Math.max(15,Math.min(600,rsV()+ +s.v));saveG();draw()},rq:()=>{goals.rq=goals.rq?0:1;if(!goals.rq){sndOn();beep()}saveG();draw()},ac:async s=>{const p=plans.find(x=>x.id==s.i),r=s.v=="r";if(!await ask("تفعيل «"+p.name+"» كخطة "+(r?"المقاومة":"الكارديو")+" الحالية؟ (هذا التفعيل خاص بخطط "+(r?"المقاومة":"الكارديو")+" فقط)","تفعيل",true))return;if(r)curPlan=s.i;else curCard=s.i;await saveCfg();draw()}});
 }
 function vCw(){
   const C=curC(),d=C&&C.days.find(x=>x.id==cwd);if(!d){go("train");return}
@@ -891,9 +895,22 @@ function vLib(){
 const offY=e=>{let y=-window.scrollY;for(;e;e=e.offsetParent)y+=e.offsetTop;return y};
 let wp="",xo={},xoK="",xop={},rest=0,restS=null,tint=null,curL=null;
 const fm=ms=>{const t=Math.max(0,Math.round(ms/1000));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
-function tick(){const e=$("#tm");if(!e||!curL){clearInterval(tint);tint=null;return}const n=Date.now();
-  if(rest>n){const p=Math.min((rest-n)/90000,1);e.innerHTML=`<div style="display:flex;align-items:center;gap:16px;text-align:right;font-weight:400"><svg viewBox="0 0 100 100" width="56" height="56"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--bd)" stroke-width="9"/><circle cx="50" cy="50" r="40" fill="none" stroke="var(--act)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="${(251*(1-p)).toFixed(0)}" transform="rotate(-90 50 50)"/><text x="50" y="59" text-anchor="middle" fill="var(--tx)" font-size="26" font-weight="700">${fm(rest-n)}</text></svg><div style="flex:1"><b style="font-size:17px;color:var(--tx)">راحة</b><div class="mu">استعد للمجموعة التالية</div></div><a class="btn s" data-k="rk">تخطي</a></div>`}
-  else e.textContent=curL.en&&curL.st?"انتهى · "+fm(curL.en-curL.st):curL.st?"مدة التمرين "+fm(n-curL.st):"يبدأ المؤقت مع أول مجموعة"}
+/* الراحة: مدة واحدة لكل التمارين يحددها المستخدم من إعدادات التمارين (goals.rs بالثواني)، وgoals.rq يكتم الصوت */
+const RSD=60,rsV=()=>goals.rs>=15&&goals.rs<=600?Math.round(goals.rs):RSD;
+let restD=0,actx=null,wlk=null,wlB=false,lastA=0;
+/* الآيفون لا يسمح بالصوت إلا بعد لمسة، لذلك نجهزه مع ضغطة ✓. ambient حتى لا يوقف ما يسمعه المستخدم */
+function sndOn(){if(goals.rq)return;try{if(navigator.audioSession)navigator.audioSession.type="ambient";actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!="running")actx.resume().catch(()=>{})}catch(e){}}
+function beep(){if(goals.rq||!actx)return;try{[0,.25,.5].forEach((d,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+d;o.frequency.value=i==2?1175:880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.22)})}catch(e){}}
+/* الشاشة تبقى مضاءة أثناء تمرين اليوم، وتعود لطبيعتها بعد 10 دقائق بلا لمس */
+async function wake(on){if(!on){if(wlk){const w=wlk;wlk=null;w.release().catch(()=>{})}return}
+  if(wlk||wlB||document.hidden||!navigator.wakeLock)return;wlB=true;try{const w=await navigator.wakeLock.request("screen");wlk=w;w.addEventListener("release",()=>{if(wlk==w)wlk=null})}catch(e){lastA=0}wlB=false}
+function tick(){const e=$("#tm");if(!e||!curL){clearInterval(tint);tint=null;wake(false);return}const n=Date.now();
+  wake(curL.date==T0()&&!curL.en&&n-lastA<6e5);
+  if(rest>n){if(!e.querySelector("#rsT"))e.innerHTML=`<div style="display:flex;align-items:center;gap:10px;text-align:right;font-weight:400"><svg viewBox="0 0 100 100" width="56" height="56" style="flex:none"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--bd)" stroke-width="9"/><circle id="rsC" cx="50" cy="50" r="40" fill="none" stroke="var(--act)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251" transform="rotate(-90 50 50)"/><text id="rsT" x="50" y="59" text-anchor="middle" fill="var(--tx)" font-size="26" font-weight="700"></text></svg><b style="flex:1;font-size:17px;color:var(--tx)">راحة</b><a class="btn s" data-k="r30" role="button" style="white-space:nowrap">+30 ث</a><a class="btn s" data-k="rk" role="button">تخطي</a></div>`;
+    $("#rsT").textContent=fm(rest-n);$("#rsC").setAttribute("stroke-dashoffset",(251*(1-Math.min((rest-n)/(restD||1),1))).toFixed(0));return}
+  if(rest&&!restE){restE=true;if(n-rest<3000)beep()}
+  e.textContent=rest&&n-rest<1e4&&!curL.en?"انتهت الراحة، ابدأ المجموعة":curL.en&&curL.st?"انتهى · "+fm(curL.en-curL.st):curL.st?"مدة التمرين "+fm(n-curL.st):"يبدأ المؤقت مع أول مجموعة"}
+let restE=false;
 function vWk(){
   const P=plans.find(x=>x.id==wp)||curP(),d=P&&P.days.find(x=>x.id==wday);if(!d){go("train");return}
   const key=wdate+"_"+d.id,isT=wdate==T0();let L=wlogs[key];if(!L)L=wlogs[key]={date:wdate,plan:P.id,day:d.id,ex:{}};
@@ -920,11 +937,11 @@ function vWk(){
   <button class="btn" data-k="ax" style="background:var(--s2)">+ إضافة تمرين</button>
   ${L.en?`<div class="card exc" id="xcf" style="margin-top:14px"><b style="color:var(--gr)">✓ انتهى التمرين</b>${effH(L)}<button class="btn" data-ef="${esc(key)}" style="background:var(--s2)">${effT(L)?"تعديل الجهد والسعرات":"+ الجهد والسعرات"}</button><a class="lk" data-k="fin" style="margin-top:4px">أضفت مجموعات؟ حدّث وقت الإنهاء</a></div>`:`<button class="btn exc" id="xcf" data-k="fin" style="background:var(--act);color:var(--dk);border-radius:18px;padding:18px">إنهاء التمرين</button>`}
   <div class="mu" style="text-align:center;margin-top:8px">يُحفظ تلقائياً</div><div style="text-align:center">${trLink()}</div>${sheetInfo()}`);
-  clearInterval(tint);tint=setInterval(tick,1000);tick();
+  lastA=Date.now();clearInterval(tint);tint=setInterval(tick,1000);tick();
   const ex=j=>L.ex[EX[+j].id],t0=()=>{if(isT&&!L.st)L.st=Date.now()};
-  act({bk:()=>go("train"),xi:s=>{inf=EX[+s.j].id;draw()},icl:()=>{inf=null;draw()},no:()=>{},cpn:(s,t)=>copyTxt(enN(s.i)||s.i,t),sd:s=>{wday=s.i;draw()},xt:s=>{const id=EX[+s.j].id;xo[id]=!xo[id];draw()},rk:()=>{rest=0;tick()},
+  act({bk:()=>go("train"),xi:s=>{inf=EX[+s.j].id;draw()},icl:()=>{inf=null;draw()},no:()=>{},cpn:(s,t)=>copyTxt(enN(s.i)||s.i,t),sd:s=>{wday=s.i;draw()},xt:s=>{const id=EX[+s.j].id;xo[id]=!xo[id];draw()},rk:()=>{rest=0;tick()},r30:()=>{if(rest>Date.now()){rest+=3e4;restD=Math.max(restD,rest-Date.now());tick()}},
     ck:async(s,el)=>{const x=EX[+s.j],st=ex(s.j).sets[+s.s],y0=offY(el);if(isDone(st)){st.k=0;st.off=1;if(restS==st)rest=0;if(isT&&!L.en&&!hasSets(L))delete L.st}else{const pv=sess(x.id).filter(z=>z.date<wdate).pop(),ps=(pv&&pv.sets[+s.s])||ex(s.j).sets.slice(0,+s.s).reverse().find(y=>+y.r>0);if(ps){if(st.w==="")st.w=ps.w;if(st.r==="")st.r=ps.r}
-      if(!(+st.r>0)){alert("اكتب عدد التكرارات أولاً، ثم اضغط ✓");return}st.k=1;delete st.off;t0();rest=Date.now()+90000;restS=st}
+      if(!(+st.r>0)){alert("اكتب عدد التكرارات أولاً، ثم اضغط ✓");return}st.k=1;delete st.off;t0();if(isT&&!EX.every(full)){sndOn();restD=rsV()*1000;rest=Date.now()+restD;restE=false;restS=st}else rest=0}
       let to="";if(st.k&&full(x)){xo[x.id]=false;const n=EX.slice(+s.j+1).concat(EX).find(y=>!full(y));if(n)xo[n.id]=true;to=n?"#xc"+EX.indexOf(n):"#xcf"}
       draw();if(to)$(to).scrollIntoView({block:"start",behavior:"smooth"});else{const c=$(`.ck[data-j="${s.j}"][data-s="${s.s}"]`);if(c)window.scrollBy(0,offY(c)-y0)}saveL(L,key)},
     as:async s=>{ex(s.j).sets.push({w:"",r:"",k:0});saveL(L,key);draw()},
@@ -935,7 +952,7 @@ function vWk(){
     rx:async s=>{const j=+s.j,x=EX[j],t=j>=d.ex.length;if(!await ask("حذف «"+nm(x.id)+"»"+(t?" من تمرين اليوم؟":" من الخطة؟")+" ينتقل إلى سجل المحذوف، ويمكنك استرجاعه منه."))return;if(t)delPA(L,key,x,d.name);else if(d.ex.includes(x))delPX(P,d,d.ex.indexOf(x))},
     sk:async s=>{const e=ex(s.j);if(e.skip){e.skip=0;e.why="";await saveL(L,key);draw();return}const v=await askIn("سبب عدم التمرين اليوم (اختياري)","");if(v===null)return;e.skip=1;e.why=v.trim();await saveL(L,key);draw()},
     ax:async()=>{const m=await dlg(`<div class="dm">إضافة تمرين: تبيه دائماً مع «${esc(d.name)}» أو لليوم فقط؟</div><button class="btn" data-d="always" style="margin:0 0 8px">دائماً مع هذا اليوم</button><button class="btn" data-d="today" style="margin:0 0 8px;background:var(--s2)">لليوم فقط</button><button class="btn s" data-d="0" style="width:100%">إلغاء</button>`);if(!m)return;pick={p:P.id,d:d.id,back:"wk",mode:m,key};if(d.g)grp=d.g;q="";lim=30;go("lib")},
-    fin:async()=>{const lf=L.en?[]:EX.filter(x=>!full(x));if(lf.length&&!await dlg(`<div class="dm">${lf.length==1?"بقي تمرين لم يكتمل":lf.length==2?"بقي تمرينان لم يكتملا":`بقيت ${lf.length} تمارين لم تكتمل`}<div class="mu" style="font-weight:400;margin-top:6px">${lf.slice(0,4).map(x=>esc(nm(x.id))).join("<br>")}${lf.length>4?"<br>…":""}</div></div><div class="row"><button class="btn s on" data-d="0">أكمل التمرين</button><button class="btn s" data-d="1">إنهاء</button></div>`))return;const n=Date.now();if(isT&&!L.st)L.st=n;L.en=n;saveL(L,key);let c=0,v=0;Object.values(L.ex).forEach(e=>okSets(e).forEach(z=>{c++;v+=z.w*z.r}));
+    fin:async()=>{const lf=L.en?[]:EX.filter(x=>!full(x));if(lf.length&&!await dlg(`<div class="dm">${lf.length==1?"بقي تمرين لم يكتمل":lf.length==2?"بقي تمرينان لم يكتملا":`بقيت ${lf.length} تمارين لم تكتمل`}<div class="mu" style="font-weight:400;margin-top:6px">${lf.slice(0,4).map(x=>esc(nm(x.id))).join("<br>")}${lf.length>4?"<br>…":""}</div></div><div class="row"><button class="btn s on" data-d="0">أكمل التمرين</button><button class="btn s" data-d="1">إنهاء</button></div>`))return;const n=Date.now();rest=0;if(isT&&!L.st)L.st=n;L.en=n;saveL(L,key);let c=0,v=0;Object.values(L.ex).forEach(e=>okSets(e).forEach(z=>{c++;v+=z.w*z.r}));
       openEff(key,`<div style="text-align:center"><div style="display:inline-block;width:52px;height:52px;border-radius:50%;background:var(--act);color:var(--dk);line-height:52px;font-size:26px;font-weight:800;animation:pop .6s ease-out;margin-bottom:6px">✓</div><div class="dm" style="margin-bottom:10px">أحسنت! انتهى تمرين «${esc(d.name)}»</div></div><div class="st"><div><b>${L.st?Math.max(1,Math.round((n-L.st)/6e4)):"—"}</b><span>دقيقة</span></div><div><b>${c}</b><span>مجموعة</span></div><div><b>${Math.round(v)}</b><span>كغ إجمالي</span></div></div>`,()=>{if(page=="wk")go("train")})}},
   (s,v,fin)=>{if(s.c=="wd"){if(fin){wdate=v||T0();draw()}return}
     const x=EX[+s.j],e=ex(s.j);

@@ -39,7 +39,7 @@ input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--b
 .li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:14px}
 .mu{color:var(--mu);font-size:12px}
 .warn{background:var(--wnb);color:var(--am);border-radius:12px;padding:10px;font-size:12px;font-weight:600;margin-bottom:10px}
-.st{display:flex;text-align:center}.st>div{flex:1}.st b{display:block;font-size:19px}.st span{font-size:11px;color:var(--mu)}.stg{margin-top:3px}.stg .up{color:var(--gr)}.stg .dn{color:var(--rd)}
+.st{display:flex;text-align:center}.st>div{flex:1}.st b{display:block;font-size:19px}.st span{font-size:11px;color:var(--mu)}.stg{margin-top:3px}.tgs{display:flex;flex-wrap:wrap;gap:4px}.tgs:not(:empty){margin-top:5px}.stg .up{color:var(--gr)}.stg .dn{color:var(--rd)}
 .tag{padding:3px 8px;border-radius:10px;font-size:12px;font-weight:700}
 .up{background:var(--upb);color:var(--gr)}.dn{background:var(--dnb);color:var(--rd)}.eq{background:var(--s2);color:var(--mu)}
 .bar{height:7px;border-radius:5px;background:var(--bd)}.bar i{display:block;height:7px;border-radius:5px}
@@ -152,7 +152,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where,writeBatch,deleteField} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const VER="3.9.7"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
+const VER="3.9.8"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -162,17 +162,18 @@ const addD=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);retu
 const fmt=s=>new Date(s+"T12:00:00").toLocaleDateString("ar",{day:"numeric",month:"long"});
 const f1=x=>(Math.round(x*10)/10).toString();
 /* تنبيه الاتصال: Firebase لا يعطي خطأ عند انقطاع النت بل ينتظر، فنتابع ما لم يصل بعد */
-let pend=0,late=false,nbad=false,nokT=null;
-const track=p=>{pend++;const t=setTimeout(()=>{late=true;netBar()},4000);
-  p.catch(()=>{nbad=true}).then(()=>{clearTimeout(t);pend--;if(!pend){const ok=late&&!nbad;late=false;nbad=false;netBar(ok)}});if(!navigator.onLine)late=true;netBar();return p};
+/* pw: ما ينتظر من التمارين، وله نسخة في الجهاز فلا يضيع بإغلاق الصفحة */
+let pend=0,pw=0,late=false,nbad=false,nokT=null;
+const track=(p,w)=>{pend++;if(w)pw++;const t=setTimeout(()=>{late=true;netBar()},4000);
+  p.catch(()=>{nbad=true}).then(()=>{clearTimeout(t);pend--;if(w)pw--;if(!pend){const ok=late&&!nbad;late=false;nbad=false;netBar(ok)}});if(!navigator.onLine)late=true;netBar();return p};
 const setDoc=(...a)=>track(setDoc0(...a)),deleteDoc=(...a)=>track(deleteDoc0(...a));
-function netBar(ok){const off=!navigator.onLine,w=pend&&(late||off);let b=$("#net");clearTimeout(nokT);
+function netBar(ok,msg){const off=!navigator.onLine,w=pend&&(late||off);let b=$("#net");clearTimeout(nokT);
   if(!off&&!w&&!ok){if(b)b.remove();return}
   if(!b){b=document.createElement("div");b.id="net";b.setAttribute("role","status");document.body.appendChild(b)}
-  b.className=ok?"ok":"";b.textContent=w?"⚠ لم يُحفظ آخر ما سجّلته بسبب الاتصال. لا تغلق الصفحة، سيُحفظ عند رجوع النت.":ok?"✓ تم حفظ كل ما سجّلته":"⚠ لا يوجد اتصال بالإنترنت. لن يُحفظ ما تسجّله حتى يرجع.";
+  b.className=ok?"ok":"";b.textContent=msg||(w&&pend==pw?"⚠ لا يوجد اتصال. تمرينك محفوظ في جهازك، ويُرسل عند رجوع النت.":w?"⚠ لم يُحفظ آخر ما سجّلته بسبب الاتصال. لا تغلق الصفحة، سيُحفظ عند رجوع النت.":ok?"✓ تم حفظ كل ما سجّلته":page=="wk"&&jOK?"⚠ لا يوجد اتصال. تمرينك يُحفظ في جهازك، ويُرسل عند رجوع النت.":"⚠ لا يوجد اتصال بالإنترنت. لن يُحفظ ما تسجّله حتى يرجع.");
   if(ok)nokT=setTimeout(()=>netBar(),4000)}
 addEventListener("offline",()=>{if(pend)late=true;netBar()});addEventListener("online",()=>netBar());
-addEventListener("beforeunload",e=>{if(pend){e.preventDefault();e.returnValue=""}});
+addEventListener("beforeunload",e=>{if(pend>pw){e.preventDefault();e.returnValue=""}});
 /* OWN = المالك، ADM = المالك أو مدير عيّنه */
 let U=null,ADM=false,OWN=false,regd="",page="home",date=iso(new Date()),days={},plan={kcal:2200,p:160,c:230,f:70},food={items:[]},members=[];
 const T0=()=>iso(new Date());
@@ -288,7 +289,7 @@ async function bkRestore(f){let b;try{b=bkParse(await f.text())}catch(e){b=null}
   if(!W.length){alert("كل ما في النسخة موجود عندك. لم يتغير شيء.");return}
   let n=0;try{for(;n<W.length;n+=200){const t=writeBatch(db);W.slice(n,n+200).forEach(([k,v])=>t.set(uref(k),v));await track(t.commit())}}
   catch(e){await dlg(`<div class="dm">${n?"اكتمل جزء من الاسترجاع ثم توقف. أعد المحاولة بنفس الملف.":"تعذر الاسترجاع، ولم يتغير شيء."}</div><button class="btn" data-d="1" style="margin-top:0">حسناً</button>`);if(n)location.reload();return}
-  await dlg(`<div class="dm">تم الاسترجاع ✓<div class="mu" style="font-weight:400;margin-top:6px">عدد السجلات: ${W.length}</div></div><button class="btn" data-d="1" style="margin-top:0">حسناً</button>`);location.reload()}
+  if(m=="all")jS({});await dlg(`<div class="dm">تم الاسترجاع ✓<div class="mu" style="font-weight:400;margin-top:6px">عدد السجلات: ${W.length}</div></div><button class="btn" data-d="1" style="margin-top:0">حسناً</button>`);location.reload()}
 function vBackup(){
   shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>نسخة احتياطية</h1><div class="sub">ملف فيه بياناتك، تحتفظ به خارج الموقع</div>
   <div class="card"><h2>حفظ نسخة</h2><div class="mu" style="margin-bottom:10px">تشمل الوزن والمتوسطات والملاحظات اليومية والأكل والقياسات والكارديو والتمارين والخطط والوجبات والمكوّنات والإعدادات وسجل المحذوف. لا تشمل المشاركة مع الأصدقاء.</div>
@@ -320,8 +321,8 @@ function openEff(key,top,done){const L=wlogs[key];if(!L)return;let ef=L.ef||0,ch
   o.onclick=e=>{const a=e.target.closest("[data-n]"),x=e.target.closest("[data-x]");if(a){ef=ef==+a.dataset.n?0:+a.dataset.n;chg=true;sh();return}
     if(e.target==o){if(!chg)end();return}if(!x)return;if(x.dataset.x=="0"){end();return}
     const q=o.querySelector("#efk"),k=Math.round(+q.value||0);if(q.validity.badInput||k<0||k>5000){alert("راجع رقم السعرات");return}
-    const od={ef:L.ef,kc:L.kc,fn:L.fn},nw={ef,kc:k,fn:o.querySelector("#efn").value.trim()},set=v=>["ef","kc","fn"].forEach(z=>{if(v[z])L[z]=v[z];else delete L[z]});
-    set(nw);setDoc(uref("wlog/"+key),cln(L)).then(touch,()=>{set(od);if(["home","train","wk","day"].includes(page))draw();warn()});end()};
+    const nw={ef,kc:k,fn:o.querySelector("#efn").value.trim()},set=v=>["ef","kc","fn"].forEach(z=>{if(v[z])L[z]=v[z];else delete L[z]});
+    set(nw);saveL(L,key);end()};
   pop(o)}
 /* بطاقة تمرين اليوم: ضغطة واحدة تفتح التمرين مباشرة */
 function startCard(more){const x=tw0(),n=wkStat(rvS(T0())).gy,gt=goals.v.gym||4,go1=t=>`<button class="btn" data-k="g0" style="font-size:16px;padding:17px;background:var(--tx);color:var(--dk);border-radius:16px">${t}</button>`;
@@ -337,7 +338,7 @@ async function load(){
   days=O(dS,{});if(pS.exists())plan={...plan,...pS.data()};
   if(gS.exists()){const x=gS.data();goals={...DG,...x,on:{...DG.on,...x.on},v:{...DG.v,...x.v},wt:{...DG.wt,...x.wt},hid:{...x.hid},ord:(x.ord&&x.ord.includes("wq"))?[...x.ord.filter(k=>DG.ord.includes(k)),...DG.ord.filter(k=>!x.ord.includes(k))]:DG.ord.slice()};if(goals.hid.fq&&!goals.hid.rings)goals.hid.fq=false;goals.hid.rings=true}
   setTh(goals.th);
-  foods=O(fS,{});cardio=O(cS,{});meas=O(mS,{});wlogs=O(wS,{});
+  foods=O(fS,{});cardio=O(cS,{});meas=O(mS,{});wlogs=O(wS,{});backL();
   food=foods[T0()]||{items:[]};if(!food.items)food.items=[];foods[T0()]=food;
   if(eS.exists()){const x=eS.data();exn=x.names||{};custom=x.custom||[];curPlan=x.cur||"";curCard=x.curC||""}
   shareDoc=shS&&shS.exists()?shS.data():null;if(shareDoc)shareDoc.viewers=shareDoc.kept||shareDoc.viewers;meals=mlS.exists()?(mlS.data().list||[]):[];
@@ -353,10 +354,10 @@ let meals=[],mEd=null,mult=1;
 let flt=0;
 function homeRe(){if(page!="home")return;const q=$("#qw");if(q&&document.activeElement==q){q.addEventListener("blur",()=>setTimeout(homeRe,300),{once:true});return}
   const v=q?q.value:"";draw();const n=$("#qw");if(n&&v)n.value=v}
-async function go(p){
+async function go(p){flushL();
   if(bkUrl){URL.revokeObjectURL(bkUrl);bkUrl=""}inf=null;fseq++;fto="";if(!SUBP.includes(p))mbk="";fsl="";qed=false;if($("#tst"))$("#tst").remove();if(p=="weight"){wtd="";wrn=10;wed=false}if(p=="meas"){mdt=T0();mrn=10}try{if(p=="home"){const d=T0();if(foods[d]){date=d;food=foods[d]}else if(!await loadFood(d))return;if(Date.now()-flt>6e4){flt=Date.now();loadFriends().then(homeRe)}}if(p=="friends"){await loadFriends()}if(p=="admin")await loadMembers();
     if(["train","plans","pedit","wk","hist","cw","prog"].includes(p))await loadLogs()}catch(e){alert("تعذر التحميل، تأكد من الاتصال");return}
-  page=p;document.body.classList.add("an");clearTimeout(window._an);window._an=setTimeout(()=>document.body.classList.remove("an"),2000);draw();scrollTo(0,0);
+  page=p;if($("#net:not(.ok)"))netBar();document.body.classList.add("an");clearTimeout(window._an);window._an=setTimeout(()=>document.body.classList.remove("an"),2000);draw();scrollTo(0,0);
   if(["lib","wk","prog","hist"].includes(p)&&!LIB){await loadLib();if(page==p)draw()}}
 async function loadMembers(){members=[];(await getDocs(collection(db,"allowed"))).forEach(d=>members.push({e:d.id,...d.data()}))}
 function draw(){const y=window.scrollY;({home:vHome,set:vSet,weight:vWeight,food:vFood,admin:vAdmin,train:vTrain,plans:vPlans,pedit:vPEdit,report:vReport,meals:vMeals,lib:vLib,wk:vWk,hist:vHist,prog:vProg,meas:vMeas,cardio:vCardio,wsum:vWsum,friends:vFriends,fr:vFriend,ai:vAi,more:vMore,wtrash:vTrash,backup:vBackup,log:vLog,day:vDay,rev:vRev,revp:vRevP,tset:vTSet,cw:vCw,cpick:vCPick})[page]();window.scrollTo(0,y)}
@@ -724,7 +725,22 @@ function act(c,f){const m=document.querySelector("main");m.onclick=e=>{const t=e
   if(f){m.oninput=e=>{const t=e.target;if(t.dataset&&t.dataset.c)f(t.dataset,t.value,false,t)};m.onchange=e=>{const t=e.target;if(t.dataset&&t.dataset.c)f(t.dataset,t.value,true,t)}}}
 async function saveCfg(){try{await setDoc(doc(db,`users/${U.uid}/settings/exlib`),{names:exn,custom,cur:curPlan,curC:curCard})}catch(e){warn()}}
 async function savePlan(P){try{const{id,...r}=P;await setDoc(doc(db,`users/${U.uid}/plans/${id}`),r)}catch(e){warn()}}
-async function saveL(L,k){try{await setDoc(doc(db,`users/${U.uid}/wlog/${k}`),L);touch()}catch(e){warn()}}
+/* نسخة التمرين في الجهاز (ht_wl_): تُكتب مع كل رقم قبل الإرسال، وتُمسح بعد وصوله إلى الخادم. فإن أُغلقت الصفحة أو انقطع النت تُسترجع عند الفتح.
+   n رقم النسخة (L.u)، وb نسخ الخادم التي بُنيت عليها (null = لم يكن موجوداً)، وq كُتب ولم يُرسل بعد */
+const jK=()=>"ht_wl_"+U.uid,jR=()=>{try{const x=JSON.parse(localStorage.getItem(jK())||"{}");return x&&typeof x=="object"?x:{}}catch(e){return{}}};
+const jS=J=>{try{if(Object.keys(J).length)localStorage.setItem(jK(),JSON.stringify(J));else localStorage.removeItem(jK());return true}catch(e){return false}};
+let jb={},jOK=true;
+function keepL(L,k,q){const J=jR(),o=J[k];L.u=Math.max(Date.now(),(L.u||0)+1);J[k]={L:cln(L),n:L.u,b:o?[...o.b,o.n]:[k in jb?jb[k]:null],q:q?1:0};jOK=jS(J);return L.u}
+async function saveL(L,k,m){const u=keepL(L,k);try{await track(setDoc0(uref("wlog/"+k),cln(L)),jOK);jb[k]=u;const J=jR();if(J[k]&&J[k].n==u){delete J[k];jS(J)}touch();return true}
+  catch(e){if(!m)alert(jOK?"تعذر الحفظ في الموقع. تمرينك محفوظ في جهازك، وسنحاول من جديد عند فتح الموقع.":"تعذر الحفظ، تأكد من الاتصال");return false}}
+const flushL=()=>{if(!U||!wlogs)return;const J=jR();for(const k in J)if(J[k].q&&wlogs[k])saveL(wlogs[k],k,1)};
+/* تغيّر التمرين من جهاز آخر: نبقي نسخة الخادم ونكمل منها ما نقص فقط */
+function mixL(s,l){const r=cln(s);for(const id in l.ex){const a=r.ex[id],b=l.ex[id];if(!a){r.ex[id]=b;continue}(b.sets||[]).forEach((z,i)=>{a.sets=a.sets||[];while(a.sets.length<i)a.sets.push({w:"",r:"",k:0});if(!a.sets[i]||(!isDone(a.sets[i])&&isDone(z)))a.sets[i]=z});if(!a.note&&b.note)a.note=b.note;if(!a.rpe&&b.rpe)a.rpe=b.rpe}
+  (l.add||[]).forEach(x=>{if(!(r.add||[]).some(y=>y.id==x.id))(r.add=r.add||[]).push(x)});["st","en","ef","kc","fn"].forEach(z=>{if(r[z]===undefined&&l[z]!==undefined)r[z]=l[z]});return r}
+function backL(){jb={};for(const k in wlogs)jb[k]=wlogs[k].u||0;const J=jR(),S=[];
+  for(const k in J){const e=J[k],s=wlogs[k],v=s?s.u||0:null;if(!e||!e.L||!e.L.ex||!Array.isArray(e.b)||v===e.n){delete J[k];continue}
+    if(e.b.includes(v))wlogs[k]=e.L;else{delete J[k];if(!s)continue;wlogs[k]=mixL(s,e.L)}S.push(k)}
+  jS(J);if(S.length)Promise.all(S.map(k=>saveL(wlogs[k],k,1))).then(a=>{if(a.every(x=>x)&&!pend)netBar(true,"✓ استرجعنا آخر ما سجّلته في تمرينك وحفظناه")})}
 async function loadLogs(){if(wlogs)return;const m={};(await getDocs(collection(db,`users/${U.uid}/wlog`))).forEach(d=>m[d.id]=d.data());wlogs=m}
 async function loadLib(){if(LIB)return;libErr=false;
   try{let raw=null;try{raw=JSON.parse(localStorage.getItem("ht_lib2")||"null")}catch(e){}
@@ -1015,7 +1031,7 @@ function vWk(){
     const e=L.ex[x.id],pv=sess(x.id).filter(z=>z.date<wdate).pop(),nn=esc(nm(x.id)),xm=LIBM[x.id];
     if(e.skip)return `<div class="card" style="opacity:.65"><div class="nv"><b>${nn}</b><a class="lk" data-k="sk" data-j="${j}">تراجع</a></div><div class="mu">لم يُنفَّذ اليوم${e.why?" · السبب: "+esc(e.why):""}</div></div>`;
     const dn=e.sets.filter(isDone).length,op=xo[x.id],sg=sug(x,pv);
-    const head=`<div class="nv" style="gap:8px"><div data-k="xi" data-j="${j}" style="display:flex;gap:10px;align-items:center;min-width:0;flex:1;cursor:pointer">${xm&&xm.m?`<div class="thumb" style="width:52px;height:52px"><img loading="lazy" alt="" src="${IMG}${esc(x.id)}/0.jpg" onerror="this.parentNode.remove()"></div>`:""}<div style="min-width:0"><div style="font-weight:800;word-break:break-word">${nn}</div><div class="mu" style="margin-top:2px">${esc(xm?mus(xm):(x.g||""))}</div></div></div><div data-k="xt" data-j="${j}" style="display:flex;gap:8px;align-items:center;cursor:pointer;align-self:stretch;padding-right:4px"><div style="text-align:left"><b>${x.s}×${esc(x.r)}</b><div class="mu" id="dc${j}">${dn?`✓ ${dn}/${e.sets.length}`:""}</div></div>${sg?'<span class="tag up">💡</span>':""}<span id="tg${j}">${tagHtml(x.id,L,P)}</span><span class="mu">${op?"⌃":"⌄"}</span></div></div>`;
+    const head=`<div class="nv" style="gap:8px"><div data-k="xi" data-j="${j}" style="display:flex;gap:10px;align-items:center;min-width:0;flex:1;cursor:pointer">${xm&&xm.m?`<div class="thumb" style="width:52px;height:52px"><img loading="lazy" alt="" src="${IMG}${esc(x.id)}/0.jpg" onerror="this.parentNode.remove()"></div>`:""}<div style="min-width:0"><div style="font-weight:800;word-break:break-word">${nn}</div><div class="mu" style="margin-top:2px">${esc(xm?mus(xm):(x.g||""))}</div><div class="tgs" id="tg${j}">${tagHtml(x.id,L,P)}</div></div></div><div data-k="xt" data-j="${j}" style="display:flex;gap:8px;align-items:center;cursor:pointer;align-self:stretch;padding-right:4px"><div style="text-align:left"><b>${x.s}×${esc(x.r)}</b><div class="mu" id="dc${j}">${dn?`✓ ${dn}/${e.sets.length}`:""}</div></div>${sg?'<span class="tag up">💡</span>':""}<span class="mu">${op?"⌃":"⌄"}</span></div></div>`;
     if(!op)return `<div class="card exc" id="xc${j}">${head}</div>`;
     const rows=e.sets.map((z,k)=>{const ps=pv&&pv.sets[k],hp=ps||e.sets.slice(0,k).reverse().find(y=>+y.r>0);return `<div class="sr"><div class="n">${k+1}</div><div class="p">${ps?`${f1(ps.w)} × ${ps.r}`:"—"}</div><input class="w" type="number" step="0.5" inputmode="decimal" data-c="w" data-j="${j}" data-s="${k}" value="${z.w}" placeholder="${hp?f1(+hp.w||0):""}"><input class="w" type="number" inputmode="numeric" data-c="r" data-j="${j}" data-s="${k}" value="${z.r}" placeholder="${hp?hp.r:""}"><div class="ck ${isDone(z)?"on":""}" data-k="ck" data-j="${j}" data-s="${k}">✓</div></div>`}).join("");
     return `<div class="card exc" id="xc${j}">${head}${sg?`<div class="note" style="color:var(--gr)">💡 أنهيت كل المجموعات آخر مرة (${sg.top} تكرار) بوزن ${f1(sg.w)} كغ. جرّب ${f1(sg.w+2.5)} كغ اليوم</div>`:""}<div class="sr" style="margin-top:10px"><div class="n"></div><div class="p">المرة السابقة</div><div class="w mu" style="font-size:11px">كغ</div><div class="w mu" style="font-size:11px">تكرار</div><div style="width:44px"></div></div>${rows}
@@ -1052,7 +1068,7 @@ function vWk(){
     if(s.c=="w"||s.c=="r"){t0();e.sets[+s.s][s.c]=v===""?"":+v;const t=$("#tg"+s.j);if(t)t.innerHTML=tagHtml(x.id,L,P);
       const c=$(`.ck[data-j="${s.j}"][data-s="${s.s}"]`),dc=$("#dc"+s.j),n=e.sets.filter(isDone).length;if(c)c.classList.toggle("on",isDone(e.sets[+s.s]));if(dc)dc.textContent=n?`✓ ${n}/${e.sets.length}`:""}
     else if(s.c=="rpe")e.rpe=v===""?"":+v;else if(s.c=="note")e.note=v;
-    if(fin)saveL(L,key)});
+    if(fin)saveL(L,key);else keepL(L,key,1)});
 }
 
 /* ---------- سجل تمرين ---------- */
@@ -1558,18 +1574,18 @@ function denied(){R.innerHTML=`<div class="center"><h1>حسابك غير مفع�
 async function start(){const u=auth.currentUser;U=u;const em=(u.email||"").toLowerCase();OWN=false;ADM=false;regd="";perm={canShare:true,canView:true};let mine={},s;
   /* قواعد Firebase تسمح بقراءة قائمة المستخدمين للمالك والمدير فقط، ومن يقرؤها وهو غير معيّن مديراً فهو المالك */
   try{const [a,l]=await Promise.all([getDoc(doc(db,"allowed",em)),getDocs(collection(db,"allowed")).then(q=>!(q.metadata&&q.metadata.fromCache),e=>{if(e.code=="permission-denied")return false;throw e})]);s=a;if(l&&!(s.exists()&&s.data().admin===true))OWN=ADM=true}
-  catch(e){if(e.code=="permission-denied"){denied();return}R.innerHTML='<div class="center"><p>تعذر تحميل البيانات. تأكد من الاتصال.</p><button class="btn" id="rt" style="max-width:300px">إعادة المحاولة</button></div>';$("#rt").onclick=()=>location.reload();return}
+  catch(e){if(e.code=="permission-denied"){denied();return}R.innerHTML='<div class="center"><p>تعذر تحميل البيانات. تأكد من الاتصال.</p>'+(Object.keys(jR()).length?'<p class="mu">آخر ما سجّلته في تمرينك محفوظ في جهازك، وسيُرسل عند فتح الموقع بالنت.</p>':"")+'<button class="btn" id="rt" style="max-width:300px">إعادة المحاولة</button></div>';$("#rt").onclick=()=>location.reload();return}
   if(!ADM){if(!s.exists()||!s.data().active){denied();return}mine=s.data();ADM=mine.admin===true;regd=mine.uid||"";perm={canShare:mine.canShare!==false,canView:mine.canView!==false}}
   try{await load()}catch(e){R.innerHTML='<div class="center"><p>تعذر تحميل البيانات. تأكد من الاتصال وقواعد Firestore.</p></div>';return}
   if(shareDoc)regUid();syncShare();go("home")}
-async function logout(){for(let i=0;i<30&&pend&&navigator.onLine;i++)await new Promise(r=>setTimeout(r,100));
-  if(pend&&!await ask("آخر ما سجّلته لم يُحفظ بعد بسبب الاتصال، وسيضيع إذا خرجت الآن. هل تريد الخروج؟","خروج"))return;try{localStorage.removeItem(bkK())}catch(e){}signOut(auth)}
+async function logout(){flushL();for(let i=0;i<30&&pend&&navigator.onLine;i++)await new Promise(r=>setTimeout(r,100));
+  if((pend||Object.keys(jR()).length)&&!await ask("آخر ما سجّلته لم يُحفظ بعد بسبب الاتصال، وسيضيع إذا خرجت الآن. هل تريد الخروج؟","خروج"))return;try{localStorage.removeItem(bkK());localStorage.removeItem(jK())}catch(e){}signOut(auth)}
 /* عند الخروج أو تبديل الحساب تبدأ الصفحة من جديد، حتى لا تبقى بيانات حساب لحساب آخر */
 let lastU=null;
 /* التطبيق يبقى مفتوحاً في الخلفية بلا زر تحديث: عند العودة في يوم جديد أو بعد 6 ساعات نعيد التحميل.
    لا نعيده مع انقطاع النت أو حفظ لم يكتمل أو نافذة مفتوحة، حتى لا يضيع شيء */
 let hidT=0;const bootD=T0();
-document.addEventListener("visibilitychange",()=>{if(document.hidden){hidT=Date.now();return}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){hidT=Date.now();flushL();return}
   if(hidT&&(T0()!=bootD||Date.now()-hidT>216e5)&&navigator.onLine&&!pend&&!late&&!document.querySelector(".dlg"))location.reload()});
 onAuthStateChanged(auth,u=>{if(lastU&&(u?u.uid!=lastU:navigator.onLine)){pend=0;location.reload();return}if(u)lastU=u.uid;clearTimeout(stT);U=u;if(!u){login();return}if(!u.emailVerified){verify();return}start()});
 </script></body></html>

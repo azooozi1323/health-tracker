@@ -126,6 +126,8 @@ body.an .rvl>*{animation:rvi .45s ease-out backwards}body.an .rvl>*:nth-child(2)
 .acc{padding:2px 16px}.acc>div+div{border-top:1px solid var(--bd2)}.ach{display:flex;align-items:center;gap:10px;min-height:56px;cursor:pointer}.ach b{flex:1;font-weight:600}.ach i,.mdt i{font-style:normal;color:var(--act);transition:transform .2s}.op>.ach i,.mdt.op i{transform:rotate(180deg)}.acb{display:none;padding:2px 0 16px}.op>.acb{display:block}
 .mdt{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:46px;margin-top:6px;cursor:pointer;color:var(--mu);font-size:13px}
 /* إضافة الأكل بضغطة، وشريط التراجع، ومؤقت التمرين الثابت */
+.mb{background:var(--in);border:1px solid var(--bd2);border-inline-start:5px solid;border-radius:14px;padding:13px 14px;margin-top:12px}.mb[role=button],.sup{cursor:pointer}.mb .btn.s{background:var(--s2)}
+.sup{border:1px solid var(--bd);border-radius:14px;padding:11px 12px;background:var(--in)}.sup b,.sup span{display:block}.sup.on{border-color:var(--act);background:var(--on)}
 .slt{display:flex;gap:6px;margin:0 0 6px}.slt .chip{flex:1;padding:10px 2px;text-align:center;font-size:12.5px;background:var(--in2)}.slt .chip.on{background:var(--ac)}
 .qf{display:flex;align-items:center;gap:10px;min-height:58px;border-bottom:1px solid var(--bd2)}.qf>div:first-child{flex:1;min-width:0;cursor:pointer;padding:8px 0}.qf b{display:block;font-size:15px;overflow-wrap:anywhere}
 .pls{flex:none;width:44px;height:44px;line-height:44px;border-radius:50%;text-align:center;font-size:22px;font-weight:700;background:var(--upb);color:var(--gr);cursor:pointer}.pls.on{background:var(--act);color:var(--dk);font-size:16px}
@@ -142,7 +144,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where,writeBatch,deleteField} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const VER="3.8.9"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
+const VER="3.8.10"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -258,7 +260,7 @@ async function bkRead(){const R={},q=await Promise.all([...BKC,"settings"].map(c
 /* يرفض الملف التالف قبل كتابة أي شيء، لأن بياناً ناقص الشكل يمنع الموقع من الفتح */
 const isO=v=>!!v&&typeof v=="object"&&!Array.isArray(v),arO=(a,f)=>Array.isArray(a)&&a.every(x=>isO(x)&&(!f||f(x))),opt=(v,f)=>v===undefined||f(v);
 const scr=v=>typeof v=="string"?v.replace(/[<>"]/g,c=>({"<":"‹",">":"›",'"':"″"}[c])):Array.isArray(v)?v.map(scr):isO(v)?Object.fromEntries(Object.entries(v).map(([k,x])=>[scr(k),scr(x)])):v;
-const okPD=y=>opt(y.ex,a=>arO(a)),okF=v=>opt(v.items,a=>arO(a)),okL=v=>/^\d{4}-\d\d-\d\d$/.test(v.date)&&isO(v.ex)&&Object.values(v.ex).every(e=>isO(e)&&arO(e.sets))&&opt(v.add,a=>arO(a)),okD=k=>/^\d{4}-\d\d-\d\d$/.test(k),isS=x=>typeof x=="string",okR=v=>isO(v)&&okD(v.f)&&okD(v.e)&&v.a>0&&v.n>0,okI=v=>isO(v)&&isS(v.n)&&["g","m","p"].includes(v.u)&&["k","p","c","f"].every(z=>v[z]>=0),okN=v=>opt(v.nt,isS)&&opt(v.tg,a=>Array.isArray(a)&&a.every(isS));
+const okPD=y=>opt(y.ex,a=>arO(a)),okF=v=>opt(v.items,a=>arO(a)),okL=v=>/^\d{4}-\d\d-\d\d$/.test(v.date)&&isO(v.ex)&&Object.values(v.ex).every(e=>isO(e)&&arO(e.sets))&&opt(v.add,a=>arO(a)),okD=k=>/^\d{4}-\d\d-\d\d$/.test(k),isS=x=>typeof x=="string",okR=v=>isO(v)&&okD(v.f)&&okD(v.e)&&v.a>0&&v.n>0,okI=v=>isO(v)&&isS(v.n)&&["g","m","p","s"].includes(v.u)&&["k","p","c","f"].every(z=>v[z]>=0),okN=v=>opt(v.nt,isS)&&opt(v.tg,a=>Array.isArray(a)&&a.every(isS));
 const BKV={days:(k,v)=>okD(k)&&okN(v)&&opt(v.tm,x=>x===""||/^([01]\d|2[0-3]):[0-5]\d$/.test(x))&&opt(v.cx,isS)&&opt(v.wn,isS),food:(k,v)=>okD(k)&&okF(v),meas:k=>okD(k),cardio:(k,v)=>okD(k)&&opt(v.s,a=>arO(a)),wlog:(k,v)=>okL(v),plans:(k,v)=>typeof v.name=="string"&&opt(v.start,x=>typeof x=="string")&&opt(v.days,a=>arO(a,okPD)),
   trash:(k,v)=>["w","f","m","c","p","pd","px","pa","s","n","g","i"].includes(v.k)&&v.at>0&&(v.k=="w"?v.w>0&&okD(v.d):isO(v.v)&&(!"fmcng".includes(v.k)||okD(v.d))&&(v.k!="g"||okR(v.v))&&(v.k!="n"||okN(v.v))&&(v.k!="p"||arO(v.v.days,okPD))&&(v.k!="pd"||arO(v.v.ex))&&(v.k!="s"||arO(v.v.items))&&(v.k!="i"||isS(v.id)&&okI(v.v))&&(v.k!="pa"||okD(v.d)&&typeof v.key=="string")),
   settings:(k,v)=>BKS.includes(k)&&(k=="avg"?opt(v.p,x=>isO(x)&&okD(x.for)&&okD(x.to)&&isS(x.why))&&opt(v.m,m=>isO(m)&&Object.entries(m).every(([d,x])=>okD(d)&&okR(x))):k=="ingr"?opt(v.m,m=>isO(m)&&Object.values(m).every(okI))&&opt(v.h,isO):k=="meals"?opt(v.list,a=>arO(a,m=>arO(m.items))):k=="exlib"?opt(v.names,isO)&&opt(v.custom,a=>arO(a)):k=="goals"?["on","v","wt","hid"].every(z=>opt(v[z],isO))&&opt(v.ord,Array.isArray)&&opt(v.rv,x=>[0,1,2,3,4,5,6].includes(x)):true)};
@@ -555,7 +557,7 @@ function vWeight(){
 
 /* المكوّنات: القيم لكل 100 غ أو 100 مل أو حبة، والكمية يحسبها التطبيق. الجاهزة هنا، وما يعدّله أو يضيفه المستخدم في settings/ingr ويغلب الجاهز.
    كل صنف يُسجَّل بأرقامه النهائية، فتغيير قيم المكوّن لاحقاً لا يغيّر الأيام السابقة. ii المكوّن، iq الكمية */
-const UN={g:"الغرام",m:"الملي",p:"الحبة"},UPR={g:"100 غ",m:"100 مل",p:"حبة"},UQ={g:[50,100,150,200],m:[5,10,15,30],p:[1,2,3,4]};
+const UN={g:"الغرام",m:"الملي",p:"الحبة",s:"السكوب"},UPR={g:"100 غ",m:"100 مل",p:"حبة",s:"سكوب"},UQ={g:[50,100,150,200],m:[5,10,15,30],p:[1,2,3,4],s:[1,1.5,2]},one=u=>u=="p"||u=="s";
 const INB=["rice|رز أبيض مطبوخ|بسمتي، مثل الوليمة وأبو كاس|g|130|2.7|28.2|0.3",
 "riceraw|رز أبيض نيء|الوزن قبل الطبخ|g|365|7.1|80|0.7",
 "chbr|صدر دجاج مطبوخ|مشوي أو مسلوق، بدون جلد|g|165|31|0|3.6",
@@ -591,11 +593,13 @@ const INB=["rice|رز أبيض مطبوخ|بسمتي، مثل الوليمة و�
 "pb|زبدة فول سوداني||g|598|22.2|22.3|51.4",
 "almond|لوز||g|579|21.2|21.6|49.9",
 "honey|عسل||g|304|0.3|82.4|0",
-"salad|سلطة خضراء|خيار وطماطم وخس، بدون زيت|g|18|0.9|3.7|0.2"].map(l=>{const[id,n,a,u,k,p,c,f]=l.split("|");return{id,n,a,u,k:+k,p:+p,c:+c,f:+f}});
+"salad|سلطة خضراء|خيار وطماطم وخس، بدون زيت|g|18|0.9|3.7|0.2",
+"prot|بروتين|عدّل القيم من ملصق منتجك|s|120|24|3|1.5",
+"crea|كرياتين|بلا سعرات|g|0|0|0|0"].map(l=>{const[id,n,a,u,k,p,c,f]=l.split("|");return{id,n,a,u,k:+k,p:+p,c:+c,f:+f}});
 let ingC={},ingH={}; /* ingH الجاهز الذي أخفاه المستخدم من قائمته */
 const r2=x=>Math.round(x*100)/100,ingB=id=>INB.find(x=>x.id==id),ingOf=id=>id?(ingC[id]?{a:(ingB(id)||{}).a||"",...ingC[id],id}:ingB(id)):undefined;
-const qTx=(u,q)=>u=="p"?(q==1?"حبة":q==2?"حبتان":q+(Number.isInteger(q)&&q>2&&q<11?" حبات":" حبة")):q+(u=="m"?" مل":" غ");
-const ingIt=(x,q)=>{const z=q/(x.u=="p"?1:100);return{n:`${x.n} (${qTx(x.u,q)})`,k:Math.round(x.k*z),p:r1(x.p*z),c:r1(x.c*z),f:r1(x.f*z),ii:x.id,iq:q}};
+const qTx=(u,q)=>u=="s"?(q==1?"سكوب":q+" سكوب"):u=="p"?(q==1?"حبة":q==2?"حبتان":q+(Number.isInteger(q)&&q>2&&q<11?" حبات":" حبة")):q+(u=="m"?" مل":" غ");
+const ingIt=(x,q)=>{const z=q/(one(x.u)?1:100);return{n:`${x.n} (${qTx(x.u,q)})`,k:Math.round(x.k*z),p:r1(x.p*z),c:r1(x.c*z),f:r1(x.f*z),ii:x.id,iq:q}};
 const itm=i=>({n:i.n,p:+i.p||0,c:+i.c||0,f:+i.f||0,k:+i.k||0,...(i.ii&&+i.iq>0?{ii:i.ii,iq:+i.iq}:{})});
 /* الأكثر استخداماً أولاً، ثم ما أضافه المستخدم، ثم الجاهز. ls آخر كمية */
 function ingL(q){const U0={};Object.keys(foods).filter(d=>d<=T0()).sort().reverse().slice(0,60).forEach(d=>((foods[d]||{}).items||[]).slice().reverse().forEach(i=>{if(i.ii)(U0[i.ii]=U0[i.ii]||{n:0,ls:i.iq}).n++}));
@@ -618,10 +622,8 @@ function sugF(m){const ds=Object.keys(foods).filter(d=>d<=T0()).sort().reverse()
   Object.values(K).forEach(x=>{if(!L.some(y=>y.id&&y.items.length==1&&y.items[0].n==x.n&&y.items[0].k==x.items[0].k))L.push(x)});L.sort((a,b)=>b.sc-a.sc);
   {const d=ds.find(d=>d<date&&d>=addD(date,-7)&&of(d).length>1);if(d&&!L.some(x=>x.id&&x.items.length==of(d).length&&has(x.items,of(d))))R.push({rep:1,n:`نفس ${m} ${d==addD(date,-1)?"أمس":wkd(d)}`,items:of(d)})}
   return R.concat(L)}
-const sugQ=m=>{const o=[];for(const x of sugF(m)){if(o.length==4)break;if(!o.some(y=>y.n==x.n||(!x.id&&!x.rep&&y.items.some(i=>i.n==x.n))||(!x.id&&!x.rep&&x.items[0].ii&&!y.id&&!y.rep&&y.items[0].ii==x.items[0].ii)))o.push(x)}return o};
 const slots=m=>`<div class="slt">${ML.map(x=>`<a class="chip ${x==m?"on":""}" data-sl="${x}" role="button">${x==ML[3]?"خفيفة":x}</a>`).join("")}</div>`;
 const fRow=(x,i,mr,m)=>{const s=fsum(x.items),h=x.items.every(a=>food.items.some(b=>b.n==a.n&&b.m==(m||slot())));return `<div class="qf"><div data-fa="${i}" role="button"><b>${esc(x.n)}</b><span class="mu">${x.items.length>1?esc(x.items.map(a=>a.n).slice(0,3).join("، "))+(x.items.length>3?"…":"")+" · ":""}${Math.round(s.k)} سعرة · بروتين ${r1(s.p)}</span></div>${mr?`<a class="mu" data-fq="${i}" role="button" aria-label="الكمية" style="padding:12px 4px;cursor:pointer">الكمية</a>`:""}<a class="pls ${h?"on":""}" data-fa="${i}" role="button" aria-label="إضافة ${esc(x.n)}">${h?"✓":"+"}</a></div>`};
-const quickH=()=>{const L=sugQ(slot());return `${slots(slot())}${L.map((x,i)=>fRow(x,i)).join("")||'<div class="mu" style="padding:10px 0">بعد أول وجبة تظهر أصنافك هنا، وتضيفها بضغطة</div>'}`};
 const foodSum=()=>{const t=tot(),left=Math.round(plan.kcal-t.k),lp=Math.round(plan.p-t.p),ov=[["f","الدهون"],["c","الكارب"]].filter(([k])=>plan[k]>0&&Math.round(t[k]-plan[k])>0);
   return `<div style="display:flex;align-items:center;gap:16px"><div style="flex:none">${ring(t.k,plan.kcal,"var(--act)","","",84)}</div><div style="flex:1;min-width:0"><div class="mu">استهلكت</div><b style="font-size:28px;line-height:1.3">${Math.round(t.k)} <small class="mu">من ${plan.kcal} سعرة</small></b><div style="font-size:13px;font-weight:600;${left<0?"color:var(--rd)":""}">${left>=0?`باقي لك ${left} سعرة`:`تجاوزت الهدف بـ ${-left} سعرة`}</div><div class="mu">${lp>0?`باقي ${lp} غ بروتين`:"✓ وصلت هدف البروتين"}</div></div></div>${ov.map(([k,l])=>`<div style="color:var(--am);font-size:12px;font-weight:600;margin-top:8px">⚠ تجاوزت ${l} بـ ${Math.round(t[k]-plan[k])} غ (${Math.round(t[k])} من ${plan[k]} غ)</div>`).join("")}`};
 /* السلة: وجبة تُعبأ قبل تسجيلها. تبقى في الجهاز حتى تُحفظ أو تُفرّغ، ولا تدخل في اليوم قبل الحفظ */
@@ -635,26 +637,37 @@ function toast(t,u){const p=$("#tst");if(p)p.remove();const o=document.createEle
 const freshDay=async()=>{if(page=="home"&&date!=T0()){await go("home");return date==T0()}return true};
 /* الوجبة: أصناف لها نفس g، ووقتها t واسمها gn (اختياري). الأصناف القديمة بلا g تُعرض معاً تحت وجبة يومها */
 const gKey=i=>i.g||"_"+(i.m||"أخرى"),gOf=k=>food.items.filter(i=>gKey(i)==k),gT=a=>(a.find(i=>i.t)||{}).t||"",gN=a=>(a.find(i=>i.gn)||{}).gn||"",cntN=n=>n==1?"صنف واحد":n==2?"صنفان":n+(n<11?" أصناف":" صنفاً");
-const gAll=()=>[...new Set(food.items.map(gKey))].map(k=>{const a=gOf(k),m=a[0].m||"أخرى",x=ML.indexOf(m);return{k,a,m,t:gT(a),o:x<0?9:x}}).sort((x,y)=>x.o-y.o||(x.t<y.t?-1:x.t>y.t?1:0));
+/* الفطور ثم الغداء ثم العشاء دائماً. الخفيفة والبروتين والكرياتين تدخل بينها حسب وقتها، وما لا وقت له في الآخر. DT وقت تقريبي لوجبة رئيسية بلا وقت، للترتيب فقط */
+const DT=["08:00","13:30","20:30"],SUP={prot:["بروتين",1],crea:["كرياتين",5]};
+const gAll=()=>{const A=[...new Set(food.items.map(gKey))].map(k=>{const a=gOf(k),m=a[0].m||"أخرى",o=ML.indexOf(m);return{k,a,m,t:gT(a),o:o<0||o>2?9:o}}),bt=(x,y)=>x.t<y.t?-1:x.t>y.t?1:0;
+  const M=A.filter(x=>x.o<9).sort((x,y)=>x.o-y.o||bt(x,y)),F=A.filter(x=>x.o==9),B=M.map(()=>[]),top=[];
+  F.filter(x=>x.t).sort(bt).forEach(x=>{let i=M.length-1;while(i>=0&&(M[i].t||DT[M[i].o])>x.t)i--;(i<0?top:B[i]).push(x)});
+  return top.concat(M.flatMap((x,i)=>[x,...B[i]]),F.filter(x=>!x.t))};
+const MC={"الفطور":["🌅","#e0a63a"],"الغداء":["☀️","#2f9e78"],"العشاء":["🌙","#5b7fd6"],"وجبة خفيفة":["🍎","#d9775b"],"بروتين":["💪","#9a6fd0"],"كرياتين":["⚡","#4aa3b8"]};
+const mBlk=(x,attr,r,b)=>{const c=MC[x.m]||["🍽️","var(--mu)"];return `<div class="mb" style="border-inline-start-color:${c[1]}" ${attr}><div class="nv" style="gap:8px"><div style="min-width:0"><b style="font-size:16px">${c[0]} ${esc(x.m)}</b>${x.t?` <span class="mu" style="white-space:nowrap">${fmtT(x.t)}</span>`:""}</div>${r}</div>${b}</div>`};
 const gHd=x=>`${esc(x.m)}${x.t?" · "+fmtT(x.t):""}`;
-/* ما يُضاف خلال ساعة من آخر وجبة من نفس النوع يدخل معها، وبعدها يبدأ وجبة جديدة */
-const mins=t=>+t.slice(0,2)*60+ +t.slice(3),curG=m=>{const td=date==T0(),n=mins(nowT()),g=gAll().filter(x=>x.m==m&&x.a[0].g&&!gN(x.a)&&(td?x.t&&n>=mins(x.t)&&n-mins(x.t)<=60:!x.t)).pop();return g?g.k:rid("g")};
-const eatL=()=>{const G=gAll();return G.length?`<div style="border-top:1px solid var(--bd2);margin-top:14px;padding-top:10px">${G.map((x,i)=>`<div class="li" data-gg="${esc(x.k)}" role="button" style="cursor:pointer;${i==G.length-1?"border:0;padding-bottom:0":""}"><div style="flex:1;min-width:0"><b style="color:var(--act);font-size:13px">${gHd(x)}</b><div style="overflow-wrap:anywhere">${esc(gN(x.a)||x.a.map(i=>i.ii?i.n.replace(/ \([^()]*\)$/,""):i.n).join("، "))}</div></div><span style="white-space:nowrap"><b>${Math.round(fsum(x.a).k)}</b> <span class="mu">سعرة ‹</span></span></div>`).join("")}</div>`:""};
-function addF(items,m,fail,gk,nm0,t0,fav){const F=food,g=gk||curG(m),ex=gOf(g),t=ex.length?gT(ex):t0?t0:date==T0()?nowT():"",gn=ex.length?gN(ex):nm0||"",its=items.map(i=>({...itm(i),m,g,...(t?{t}:{}),...(gn?{gn}:{})}));F.items.push(...its);
+const eatL=()=>gAll().map(x=>{const k=Math.round(fsum(x.a).k);return mBlk(x,`data-gg="${esc(x.k)}" role="button"`,`<span style="white-space:nowrap">${k?`<b>${k}</b> <span class="mu">سعرة ‹</span>`:'<span class="mu">‹</span>'}</span>`,`<div style="margin-top:4px;font-size:14px;overflow-wrap:anywhere">${esc(gN(x.a)||x.a.map(i=>i.ii&&!SUP[i.ii]?i.n.replace(/ \([^()]*\)$/,""):i.n).join("، "))}</div>`)}).join("");
+/* البروتين والكرياتين: زران ثابتان يسجّلان آخر كمية بضغطة. sNow أصناف اليوم المعروض منها */
+const sNow=id=>food.items.filter(i=>i.ii==id),sQ=id=>(ingL().find(x=>x.id==id)||{}).ls||SUP[id][1];
+const supH=()=>`<div class="row" style="margin-top:10px">${Object.keys(SUP).map(id=>{const a=sNow(id),x=ingIt(ingOf(id),sQ(id)),t=a.map(i=>i.t).filter(Boolean).pop();return `<div class="sup ${a.length?"on":""}" data-sp="${id}" role="button"><b>${MC[SUP[id][0]][0]} ${SUP[id][0]}</b><span class="mu">${a.length?`✓ أخذته${t?" "+fmtT(t):""}${a.length>1?` · ${a.length} مرات`:""}`:`${qTx(ingOf(id).u,sQ(id))}${x.k?` · ${x.k} سعرة`:""}`}</span></div>`}).join("")}</div>`;
+async function supTap(id){if(!await freshDay())return;const a=sNow(id),nm1=SUP[id][0];
+  if(a.length){const r=await dlg(`<div class="dm">${nm1}: مسجّل ${a.length>1?a.length+" مرات":""}</div><button class="btn" data-d="ed" style="margin:0 0 8px">تعديل الكمية أو الوقت</button><button class="btn" data-d="ad" style="margin:0 0 8px;background:var(--s2);color:var(--tx)">+ إضافة مرة أخرى</button><button class="btn s" data-d="0" style="width:100%">إغلاق</button>`);
+    if(r=="ed"){const i=sNow(id).pop();if(i)openAdd(gKey(i));return}if(r!="ad"||!await freshDay())return}
+  const d=date,its=addF([ingIt(ingOf(id),sQ(id))],nm1,null,rid("g"));toast("سُجّل "+its[0].n,()=>delFs(d,its))}
+function addF(items,m,fail,gk,nm0,t0,fav){const F=food,g=gk||rid("g"),ex=gOf(g),t=ex.length?gT(ex):t0?t0:date==T0()?nowT():"",gn=ex.length?gN(ex):nm0||"",its=items.map(i=>({...itm(i),m,g,...(t?{t}:{}),...(gn?{gn}:{})}));F.items.push(...its);
   /* الوجبة ونسختها في وجباتي تُحفظان معاً أو لا تُحفظان */
   const sF=()=>{const b=writeBatch(db);foods[date]=F;meals.push(fav);putF(b,date);putS(b);touch();return track(b.commit()).catch(e=>{meals=meals.filter(x=>x!=fav);throw e})};
   (fav?sF():saveFood()).catch(()=>{its.forEach(i=>{const x=F.items.indexOf(i);if(x>=0)F.items.splice(x,1)});if($("#tst"))$("#tst").remove();if(fail)fail(its);reF();warn()});reF();return its}
-function bindMeals(){const m=slot(),L=sugQ(m);
+function bindMeals(){
   document.querySelectorAll("main [data-oa]").forEach(a=>a.onclick=async()=>{if(await freshDay())openAdd("")});
   document.querySelectorAll("main [data-gg]").forEach(a=>a.onclick=()=>openAdd(a.dataset.gg));
-  document.querySelectorAll("main [data-sl]").forEach(a=>a.onclick=()=>{fsl=a.dataset.sl;reF()});
-  document.querySelectorAll("main [data-fa]").forEach(a=>a.onclick=async()=>{const x=L[+a.dataset.fa];if(!x||!await freshDay())return;const d=date,its=addF(x.items,m,null,"",x.id&&x.items.length>1?x.n:"");toast(`أُضيف إلى ${m}: ${x.n}`,()=>delFs(d,its))})}
+  document.querySelectorAll("main [data-sp]").forEach(a=>a.onclick=()=>supTap(a.dataset.sp))}
 const score=d=>(trained(d)?40:0)+({y:40,p:20}[(foods[d]||{}).adh]||0)+(((days[d]||{}).w>0)?20:0);
 function vFood(){
   const t=tot(),G=gAll();
   shell(`<h1>الأكل</h1><div class="card nv" style="margin-top:10px"><a id="pv">›</a><b>${date==T0()?"اليوم":fmt(date)}</b><a id="nx" style="${date>=T0()?"opacity:.3":""}">‹</a></div>
-  <div class="card">${mkB()}<h2 style="margin-top:18px">أو أضف بضغطة</h2>${quickH()}</div>
-  <div class="card"><h2>ما أكلته</h2>${G.map((x,i)=>`<div class="nv" style="gap:8px;${i?"margin-top:18px":""}"><div style="min-width:0"><b style="color:var(--act);font-size:14px">${gHd(x)}</b>${gN(x.a)?`<div style="font-weight:600;overflow-wrap:anywhere">${esc(gN(x.a))}</div>`:""}<div class="mu">${cntN(x.a.length)} · ${Math.round(fsum(x.a).k)} سعرة · بروتين ${r1(fsum(x.a).p)}</div></div><button class="btn s" data-gg="${esc(x.k)}" style="flex:none;padding:12px 18px">تعديل</button></div>${x.a.map(it=>`<div class="li" data-e="${food.items.indexOf(it)}" role="button" style="cursor:pointer"><div style="flex:1;min-width:0"><div>${esc(it.n)}</div><div class="mu">ب ${it.p} ك ${it.c} د ${it.f}</div></div><div style="white-space:nowrap"><b>${it.k}</b> <span class="mu">⋯</span></div></div>`).join("")}`).join("")||'<div class="mu">لم تسجل شي بعد</div>'}</div>
+  <div class="card">${mkB()}${supH()}</div>
+  <div class="card"><h2>ما أكلته</h2>${G.map(x=>mBlk(x,"",`<button class="btn s" data-gg="${esc(x.k)}" style="flex:none;padding:12px 18px">تعديل</button>`,`${gN(x.a)?`<div style="font-weight:600;overflow-wrap:anywhere">${esc(gN(x.a))}</div>`:""}<div class="mu">${cntN(x.a.length)} · ${Math.round(fsum(x.a).k)} سعرة · بروتين ${r1(fsum(x.a).p)}</div>${x.a.map((it,i)=>`<div class="li" data-e="${food.items.indexOf(it)}" role="button" style="cursor:pointer;${i==x.a.length-1?"border:0;padding-bottom:0":""}"><div style="flex:1;min-width:0"><div>${esc(it.n)}</div><div class="mu">ب ${it.p} ك ${it.c} د ${it.f}</div></div><div style="white-space:nowrap"><b>${it.k}</b> <span class="mu">⋯</span></div></div>`).join("")}`)).join("")||'<div class="mu">لم تسجل شي بعد</div>'}</div>
   <div class="card">${foodSum()}<div style="margin-top:14px">${bar("بروتين",t.p,plan.p,"var(--am)")}${bar("كارب",t.c,plan.c,"var(--act)")}${bar("دهون",t.f,plan.f,"#ff9f7a")}</div></div>
   <div class="card"><h2>التزامك بالأكل ${date==T0()?"اليوم":"في هذا اليوم"}</h2><div class="row">${["y","p","n"].map(k=>`<button class="btn s ${food.adh==k?"on":""}" data-adh="${k}">${ADS[k]}</button>`).join("")}</div></div>
   <a class="lk" id="gm">⚙ إدارة وجباتي المحفوظة</a><br><a class="lk" id="gps">⚙ تعديل خطتي الغذائية من الإعدادات</a><br>${trLink()}`);
@@ -992,7 +1005,7 @@ function vHome(){
   ${sp}<div style="border-top:1px solid var(--bd2);margin-top:12px;padding-top:12px"><h2>متوسط وزني</h2>${avH(1)}</div>
   <div class="li" style="border:0;padding-bottom:0"><span class="mu">المراجعة القادمة</span>${(D=>!D?'<span class="mu">بعد أول أسبوع وزن</span>':`<b style="color:var(${D.n<0?"--am":"--act"})">${D.n<0?"متأخرة "+nDays(-D.n):D.n==0?"اليوم":inD(D.n)}</b>`)(revDue())}</div></div>`},
   start:()=>startCard(1),
-  fq:()=>`<div class="card"><h2>الأكل اليوم</h2>${foodSum()}<div style="margin-top:14px">${mkB()}</div>${eatL()}<div style="border-top:1px solid var(--bd2);margin-top:14px;padding-top:14px"><h2>أو أضف بضغطة</h2>${quickH()}</div></div>`,
+  fq:()=>`<div class="card"><h2>الأكل اليوم</h2>${foodSum()}<div style="margin-top:14px">${mkB()}</div>${supH()}${eatL()}</div>`,
   note:()=>{const o=days[T0()]||{};return `<div class="card"><h2>ملاحظات اليوم</h2>${hasN(o)?noteH(o):'<div class="mu">اكتب أي شيء عن يومك (اختياري)</div>'}<button class="btn" data-k="nte" style="background:var(--s2)">${hasN(o)?"تعديل الملاحظات":"+ إضافة ملاحظة"}</button><a class="lk" data-k="lg" style="margin-top:6px">سجل الأيام السابقة ‹</a></div>`},
   friends:()=>perm.canView&&friends.length?fold("friends","إنجاز الأصدقاء اليوم",`<span class="mu">${friends.filter(f=>((f.ds||[]).find(x=>x.t==T0())||{}).g===1).length}/${friends.length} تمرنوا</span>`,friends.map(cardF).join("")):""};
   const bn=dueH(false);
@@ -1285,7 +1298,7 @@ function openAdd(gk){fseq++;fto="";
     const hd=t=>`<div class="nv" style="margin-bottom:10px"><h2 style="margin:0;color:var(--tx);font-size:17px;overflow-wrap:anywhere">${t}</h2><a class="lk" data-oa2="gb" style="margin:0;font-size:14px;color:var(--act);padding:10px 0;white-space:nowrap">رجوع</a></div>`;
     if(st.v=="m"){o.innerHTML=mealH();o.firstElementChild.scrollTop=y;return}
     if(st.v=="q"){const x=ingOf(st.g),ls=(ingL().find(y=>y.id==st.g)||{}).ls;
-      o.innerHTML=`<div class="dbox">${hd(esc(x.n))}<div class="mu" style="margin-bottom:10px">لكل ${UPR[x.u]}: ${macH(x)}</div>${st.ei?"":pick0()}<label>الكمية ب${UN[x.u]}</label><input data-oqn="1" type="number" step="any" inputmode="decimal" value="${esc(st.q)}" placeholder="${x.u=="p"?"مثال: 3":x.u=="m"?"مثال: 10":"مثال: 75"}" style="font-size:22px;font-weight:700">
+      o.innerHTML=`<div class="dbox">${hd(esc(x.n))}<div class="mu" style="margin-bottom:10px">لكل ${UPR[x.u]}: ${macH(x)}</div>${st.ei?"":pick0()}<label>الكمية ب${UN[x.u]}</label><input data-oqn="1" type="number" step="any" inputmode="decimal" value="${esc(st.q)}" placeholder="${x.u=="s"?"مثال: 1":x.u=="p"?"مثال: 3":x.u=="m"?"مثال: 10":"مثال: 75"}" style="font-size:22px;font-weight:700">
         <div class="chips" style="flex-wrap:wrap;overflow:visible;margin:10px 0 14px;padding:0">${ls&&!UQ[x.u].includes(ls)?`<a class="chip" data-qv="${ls}" role="button">آخر مرة ${qTx(x.u,ls)}</a>`:""}${UQ[x.u].map(v=>`<a class="chip" data-qv="${v}" role="button">${qTx(x.u,v)}</a>`).join("")}</div>${x.u=="m"?'<div class="mu" style="margin:-6px 0 12px">ملعقة صغيرة 5 مل، وكبيرة 15 مل</div>':""}
         <div id="fc">${calc()}</div><button class="btn" data-oa2="qa">${st.ei?"حفظ الكمية":B?"أضف إلى السلة":"إضافة إلى "+st.m}</button><a class="lk" data-oa2="ge" style="margin-top:6px;padding:10px 0">تعديل قيم المكوّن</a>${ingB(st.g)&&!ingH[st.g]?`<a class="lk" data-oa2="hi" style="margin:6px 0 0;margin-inline-start:22px;padding:10px 0;color:var(--mu)">إخفاء من القائمة</a>`:""}</div>`;return}
     if(st.v=="h"){o.innerHTML=`<div class="dbox">${hd("المكوّنات المخفية")}${hidL().map(x=>`<div class="qf"><div style="cursor:default"><b>${esc(x.n)}</b><span class="mu">${r1(x.k)} سعرة لكل ${UPR[x.u]}</span></div><button class="btn s" data-hs="${esc(x.id)}" style="padding:12px 18px">إظهار</button></div>`).join("")||'<div class="mu" style="padding:14px 0">لا توجد مكوّنات مخفية</div>'}</div>`;return}
@@ -1301,8 +1314,8 @@ function openAdd(gk){fseq++;fto="";
   const qty=q=>{if(!(q>0)){alert("اكتب الكمية");return}const x=L[st.o];add(x.items.map(z=>mset(z,q)),x.id&&x.items.length>1?x.n:"")};
   const top0=()=>{o.firstElementChild.scrollTop=0},opQ=(id,q,ei)=>{st.ei=ei||null;if(st.v!="q"&&st.v!="e")st.bk=st.v;st.g=id;st.q=q||"";st.v="q";R2();top0();const i=o.querySelector("[data-oqn]");i.focus()};
   const svI=async()=>{const e=st.e,n=e.n.trim(),v=k=>+e[k]||0;if(!n){alert("اكتب اسم المكوّن");return}if(["k","p","c","f"].some(k=>v(k)<0)){alert("القيم لا تكون بالسالب");return}
-    const p=v("p"),c=v("c"),f=v("f"),k=v("k")||Math.round(4*p+4*c+9*f);if(!(k>0)){alert("اكتب السعرات أو البروتين والكارب والدهون");return}
-    if(e.u!="p"&&(p+c+f>101||k>905)){alert("القيم أكبر من الممكن لكل "+UPR[e.u]+". تأكد من الأرقام.");return}
+    const p=v("p"),c=v("c"),f=v("f"),k=v("k")||Math.round(4*p+4*c+9*f);if(!(k>0)&&e.id!="crea"){alert("اكتب السعرات أو البروتين والكارب والدهون");return}
+    if(!one(e.u)&&(p+c+f>101||k>905)){alert("القيم أكبر من الممكن لكل "+UPR[e.u]+". تأكد من الأرقام.");return}
     const id=e.id||rid("i"),x={n,u:e.u,k,p,c,f},old=ingC[id];ingC[id]=x;st.s="";opQ(id,st.ei?st.q:"",st.ei);setDoc(uref("settings/ingr"),{m:{[id]:x}},{merge:true}).catch(()=>{putKey(ingC,id,old);if(o.isConnected&&st.g==id&&st.v=="q"){st.ei=null;st.v="g";R2()}warn()})};
   o.onclick=async e=>{if(e.target==o){close();return}const g=q=>e.target.closest(q),ig=g("[data-ig]"),ot=g("[data-ot]"),qv=g("[data-qv]"),ou=g("[data-ou]"),hs=g("[data-hs]"),sl=g("[data-sl]"),oq=g("[data-oq]"),fa=g("[data-fa]"),fq=g("[data-fq]"),mi=g("[data-mi]"),mx=g("[data-md]"),t=g("[data-oa2]");
     if(sl){const m=sl.dataset.sl;st.o=-1;st.m=m;if(B){B.m=m;bskS();fsl=m;reF();R2()}else if(st.v=="m")upd(()=>G().forEach(i=>i.m=m));else{fsl=m;gid=curG(m);reF();R2()}}
@@ -1372,7 +1385,7 @@ function vMeals(){
   act({bk:()=>{md=null;mEd=null;go("food")},mc:()=>{md=null;mEd=null;draw()},me:s=>{mEd=s.i;md=null;draw();scrollTo(0,0)},
     ia:()=>{md.items.push({n:"",k:"",p:"",c:"",f:""});draw()},ix:s=>{md.items.splice(+s.i,1);draw()},
     md:async s=>{const m=meals.find(x=>x.id==s.i);if(!m||!await ask("حذف وجبة «"+m.n+"»؟ تنتقل إلى سجل المحذوف، ويمكنك استرجاعها منه."))return;if(mEd==s.i){mEd=null;md=null}delS(m)},
-    ms:async()=>{const its=[];for(const z of md.items){const n=(z.n||"").trim(),p=+z.p||0,c=+z.c||0,f=+z.f||0;let k=+z.k||0;if(!n&&!k&&!p&&!c&&!f)continue;if(!n){alert("اكتب اسم كل صنف");return}if(!k)k=Math.round(4*p+4*c+9*f);if(!(k>0)){alert("اكتب السعرات أو البروتين والكارب والدهون لـ «"+n+"»");return}its.push(itm({...z,n,k,p,c,f}))}
+    ms:async()=>{const its=[];for(const z of md.items){const n=(z.n||"").trim(),p=+z.p||0,c=+z.c||0,f=+z.f||0;let k=+z.k||0;if(!n&&!k&&!p&&!c&&!f)continue;if(!n){alert("اكتب اسم كل صنف");return}if(!k)k=Math.round(4*p+4*c+9*f);if(!(k>0)&&!z.ii){alert("اكتب السعرات أو البروتين والكارب والدهون لـ «"+n+"»");return}its.push(itm({...z,n,k,p,c,f}))}
       if(!its.length){alert("اكتب صنفاً واحداً على الأقل");return}const n=(md.n||"").trim()||its[0].n;if(ed)Object.assign(ed,{n,items:its});else meals.push({id:rid("m"),n,items:its});md=null;mEd=null;await saveMeals();draw()}},
   (s,v)=>{if(s.c=="mn")md.n=v;else if(s.c=="mi"){const z=md.items[+s.i];z[s.f]=v;delete z.ii;delete z.iq}});
 }

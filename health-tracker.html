@@ -152,7 +152,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where,writeBatch as writeBatch0,deleteField as deleteField0} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const VER="3.9.11"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
+const VER="3.9.12"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -1136,7 +1136,7 @@ const nt=d=>Math.abs(d)<0.05?"":`<span class="tag eq">${d>0?"▲ +":"▼ −"}${
 /* ----- المشاركة ----- */
 function ensureShare(){if(!shareDoc)shareDoc={viewers:[],name:"",priv:{...DEFP}};if(!shareDoc.viewers)shareDoc.viewers=[];shareDoc.priv={...DEFP,...(shareDoc.priv||{})}}
 async function syncShare(){
-  if(!shareDoc||!perm.canShare)return;ensureShare();
+  if(!shareDoc||!perm.canShare)return true;ensureShare();
   const pv=shareDoc.priv,t=T0(),ds=[];
   for(let i=13;i>=0;i--){const d=addD(t,-i),o={t:d};
     if(pv.gym)o.g=trained(d)?1:0;
@@ -1148,7 +1148,10 @@ async function syncShare(){
   const out={viewers:shareDoc.viewers,kept:shareDoc.viewers,name:dispName(),priv:pv,upd:Date.now(),ds};
   if(pv.meas){const ks=Object.keys(meas).sort();if(ks.length){out.m={t:ks[ks.length-1],v:meas[ks[ks.length-1]]};if(ks.length>1)out.m0={t:ks[0],v:meas[ks[0]]}}}
   if(pv.w){const W=weeks().filter(x=>x.done).slice(-4).map(x=>({s:x.s,a:Math.round(x.a*10)/10}));if(W.length)out.wk=W}
-  try{await setDoc(doc(db,`share/${U.uid}`),out);shareDoc=out;await regUid()}catch(e){}}
+  try{await setDoc(doc(db,`share/${U.uid}`),out);shareDoc=out;await regUid();return true}catch(e){return false}}
+/* تغيير في المشاركة: إن رفضه الخادم يعود كما كان مع تنبيه، حتى لا يظن أنه أضاف أو أخفى ولم يحدث */
+const MAXV=10;
+async function shChg(f,m){ensureShare();const v=shareDoc.viewers.slice(),p={...shareDoc.priv};f(shareDoc);draw();if(await syncShare())return;const n=shareDoc.viewers.length;shareDoc.viewers=v;shareDoc.priv=p;if(page=="friends")draw();alert(m(n))}
 /* يسجّل رقم الحساب ليتمكن المدير من إخفاء المشاركة دون أن يقرأها */
 async function regUid(){if(OWN||!U||regd==U.uid)return;const id=U.uid;try{await setDoc(doc(db,"allowed",(U.email||"").toLowerCase()),{uid:id},{merge:true});regd=id}catch(e){}}
 async function loadFriends(){friends=[];friendsErr=false;if(!perm.canView)return;
@@ -1328,17 +1331,18 @@ function vWsum(){
 /* ----- الأصدقاء ----- */
 function vFriends(){
   const S=shareDoc||{viewers:[],name:"",priv:DEFP},pv={...DEFP,...(S.priv||{})};
-  shell(`<h1>الأصدقاء</h1><div class="sub">شارك تقدمك مع أصدقائك المقرّبين فقط (3 كحد أقصى)</div>
+  shell(`<h1>الأصدقاء</h1><div class="sub">شارك تقدمك مع أصدقائك المقرّبين فقط</div>
   ${perm.canShare?`<div class="card"><h2>اسمي الظاهر لهم</h2><input data-c="nm" value="${esc(dispName())}"></div>
-  <div class="card"><h2>من يرى بياناتي (${S.viewers.length}/3)</h2>${S.viewers.map((e,i)=>`<div class="li"><span style="word-break:break-all">${esc(e)}</span><a data-k="rv" data-i="${i}" style="color:var(--rd);padding:6px">حذف</a></div>`).join("")||'<div class="mu">لا أحد بعد</div>'}
-  ${S.viewers.length<3?`<label>بريد صديقك</label><input id="ve" type="email" inputmode="email" placeholder="name@gmail.com"><button class="btn" data-k="av">إضافة</button>`:""}
+  <div class="card"><h2>من يرى بياناتي (${S.viewers.length} من ${MAXV})</h2>${S.viewers.map((e,i)=>`<div class="li"><span style="word-break:break-all">${esc(e)}</span><a data-k="rv" data-i="${i}" style="color:var(--rd);padding:6px">حذف</a></div>`).join("")||'<div class="mu">لا أحد بعد</div>'}
+  ${S.viewers.length<MAXV?`<label>بريد صديقك</label><input id="ve" type="email" inputmode="email" placeholder="name@gmail.com"><button class="btn" data-k="av">إضافة</button>`:""}
   <div class="mu" style="margin-top:8px">يرى صديقك بياناتك إذا كان حسابه مفعّلاً عند المشرف. وليراك أنت، يضيف هو بريدك عنده.</div></div>
   <div class="card"><h2>ما الذي أشاركه</h2>${PVN.map(([k,l])=>`<div class="li"><span>${l}</span><button class="btn s ${pv[k]?"on":""}" data-k="tg" data-v="${k}">${pv[k]?"ظاهر":"مخفي"}</button></div>`).join("")}<div class="mu" style="margin-top:8px">ما تخفيه لا يُرفع أصلاً. التحديث يتم تلقائياً بعد كل تسجيل.</div></div>`:'<div class="warn">المشرف أوقف مشاركة بياناتك.</div>'}
   ${perm.canView?`<h2 style="margin-top:6px">أصدقائي</h2>${friendsErr?'<div class="warn">تعذر تحميل الأصدقاء. أعد المحاولة لاحقاً.</div>':""}${friends.map(cardF).join("")||'<div class="mu">لا أحد شاركك بياناته بعد</div>'}`:'<div class="warn">المشرف أوقف رؤية الأصدقاء لحسابك.</div>'}`);
-  act({rv:async s=>{ensureShare();shareDoc.viewers.splice(+s.i,1);await syncShare();draw()},
+  act({rv:s=>shChg(d=>d.viewers.splice(+s.i,1),()=>"تعذر الحذف. صديقك ما زال يرى بياناتك، حاول مرة ثانية."),
     av:async()=>{const e=$("#ve").value.trim().toLowerCase();if(!e.includes("@")){alert("اكتب بريداً صحيحاً");return}if(e==(U.email||"").toLowerCase()){alert("هذا بريدك أنت");return}
-      ensureShare();if(shareDoc.viewers.includes(e)||shareDoc.viewers.length>=3)return;shareDoc.viewers.push(e);await syncShare();draw()},
-    tg:async s=>{ensureShare();shareDoc.priv[s.v]=!shareDoc.priv[s.v];await syncShare();draw()},
+      ensureShare();if(shareDoc.viewers.includes(e)){alert("هذا البريد مضاف من قبل");return}if(shareDoc.viewers.length>=MAXV)return;
+      shChg(d=>d.viewers.push(e),n=>"تعذرت إضافة صديقك، ولم يتغير شيء."+(n>3?" قد تكون قواعد الحماية ما زالت تسمح بـ3 فقط.":""))},
+    tg:s=>shChg(d=>{d.priv[s.v]=!d.priv[s.v]},()=>"تعذر حفظ التغيير، ورجع كما كان. حاول مرة ثانية."),
     fo:s=>{frI=+s.i;frBk="friends";go("fr")}},
   (s,v,fin)=>{if(s.c=="nm"&&fin){ensureShare();setNm(v)}});
 }

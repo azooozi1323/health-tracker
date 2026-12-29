@@ -39,7 +39,7 @@ input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--b
 .li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:14px}
 .mu{color:var(--mu);font-size:12px}
 .warn{background:var(--wnb);color:var(--am);border-radius:12px;padding:10px;font-size:12px;font-weight:600;margin-bottom:10px}
-.st{display:flex;text-align:center}.st>div{flex:1}.st b{display:block;font-size:19px}.st span{font-size:11px;color:var(--mu)}.hn{font-family:"Aref Ruqaa","IBM Plex Sans Arabic",serif;font-weight:700;font-size:1.3em;line-height:1.5;color:var(--act);overflow-wrap:anywhere}.stg{margin-top:3px}.tgs{display:flex;flex-wrap:wrap;gap:4px}.tgs:not(:empty){margin-top:5px}.stg .up{color:var(--gr)}.stg .dn{color:var(--rd)}
+.st{display:flex;text-align:center}.st>div{flex:1}.st b{display:block;font-size:19px}.st span{font-size:11px;color:var(--mu)}.hn{font-family:"Aref Ruqaa","IBM Plex Sans Arabic",serif;font-weight:700;font-size:1.3em;line-height:1.5;color:var(--act);overflow-wrap:anywhere}.mrl{cursor:pointer;gap:12px;justify-content:flex-start}.mrl svg{flex:none;color:var(--act)}.mrl>div{flex:1;min-width:0;overflow-wrap:anywhere}.stg{margin-top:3px}.tgs{display:flex;flex-wrap:wrap;gap:4px}.tgs:not(:empty){margin-top:5px}.stg .up{color:var(--gr)}.stg .dn{color:var(--rd)}
 .tag{padding:3px 8px;border-radius:10px;font-size:12px;font-weight:700}
 .up{background:var(--upb);color:var(--gr)}.dn{background:var(--dnb);color:var(--rd)}.eq{background:var(--s2);color:var(--mu)}
 .bar{height:7px;border-radius:5px;background:var(--bd)}.bar i{display:block;height:7px;border-radius:5px}
@@ -152,7 +152,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where,writeBatch as writeBatch0,deleteField as deleteField0} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const VER="3.9.9"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
+const VER="3.9.10"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -228,13 +228,13 @@ function goalsCard(op){const ws=rvS(T0()),S=wkStat(ws),ds=Array.from({length:7},
 const IC={report:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>',home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',weight:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 10a4 4 0 018 0M12 10l2-2"/>',food:'<path d="M7 3v8a2 2 0 004 0V3M9 11v10M17 3c-2 2-2 8 0 9v9"/>',train:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',lib:'<path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/>',plans:'<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>',meas:'<path d="M4 17L17 4l3 3L7 20zM9 11l2 2M12 8l2 2"/>',friends:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-5.5 6-5.5s6 2 6 5.5M16 14.5c3 0 5 1.8 5 4.5"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',admin:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/>'};
 const NAME={home:"الرئيسية",weight:"الوزن",food:"الأكل",train:"التمارين",plans:"الخطط",lib:"المكتبة",meas:"القياسات",friends:"الأصدقاء",admin:"الإدارة",report:"التقرير",more:"المزيد"};
 /* صفحات تُفتح من «المزيد» أو «التقرير»، وزر الرجوع يعيدك إلى حيث كنت */
-const SUBP=["log","day","wk","lib","cardio","wsum","ai","wtrash","backup"];let mbk="";
+const SUBP=["log","day","wk","lib","cardio","wsum","ai","wtrash","backup","set"];let mbk="";
 function shell(body){
   const ks=["home","weight","train","food","meas","report","friends","admin","more"],pg=page=="wtrash"?trb:page,sel=mbk&&pg!="wk"&&SUBP.includes(pg)?mbk:"";
   const nav=ks.map(k=>`<a class="${(sel||{meals:"food",set:"admin",pedit:"train",prog:"train",cpick:"train",plans:"train",lib:"train",wk:"train",cw:"train",tset:"train",hist:"train",cardio:"train",wsum:"home",ai:"home",log:"more",day:"more",rev:"weight",revp:"weight",fr:"friends"}[pg]||pg)==k?"on":""}" data-p="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${k=="admin"&&!ADM?"الإعدادات":NAME[k]}</a>`).join("");
-  R.innerHTML=`<div class="app"><nav>${nav}<a style="margin-top:20px;font-size:10px;font-weight:600;opacity:.6;cursor:default">نسخة ${VER}</a><a id="out" style="margin-top:4px">خروج</a></nav><main><div class="logo">ABU <b>HAKEEM</b></div>${body}</main></div>`;
-  document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>{if(a.dataset.p=="lib")pick=null;if(a.dataset.p=="train")tmode=null;if(a.dataset.p=="plans")pcat=null;go(a.dataset.p=="admin"&&!ADM?"set":a.dataset.p)});
-  $("#out").onclick=logout;document.querySelectorAll("[data-tr]").forEach(a=>a.onclick=openTr);document.querySelectorAll("[data-av]").forEach(a=>a.onclick=()=>a.dataset.av=="1"?openRev():openRevP(a.dataset.av));document.querySelectorAll("[data-po]").forEach(a=>a.onclick=openPost);document.querySelectorAll("main [data-ef]").forEach(a=>a.onclick=()=>openEff(a.dataset.ef));document.querySelectorAll("[data-ac]").forEach(a=>a.onclick=()=>{const k=a.dataset.ac;FO[k]=!FO[k];a.parentNode.classList.toggle("op",FO[k]);a.setAttribute("aria-expanded",FO[k]);try{localStorage.setItem("ht_fold",JSON.stringify(FO))}catch(e){}});enh();bindMeals();
+  R.innerHTML=`<div class="app"><nav>${nav}<a style="margin-top:20px;font-size:10px;font-weight:600;opacity:.6;cursor:default">نسخة ${VER}</a></nav><main><div class="logo">ABU <b>HAKEEM</b></div>${body}</main></div>`;
+  document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>{mbk="";if(a.dataset.p=="lib")pick=null;if(a.dataset.p=="train")tmode=null;if(a.dataset.p=="plans")pcat=null;go(a.dataset.p=="admin"&&!ADM?"set":a.dataset.p)});
+  document.querySelectorAll("[data-tr]").forEach(a=>a.onclick=openTr);document.querySelectorAll("[data-av]").forEach(a=>a.onclick=()=>a.dataset.av=="1"?openRev():openRevP(a.dataset.av));document.querySelectorAll("[data-po]").forEach(a=>a.onclick=openPost);document.querySelectorAll("main [data-ef]").forEach(a=>a.onclick=()=>openEff(a.dataset.ef));document.querySelectorAll("[data-ac]").forEach(a=>a.onclick=()=>{const k=a.dataset.ac;FO[k]=!FO[k];a.parentNode.classList.toggle("op",FO[k]);a.setAttribute("aria-expanded",FO[k]);try{localStorage.setItem("ht_fold",JSON.stringify(FO))}catch(e){}});enh();bindMeals();
 }
 const acc=(k,t,sm,b)=>`<div class="${FO[k]?"op":""}"><div class="ach" data-ac="${k}" role="button" aria-expanded="${!!FO[k]}"><b>${t}</b><span class="mu">${sm}</span><i>⌄</i></div><div class="acb">${b}</div></div>`;
 function enh(){document.querySelectorAll("main select").forEach(s=>{if(s.dataset.e)return;s.dataset.e=1;s.style.display="none";const d=document.createElement("div");d.className="sel";d.style.marginBottom=s.style.marginBottom;d.innerHTML=`<span>${esc(s.options[s.selectedIndex]?s.options[s.selectedIndex].text:"")}</span><i>⌄</i>`;d.onclick=()=>openSel(s,d);s.after(d)});
@@ -275,10 +275,17 @@ function openSel(s,d){const o=newSh(),tt=lblOf(s);
   o.innerHTML=`<div class="dbox">${tt?`<div class="sht">${esc(tt)}</div>`:""}${[...s.options].map((x,i)=>`<div class="opt ${i==s.selectedIndex?"on":""}" data-i="${i}"><span>${esc(x.text)}</span><b>${i==s.selectedIndex?"✓":""}</b></div>`).join("")}</div>`;
   pop(o);
   o.onclick=e=>{const t=e.target.closest(".opt");if(t){s.selectedIndex=+t.dataset.i;d.firstChild.textContent=s.options[s.selectedIndex].text;s.dispatchEvent(new Event("input",{bubbles:true}));s.dispatchEvent(new Event("change",{bubbles:true}))}if(t||e.target==o)o.remove()}}
+/* أيقونات صفحة «المزيد» */
+const MIC={log:'<rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4M8 15h5"/>',wsum:'<path d="M5 20v-6M12 20V5M19 20v-9"/>',ai:'<path d="M12 3l2 6.5L20.5 12 14 14.5 12 21l-2-6.5L3.5 12 10 9.5z"/>',nm:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/>',set:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',backup:'<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M4 20h16"/>',wtrash:'<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>'};
 function vMore(){
-  const it=[["log","سجل الأيام والملاحظات"],["ai","تحليل بالذكاء الاصطناعي"],["wsum","ملخص الأسبوع"],["cardio","الكارديو والنادي"],["lib","مكتبة التمارين"],["wtrash","سجل المحذوف ("+Object.keys(trash).length+")"],["backup","نسخة احتياطية"]];
-  shell(`<h1>المزيد</h1><div class="sub">${esc(U.email||"")}</div>${it.map(([k,l])=>`<div class="card ex" data-k="g" data-v="${k}"><b style="flex:1">${l}</b><span class="mu">‹</span></div>`).join("")}<button class="btn d" data-k="lo">تسجيل خروج</button>`);
-  act({g:s=>{if(s.v=="wtrash"){openTr();return}if(s.v=="lib")pick=null;if(s.v=="log")lgf="a";if(s.v=="cardio")cdate=T0();if(s.v=="wsum")wsd=T0();mbk="more";go(s.v)},lo:logout});
+  const bk=goals.bk>0?iso(new Date(goals.bk)):"",bn=bk?dd(bk,T0()):0,tn=Object.keys(trash).length;
+  const G=[["متابعتي",[["log","سجل الأيام والملاحظات","كل ما سجّلته في أي يوم"],["wsum","ملخص الأسبوع","أسبوعك مقارنة بالذي قبله"],["ai","تحليل بالذكاء الاصطناعي","انسخ ملخص 30 يوماً واسأل Claude"]]],
+    ["حسابي",[["nm","اسمي",esc(dispName())],["set","الإعدادات","المظهر والأهداف وترتيب الرئيسية"]]],
+    ["بياناتي",[["backup","نسخة احتياطية",bk?`<span ${bn>30?'style="color:var(--am)"':""}>آخر نسخة: ${fmtY(bk)}${bn>30?" · حان وقت نسخة جديدة":""}</span>`:"لم تحفظ نسخة بعد"],["wtrash","سجل المحذوف",tn?`${tn} · يمكنك استرجاع ما حذفته`:"فارغ"]]]];
+  shell(`<h1>المزيد</h1><div class="sub" style="overflow-wrap:anywhere">${esc(U.email||"")}</div>${G.map(([t,L])=>`<div class="mu" style="margin:0 6px 7px;font-weight:600">${t}</div><div class="card" style="padding:2px 16px">${L.map(([k,l,s])=>`<div class="li mrl" data-k="g" data-v="${k}" role="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MIC[k]}</svg><div><b>${l}</b><div class="mu">${s}</div></div><span class="mu">‹</span></div>`).join("")}</div>`).join("")}<button class="btn d" data-k="lo">تسجيل خروج</button>`);
+  act({g:async s=>{if(s.v=="wtrash"){openTr();return}
+    if(s.v=="nm"){const v=await askIn("الاسم الذي يظهر في الرئيسية ولأصدقائك",dispName());if(v===null)return;setNm(v);if(page=="more")draw();return}
+    if(s.v=="log")lgf="a";if(s.v=="wsum")wsd=T0();mbk="more";go(s.v)},lo:async()=>{if(await ask("تسجيل الخروج من حسابك؟","خروج"))logout()}});
 }
 /* النسخة الاحتياطية: تُقرأ من الخادم مباشرة، ولا تشمل المشاركة ولا بريد الأصدقاء */
 const BKC=["days","food","meas","cardio","wlog","plans","trash"],BKS=["plan","goals","exlib","meals","avg","ingr"],BKN={food:"أيام أكل",meas:"قياسات",cardio:"أيام كارديو",wlog:"تمارين",plans:"خطط",trash:"محذوفات"};
@@ -316,6 +323,7 @@ function vBackup(){
   <div class="card"><h2>استرجاع من ملف</h2><div class="mu" style="margin-bottom:10px">اختر ملف نسخة سابقة. يسألك الموقع قبل أي تغيير.</div><input type="file" id="bi" accept=".json,application/json"></div>`);
   act({bk:()=>go(mbk||"more"),mk:async()=>{if(pend){alert("انتظر حتى يُحفظ آخر ما سجّلته، ثم أعد المحاولة.");return}
     try{const R=await bkRead();bkUrl=URL.createObjectURL(new Blob([JSON.stringify({app:"health-tracker",v:1,ver:VER,at:Date.now(),uid:U.uid,data:R})],{type:"application/json"}));if(page=="backup")draw()}catch(e){alert("تعذر تجهيز النسخة. تأكد من الاتصال ثم أعد المحاولة.")}}});
+  if($("#bf"))$("#bf").onclick=()=>{goals.bk=Date.now();saveG()};
   $("#bi").onchange=async e=>{const i=e.target,f=i.files[0];if(f)await bkRestore(f);i.value=""}}
 let nop={};
 function dlg(h){return new Promise(r=>{const o=document.createElement("div");o.className="dlg";o.innerHTML=`<div class="dbox">${h}</div>`;pop(o);const i=o.querySelector("input"),c=v=>{o.remove();r(v)};
@@ -1121,7 +1129,8 @@ const trained=d=>!!((cardio[d]||{}).gym||cses(d).length||Object.values(wlogs||{}
 const wBurn=ds=>ds.reduce((a,d)=>a+Object.values(wlogs||{}).reduce((b,l)=>b+(l.date==d&&hasSets(l)?+l.kc||0:0),0),0),cBurn=ds=>ds.reduce((a,d)=>a+cses(d).reduce((b,x)=>b+(+x.k||0),0),0);
 const effA=ds=>{const v=ds.flatMap(d=>Object.values(wlogs||{}).filter(l=>l.date==d&&hasSets(l)&&l.ef>0).map(l=>l.ef));return v.length?Math.round(v.reduce((a,b)=>a+b)/v.length*5)/10:0};
 const kc=d=>{const f=foods[d];return f&&f.items?f.items.reduce((a,x)=>a+(+x.k||0),0):0};
-const dispName=()=>(shareDoc&&shareDoc.name)||(U.displayName)||(U.email||"").split("@")[0];
+const setNm=v=>{v=v.trim().slice(0,40);if(v)goals.nm=v;else delete goals.nm;saveG();if(shareDoc){shareDoc.name=v;syncShare()}};
+const dispName=()=>goals.nm||(shareDoc&&shareDoc.name)||(U.displayName)||(U.email||"").split("@")[0];
 const nt=d=>Math.abs(d)<0.05?"":`<span class="tag eq">${d>0?"▲ +":"▼ −"}${f1(Math.abs(d))}</span>`;
 
 /* ----- المشاركة ----- */
@@ -1188,7 +1197,7 @@ function vSet(){
   <div class="row"><button class="btn s ${w.on?"on":""}" data-k="gt" data-g="wt" style="margin-top:10px">${w.on?"ظاهر في الرئيسية":"مخفي"}</button><button class="btn s" data-k="wr" style="margin-top:10px">إعادة ضبط من الآن</button></div></div>
   <div class="card"><h2>ترتيب الرئيسية</h2>${g.ord.map((k,i)=>`<div class="li"><span>${SECN[k]}</span><div style="display:flex;gap:4px"><button class="btn s" data-k="ou" data-i="${i}">↑</button><button class="btn s" data-k="od" data-i="${i}">↓</button><button class="btn s ${g.hid[k]?"":"on"}" data-k="oh" data-v="${k}">${g.hid[k]?"مخفي":"ظاهر"}</button></div></div>`).join("")}</div>`);
   const ws=async()=>{if(!w.start&&w.target>0&&w.end&&wcur()){w.start=+f1(wcur());w.sd=T0()}await saveG();draw()};
-  act({bk:()=>go(ADM?"admin":"home"),th:async s=>{setTh(s.v);await saveG();draw()},gt:async s=>{if(s.g=="wt")w.on=w.on?0:1;else on[s.g]=on[s.g]?0:1;await saveG();draw()},
+  act({bk:()=>go(mbk||(ADM?"admin":"home")),th:async s=>{setTh(s.v);await saveG();draw()},gt:async s=>{if(s.g=="wt")w.on=w.on?0:1;else on[s.g]=on[s.g]?0:1;await saveG();draw()},
     sp:async()=>{const q=i=>+$(i).value||0;plan={kcal:q("#pk"),p:q("#pp"),c:q("#pc"),f:q("#pf")};setDoc(doc(db,`users/${U.uid}/settings/plan`),plan).catch(warn);draw()},
     wr:async()=>{if(!(w.target>0&&w.end)){alert("حدد الوزن المستهدف والموعد أولاً");return}if(!wcur()){alert("سجّل وزنك أولاً");return}
       if(!await ask("إعادة ضبط تتبع الوزن من الآن؟ يصبح وزنك الحالي نقطة البداية واليوم تاريخ البداية، ويبقى الهدف والموعد.","إعادة ضبط",true))return;w.start=+f1(wcur());w.sd=T0();await saveG();draw()},
@@ -1320,7 +1329,7 @@ function vWsum(){
 function vFriends(){
   const S=shareDoc||{viewers:[],name:"",priv:DEFP},pv={...DEFP,...(S.priv||{})};
   shell(`<h1>الأصدقاء</h1><div class="sub">شارك تقدمك مع أصدقائك المقرّبين فقط (3 كحد أقصى)</div>
-  ${perm.canShare?`<div class="card"><h2>اسمي الظاهر لهم</h2><input data-c="nm" value="${esc(S.name||dispName())}"></div>
+  ${perm.canShare?`<div class="card"><h2>اسمي الظاهر لهم</h2><input data-c="nm" value="${esc(dispName())}"></div>
   <div class="card"><h2>من يرى بياناتي (${S.viewers.length}/3)</h2>${S.viewers.map((e,i)=>`<div class="li"><span style="word-break:break-all">${esc(e)}</span><a data-k="rv" data-i="${i}" style="color:var(--rd);padding:6px">حذف</a></div>`).join("")||'<div class="mu">لا أحد بعد</div>'}
   ${S.viewers.length<3?`<label>بريد صديقك</label><input id="ve" type="email" inputmode="email" placeholder="name@gmail.com"><button class="btn" data-k="av">إضافة</button>`:""}
   <div class="mu" style="margin-top:8px">يرى صديقك بياناتك إذا كان حسابه مفعّلاً عند المشرف. وليراك أنت، يضيف هو بريدك عنده.</div></div>
@@ -1331,7 +1340,7 @@ function vFriends(){
       ensureShare();if(shareDoc.viewers.includes(e)||shareDoc.viewers.length>=3)return;shareDoc.viewers.push(e);await syncShare();draw()},
     tg:async s=>{ensureShare();shareDoc.priv[s.v]=!shareDoc.priv[s.v];await syncShare();draw()},
     fo:s=>{frI=+s.i;frBk="friends";go("fr")}},
-  (s,v,fin)=>{if(s.c=="nm"&&fin){ensureShare();shareDoc.name=v.trim();syncShare()}});
+  (s,v,fin)=>{if(s.c=="nm"&&fin){ensureShare();setNm(v)}});
 }
 function vFriend(){
   const f=friends[frI];if(!f){go("friends");return}

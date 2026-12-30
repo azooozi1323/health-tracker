@@ -138,6 +138,7 @@ body.an .rvl>*{animation:rvi .45s ease-out backwards}body.an .rvl>*:nth-child(2)
 .stp{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0}.stp>a{flex:none;width:52px;height:52px;line-height:50px;border-radius:16px;background:var(--in2);text-align:center;font-size:26px;cursor:pointer}.stp input{width:130px;text-align:center;font-size:44px;font-weight:700;color:var(--act);background:none;border:0;padding:0}
 .wkb{display:flex;gap:6px;align-items:flex-end;margin-top:16px}.wkb>div{flex:1;text-align:center;cursor:pointer;min-width:0}.wkb i{display:block;border-radius:7px;background:var(--bd);margin:4px auto 6px;width:100%;max-width:30px}.wkb b{font-size:12px;min-height:16px;display:block}.wkb span{font-size:11px;color:var(--mu)}.wkb .td span{color:var(--act);font-weight:700}
 @media (max-width:350px){.wkb{gap:3px}.wkb span{font-size:9.5px}}
+.svb{position:sticky;bottom:0;z-index:20;margin:14px -16px -48px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--bd2)}.svb .btn.s{padding:14px 8px;font-size:15px}.svb .btn:disabled{opacity:.45}body:has(.svb) #tst{bottom:calc(112px + env(safe-area-inset-bottom))}.rd{flex:none;width:28px;height:28px;line-height:28px;border-radius:50%;background:var(--in2);text-align:center;font-weight:700}.rd.on{background:var(--ac);color:#fff}
 .seg{display:flex;gap:4px;background:var(--in);border-radius:14px;padding:4px}.seg a{flex:1;min-height:40px;line-height:40px;border-radius:11px;text-align:center;font-size:14px;font-weight:600;color:var(--mu);cursor:pointer}.seg a.on{background:var(--s2);color:var(--act)}.cpg{display:block;direction:ltr;margin:4px 0 10px}.cpg text{font-size:11px;fill:var(--mu)}
 .fdg{display:grid;grid-template-columns:repeat(7,1fr);gap:8px 5px;text-align:center}.fdg span,.fdg b{display:block;font-size:10.5px;color:var(--mu);font-weight:400;min-height:15px;white-space:nowrap}.fdg i{display:block;height:28px;line-height:28px;border-radius:9px;background:var(--s2);font-style:normal;font-weight:700;margin:2px 0}.fdg i.on{background:var(--upb);color:var(--gr)}.fdg b{color:var(--tx)}.fdg u{display:block;height:4px;border-radius:4px;background:var(--bd2)}
 .gls{display:flex;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid var(--bd2)}.gls>div{flex:1;min-width:0}.gls>a{flex:none;width:44px;height:44px;line-height:42px;border-radius:13px;background:var(--in2);text-align:center;font-size:22px;cursor:pointer}.gls input{width:74px;flex:none;text-align:center;font-weight:700;padding:10px 2px}
@@ -159,7 +160,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where,writeBatch as writeBatch0,deleteField as deleteField0} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const VER="4.0.4"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
+const VER="4.0.5"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -374,7 +375,7 @@ async function load(){
   days=O(dS,{});if(pS.exists())plan={...plan,...pS.data()};
   if(gS.exists()){const x=gS.data();goals={...DG,...x,on:{...DG.on,...x.on},v:{...DG.v,...x.v},wt:{...DG.wt,...x.wt},hid:{...x.hid},ord:(x.ord&&x.ord.includes("wq"))?[...x.ord.filter(k=>DG.ord.includes(k)),...DG.ord.filter(k=>!x.ord.includes(k))]:DG.ord.slice()};if(goals.hid.fq&&!goals.hid.rings)goals.hid.fq=false;goals.hid.rings=true;if(x.ord&&!x.ord.includes("cardio")){const o=goals.ord.filter(k=>k!="cardio");o.splice(o.indexOf("start")+1,0,"cardio");goals.ord=o}}
   setTh(goals.th);
-  foods=O(fS,{});cardio=O(cS,{});meas=O(mS,{});wlogs=O(wS,{});backL();
+  foods=O(fS,{});cardio=O(cS,{});meas=O(mS,{});wlogs=O(wS,{});backL();dfL();
   SV={};for(const k in foods)SV["food/"+k]=cln(foods[k]);for(const k in cardio)SV["cardio/"+k]=cln(cardio[k]);if(mlS.exists())SV["settings/meals"]=cln(mlS.data());
   food=foods[T0()]||{items:[]};if(!food.items)food.items=[];foods[T0()]=food;
   if(eS.exists()){const x=eS.data();exn=x.names||{};custom=x.custom||[];curPlan=x.cur||"";curCard=x.curC||""}
@@ -432,7 +433,6 @@ const delFs=(d,its)=>{const a=(foods[d]||{}).items||[],o=a.slice(),l=its.filter(
 const delM=d=>{const o=meas[d];trTx(b=>{delete meas[d];trAdd(b,{k:"m",d,v:o});b.delete(uref("meas/"+d))},()=>putKey(meas,d,o))};
 const delC=(d,i)=>{const o=cardio[d],x=o.s[i];trTx(b=>{cardio[d]={s:o.s.filter((_,j)=>j!=i),gym:o.gym||0};trAdd(b,{k:"c",d,v:x});b.set(uref("cardio/"+d),cardio[d])},()=>putKey(cardio,d,o))};
 const delP=P=>{const o=plans,c=curPlan,cc=curCard,on=P.id==c||P.id==cc;trTx(b=>{plans=plans.filter(p=>p!=P);if(c==P.id)curPlan="";if(cc==P.id)curCard="";trAdd(b,{k:"p",t:P.name,on:on?1:0,v:P});b.delete(uref("plans/"+P.id));if(on)putCfg(b)},()=>{plans=o;curPlan=c;curCard=cc})};
-const delPD=(P,i)=>{const x=P.days[i];trTx(b=>{P.days.splice(i,1);trAdd(b,{k:"pd",t:x.name,pid:P.id,pn:P.name,i,v:x});putP(b,P)},()=>P.days.splice(i,0,x))};
 const delPX=(P,d,j)=>{const x=d.ex[j];trTx(b=>{d.ex.splice(j,1);trAdd(b,{k:"px",t:exT(x),pid:P.id,pn:P.name,di:d.id,dn:d.name,i:j,v:x});putP(b,P)},()=>d.ex.splice(j,0,x))};
 const delPA=(L,key,x,dn)=>{const o=L.add;trTx(b=>{L.add=o.filter(y=>y!=x);trAdd(b,{k:"pa",t:exT(x),key,d:L.date,pid:L.plan,di:L.day,dn,v:x});b.set(uref("wlog/"+key),cln(L))},()=>{L.add=o})};
 const exT=x=>(x.id&&nm(x.id))||x.n||"تمرين";
@@ -736,7 +736,7 @@ const EQAR={"":"بدون أداة","body only":"وزن الجسم","machine":"ج
 const LVAR={"beginner":"مبتدئ","intermediate":"متوسط","expert":"متقدم"};
 const WDN=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],WDO=[6,0,1,2,3,4,5];
 const TPL={"":["فارغة (أضيف الأيام بنفسي)",[]],"ppl":["دفع / سحب / أرجل",[["دفع","الصدر"],["سحب","الظهر"],["أرجل","الأرجل"]]],"five":["أكتاف / ظهر / صدر / أرجل / أذرع",[["أكتاف","الأكتاف"],["ظهر","الظهر"],["صدر","الصدر"],["أرجل","الأرجل"],["أذرع","الذراع الأمامي"]]]};
-let LIB=null,LIBM={},inf=null,libErr=false,exn={},custom=[],curPlan="",curCard="",plans=[],wlogs=null,q="",grp="الصدر",eqf="",lim=30,pick=null,det=null,dsel=0,dmsg="",addc=false,editP=null,wday="",wdate=T0(),cmp="week",hid=null,hback="lib";
+let LIB=null,LIBM={},inf=null,libErr=false,exn={},custom=[],curPlan="",curCard="",plans=[],wlogs=null,q="",grp="الصدر",eqf="",lim=30,pick=null,det=null,dsel=0,dmsg="",addc=false,wday="",wdate=T0(),cmp="week",hid=null,hback="lib";
 const rid=p=>p+Math.random().toString(36).slice(2,8);
 const warn=()=>alert("تعذر الحفظ، تأكد من الاتصال");
 const exAll=()=>(LIB||[]).concat(custom.map(c=>({id:c.id,n:c.n,g:c.g,e:"",l:"",p:[],s:[],t:[],m:0,del:c.x})));
@@ -788,12 +788,12 @@ async function loadLib(){if(LIB)return;libErr=false;
 async function renameEx(id){const v=await askIn("الاسم الجديد للتمرين (اتركه فارغاً للرجوع للاسم الأصلي)",nm(id));if(v===null)return;const t=v.trim();if(t)exn[id]=t;else delete exn[id];await saveCfg();draw()}
 function addEx(pid,did,id,s,r){const P=plans.find(x=>x.id==pid),d=P&&P.days.find(x=>x.id==did);if(!d||d.ex.some(x=>x.id==id))return false;const e=exOf(id)||{};d.ex.push({id,n:e.n||id,g:e.g||"",s:s||3,r:r||"10"});savePlan(P);return true}
 /* المجموعات والتكرارات وقت الإضافة. ok(s,r) عند التأكيد */
-function openAddEx(id,day,ok){let s=3;const o=newSh(),RC=["6-8","8-12","10","12","15"];o.style.zIndex=45;
-  o.innerHTML=`<div class="dbox"><div class="sht">${esc(nm(id))}</div><div class="mu" style="text-align:center;margin-top:-6px">إضافة إلى «${esc(day)}»</div>
+function openAddEx(id,day,ok,x0){let s=x0?+x0.s||3:3;const o=newSh(),RC=["6-8","8-12","10","12","15"];o.style.zIndex=45;
+  o.innerHTML=`<div class="dbox"><div class="sht">${esc(nm(id))}</div><div class="mu" style="text-align:center;margin-top:-6px">${x0?"في":"إضافة إلى"} «${esc(day)}»</div>
     <div class="nv" style="margin:18px 0"><b>المجموعات</b><div style="display:flex;align-items:center;gap:14px"><button class="btn s" data-n="-1" aria-label="أقل" style="min-width:52px;padding:12px;font-size:18px">−</button><b id="axs" style="font-size:24px;min-width:26px;text-align:center;color:var(--act)">3</b><button class="btn s" data-n="1" aria-label="أكثر" style="min-width:52px;padding:12px;font-size:18px">+</button></div></div>
     <b>التكرارات</b><div style="display:flex;gap:6px;margin:10px 0">${RC.map(x=>`<a class="chip" data-r="${x}" role="button" dir="ltr" style="flex:1;text-align:center;padding:12px 2px">${x}</a>`).join("")}</div>
-    <input id="axr" maxlength="12" value="10" aria-label="التكرارات" placeholder="مثال: 10 أو 8-12">
-    <button class="btn" data-x="1">إضافة</button><button class="btn s" data-x="0" style="width:100%;padding:13px;margin-top:8px">إلغاء</button></div>`;
+    <input id="axr" maxlength="12" value="${x0?esc(x0.r):10}" aria-label="التكرارات" placeholder="مثال: 10 أو 8-12">
+    <button class="btn" data-x="1">${x0?"تم":"إضافة"}</button><button class="btn s" data-x="0" style="width:100%;padding:13px;margin-top:8px">إلغاء</button></div>`;
   const i=o.querySelector("#axr"),sh=()=>{o.querySelector("#axs").textContent=s;o.querySelectorAll("[data-r]").forEach(a=>a.classList.toggle("on",a.dataset.r==i.value.trim()))};sh();i.oninput=sh;
   o.onclick=e=>{const n=e.target.closest("[data-n]"),c=e.target.closest("[data-r]"),x=e.target.closest("[data-x]");
     if(n){s=Math.max(1,Math.min(20,s+ +n.dataset.n));sh()}else if(c){i.value=c.dataset.r;sh()}else if(e.target==o||(x&&x.dataset.x=="0"))o.remove();
@@ -855,22 +855,22 @@ function vTrain(){
   const dl=new Date().toLocaleDateString("ar",{weekday:"long",day:"numeric",month:"long"}),RP=curP(),CP=curC();
   const opt=(k,t,sub)=>`<div class="card ex" data-k="tm" data-v="${k}" style="padding:18px"><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:18px">${t}</div><div class="mu" style="margin-top:3px">${sub}</div></div><span class="mu" style="font-size:20px">‹</span></div>`;
   if(!tmode&&RP&&RP.days.length){const x=tw0();
-    shell(`<h1>التمارين</h1><div class="sub">${esc(RP.name)}</div>${startCard()}
+    shell(`<h1>التمارين</h1><div class="sub">${esc(RP.name)}</div>${dfCard()}${startCard()}
     <div class="card"><div class="nv"><h2 style="margin:0">أيام الخطة</h2><a class="lk" data-k="ep" style="margin:0;font-size:14px;color:var(--act);padding:10px 0">تعديل</a></div>${RP.days.map(d=>`<div class="li" data-k="od" data-i="${d.id}" role="button" style="cursor:pointer"><div style="min-width:0"><b>${esc(d.name)}</b><div class="mu">${esc(dSub(d))}</div></div>${x.d==d?`<span class="tag up">${x.L?"اليوم":"دورك"}</span>`:'<span class="mu">‹</span>'}</div>`).join("")}</div>
     <div style="display:flex;gap:10px;align-items:stretch">${half("pg","تطورك",progS())}${half("co","كارديو",cSub())}</div>
-    <div class="card acc">${acc("tt","الخطط والمكتبة","",[["pl","الخطط","ارسم خطتك وعدّلها"],["lb","مكتبة التمارين","ابحث وشاهد الشرح"],["st","إعدادات التمارين","الخطة الحالية ومدة الراحة"]].map(([k,t,u])=>`<div class="li" data-k="${k}" style="cursor:pointer"><div><b>${t}</b><div class="mu">${u}</div></div><span class="mu">‹</span></div>`).join(""))}</div>`);
-    act({...cAct("train"),g0:startToday,g8:()=>{lgf="t";lgn=14;mbk="train";go("log")},pg:()=>{pgd="";go("prog")},od:s=>{wday=s.i;wdate=T0();wp="";go("wk")},ep:()=>{editP=RP.id;go("pedit")},tm:s=>{tmode=s.v;draw()},st:()=>go("tset"),pl:()=>{pcat=null;go("plans")},lb:()=>{pick=null;go("lib")}});return}
-  if(!tmode){shell(`<h1>ابدأ التمارين</h1><div class="sub">اختر نوع التمرين</div>${opt("r","مقاومة",RP?"الخطة الحالية: "+esc(RP.name):"لا توجد خطة فعّالة")}${opt("c","كارديو",cSub().replace("<br>"," · ")).replace('data-k="tm"','data-k="co"')}${opt("pg","تطورك",progS().replace("<br>"," · ")).replace('data-k="tm"','data-k="pg"')}<div class="mu" style="margin:18px 4px 6px">أدوات التمارين</div><div class="card" style="padding:4px 16px">${[["pl","الخطط","ارسم خطتك وعدّلها"],["lb","مكتبة التمارين","ابحث وشاهد الشرح"],["st","إعدادات التمارين","الخطة الحالية ومدة الراحة"]].map(([k,t,u])=>`<div class="li" data-k="${k}" style="cursor:pointer"><div><b>${t}</b><div class="mu">${u}</div></div><span class="mu">‹</span></div>`).join("")}</div>`);
-    act({...cAct("train"),pg:()=>{pgd="";go("prog")},tm:s=>{tmode=s.v;draw()},st:()=>go("tset"),pl:()=>{pcat=null;go("plans")},lb:()=>{pick=null;go("lib")}});return}
+    <div class="card acc">${acc("tt","الخطط والمكتبة","",[["pl","الخطط","أنشئ خطة أو عدّلها أو بدّلها"],["lb","مكتبة التمارين","ابحث وشاهد الشرح"],["st","إعدادات التمارين","مدة الراحة والخطة الحالية"]].map(([k,t,u])=>`<div class="li" data-k="${k}" style="cursor:pointer"><div><b>${t}</b><div class="mu">${u}</div></div><span class="mu">‹</span></div>`).join(""))}</div>`);
+    act({...cAct("train"),g0:startToday,g8:()=>{lgf="t";lgn=14;mbk="train";go("log")},pg:()=>{pgd="";go("prog")},od:s=>{wday=s.i;wdate=T0();wp="";go("wk")},...dfA("train"),ep:()=>openEd(RP.id,"train"),tm:s=>{tmode=s.v;draw()},st:()=>go("tset"),pl:()=>{pcat=null;go("plans")},lb:()=>{pick=null;go("lib")}});return}
+  if(!tmode){shell(`<h1>ابدأ التمارين</h1><div class="sub">اختر نوع التمرين</div>${dfCard()}${opt("r","مقاومة",RP?"الخطة الحالية: "+esc(RP.name):"لا توجد خطة فعّالة")}${opt("c","كارديو",cSub().replace("<br>"," · ")).replace('data-k="tm"','data-k="co"')}${opt("pg","تطورك",progS().replace("<br>"," · ")).replace('data-k="tm"','data-k="pg"')}<div class="mu" style="margin:18px 4px 6px">أدوات التمارين</div><div class="card" style="padding:4px 16px">${[["pl","الخطط","أنشئ خطة أو عدّلها أو بدّلها"],["lb","مكتبة التمارين","ابحث وشاهد الشرح"],["st","إعدادات التمارين","مدة الراحة والخطة الحالية"]].map(([k,t,u])=>`<div class="li" data-k="${k}" style="cursor:pointer"><div><b>${t}</b><div class="mu">${u}</div></div><span class="mu">‹</span></div>`).join("")}</div>`);
+    act({...cAct("train"),...dfA("train"),pg:()=>{pgd="";go("prog")},tm:s=>{tmode=s.v;draw()},st:()=>go("tset"),pl:()=>{pcat=null;go("plans")},lb:()=>{pick=null;go("lib")}});return}
   const isC=tmode=="c",P=isC?CP:RP,t0=isC?"الكارديو":"المقاومة";
-  if(!P){shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>${t0}</h1><div class="card"><div class="mu" style="margin-bottom:8px">لا توجد خطة ${t0} فعّالة. ارسم خطة من «الخطط» ثم فعّلها من إعدادات التمارين.</div><div class="row"><button class="btn s" data-k="pl">الخطط</button><button class="btn s" data-k="st">الإعدادات</button></div></div>${isC?'<button class="btn" data-k="fr2">تسجيل بلا خطة</button>':""}`);
+  if(!P){shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>${t0}</h1><div class="card"><div class="mu" style="margin-bottom:8px">لا توجد خطة ${t0} مستخدمة. أنشئ خطة من «الخطط»، أو اختر واحدة محفوظة.</div><div class="row"><button class="btn s" data-k="pl">الخطط</button><button class="btn s" data-k="st">الإعدادات</button></div></div>${isC?'<button class="btn" data-k="fr2">تسجيل بلا خطة</button>':""}`);
     act({bk:()=>{tmode=null;isC?go("cardio"):draw()},pl:()=>{pcat=tmode;go("plans")},st:()=>go("tset"),fr2:()=>{cdate=T0();go("cardio")}});return}
   const last=isC?null:Object.values(wlogs).filter(l=>l.plan==P.id&&hasSets(l)).sort((a,b)=>a.date<b.date?-1:1).pop(),li=last?P.days.findIndex(d=>d.id==last.day):-1,nx=isC?-1:nextIdx(P),ago=last?Math.round((new Date(T0()+"T12:00:00")-new Date(last.date+"T12:00:00"))/864e5):0;
   shell(`<a class="lk" data-k="bk">→ رجوع</a><div class="mu">${t0}</div><h1>${esc(P.name)}</h1><div class="mu" style="margin:6px 0 10px">اختر ما ستتمرنه اليوم</div>
   ${P.days.map((d,i)=>{const sub=d.ex.length?(isC?d.ex.map(x=>x.n).join(" · "):[...new Set(d.ex.map(x=>x.g).filter(Boolean))].join(" · ")+" · "+d.ex.length+" تمارين"):"لم تضف تمارين بعد";
     return `<div class="card ex" data-k="od" data-i="${d.id}" style="padding:16px;${i==nx?"border-color:var(--act)":""}"><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:17px">${esc(d.name)}</div><div class="mu" style="margin-top:3px">${esc(sub)}</div></div>${i==nx?'<span class="tag up">دورك الآن</span>':""}<span class="mu" style="font-size:20px">‹</span></div>`}).join("")||'<div class="card"><div class="mu">الخطة بلا أيام بعد. اضغط تعديل الخطة.</div></div>'}
   <div class="row" style="margin-top:6px"><button class="btn s" data-k="ep">تعديل الخطة</button>${isC?'<button class="btn s" data-k="fr2">تسجيل بلا خطة</button>':""}</div>`);
-  act({bk:()=>{tmode=null;isC?go("cardio"):draw()},od:s=>{if(isC){cwd=s.i;cdate=T0();go("cw")}else{wday=s.i;wdate=T0();wp="";go("wk")}},ep:()=>{editP=P.id;go("pedit")},fr2:()=>{cdate=T0();go("cardio")}});
+  act({bk:()=>{tmode=null;isC?go("cardio"):draw()},od:s=>{if(isC){cwd=s.i;cdate=T0();go("cw")}else{wday=s.i;wdate=T0();wp="";go("wk")}},ep:()=>openEd(P.id,"train"),fr2:()=>{cdate=T0();go("cardio")}});
 }
 function vTSet(){
   const blk=(t,L,cur,k)=>`<div class="card"><h2>${t}</h2>${L.map(p=>`<div class="li"><div><b>${esc(p.name)}</b><div class="mu">${p.days.length} أيام</div></div>${p.id==cur?'<span class="tag up">الفعّالة</span>':`<button class="btn s" data-k="ac" data-v="${k}" data-i="${p.id}">تفعيل</button>`}</div>`).join("")||'<div class="mu">لا توجد خطط. ارسمها من صفحة الخطط.</div>'}</div>`;
@@ -890,53 +890,91 @@ function vCw(){
   act({bk:()=>go("train"),fr2:()=>go("cardio"),cs:async s=>{const x=d.ex[+s.j],m=+$("#m"+s.j).value||+x.r;if(!(m>0)){alert("اكتب الدقائق");return}await saveCardio({s:ss.concat([{t:x.n,m,h:+$("#h"+s.j).value||0,k:+$("#k"+s.j).value||0,n:"",at:Date.now(),...(cdate==T0()?{tm:agoT(m)}:{})}]),gym:c.gym||0});draw()}});
 }
 function vCPick(){
-  const pp=plans.find(p=>p.id==cpk.p),d=pp&&pp.days.find(x=>x.id==cpk.d);if(!d){go("plans");return}
+  const pp=dft&&dft.P,d=pp&&cpk&&pp.days.find(x=>x.id==cpk.d);if(!d){go("plans");return}
   shell(`<h1>إضافة كارديو</h1><div class="sub">إلى: ${esc(d.name)} · ${esc(pp.name)}</div>
   <div class="chips" style="flex-wrap:wrap;overflow:visible">${CT.filter(t=>t!="أخرى").map(t=>`<a class="chip ${d.ex.some(e=>e.id=="cd_"+t)?"on":""}" data-k="ct" data-v="${esc(t)}">${esc(t)}</a>`).join("")}</div>
   <div class="card"><label>نوع آخر</label><input id="cn2" placeholder="مثال: مشي في الطبيعة"><button class="btn" data-k="co">إضافة</button></div><button class="btn" data-k="dn">تم</button>`);
-  const add=async n=>{const id="cd_"+n;if(d.ex.some(e=>e.id==id))d.ex=d.ex.filter(e=>e.id!=id);else d.ex.push({id,n,g:"كارديو",s:1,r:"30"});await savePlan(pp);draw()};
-  act({ct:s=>add(s.v),co:()=>{const n=$("#cn2").value.trim();if(n)add(n)},dn:()=>{editP=pp.id;go("pedit")}});
+  const add=async n=>{const id="cd_"+n;if(d.ex.some(e=>e.id==id))d.ex=d.ex.filter(e=>e.id!=id);else d.ex.push({id,n,g:"كارديو",s:1,r:"30"});dfS();draw()};
+  act({ct:s=>add(s.v),co:()=>{const n=$("#cn2").value.trim();if(n)add(n)},dn:()=>go("pedit")});
 }
 
 /* ---------- الخطط ---------- */
 TPL.muscle=["كل عضلة بيوم (صدر، ظهر، أكتاف، ذراع، أرجل، بطن)",[["صدر","الصدر"],["ظهر","الظهر"],["أكتاف","الأكتاف"],["ذراع","الذراع الأمامي"],["أرجل","الأرجل"],["بطن","البطن"]]];
 const TPLC={"":["فارغة (أضيف الأيام بنفسي)",[]],c1:["جلسة كارديو واحدة",[["كارديو","كارديو"]]],c2:["هيت + مشي",[["هيت","كارديو"],["مشي","كارديو"]]]};
+/* المسودة: أي خطة جديدة أو تعديل يُكتب في نسخة منفصلة (dft) تبقى في الجهاز (ht_pl_)، ولا تتغير الخطة المستخدمة إلا بزر «حفظ الخطة».
+   P الخطة، وbase نصها قبل التعديل (فارغ للجديدة)، وn جديدة */
+let dft=null,pdy="",edBk="plans",pnew=null;
+const dfK=()=>"ht_pl_"+U.uid,dfD=()=>!!dft&&(!!dft.n||JSON.stringify(dft.P)!=dft.base);
+const dfS=()=>{try{if(dfD())localStorage.setItem(dfK(),JSON.stringify(dft));else localStorage.removeItem(dfK())}catch(e){}};
+function dfL(){dft=null;try{const x=JSON.parse(localStorage.getItem(dfK())||"null");if(x&&x.P&&x.P.id&&Array.isArray(x.P.days)&&x.P.days.every(d=>d&&Array.isArray(d.ex)))dft=x}catch(e){}}
+const nSet=n=>n==1?"مجموعة واحدة":n==2?"مجموعتان":n+(n<11?" مجموعات":" مجموعة"),nEx0=n=>n==1?"تمرين واحد":n==2?"تمرينان":n+(n<11?" تمارين":" تمريناً"),dSum=P=>P.days.map(d=>esc(d.name)+(d.ex.length?"":" (بلا تمارين)")).join(" · ")||"بلا أيام";
+async function dfDrop(){const D=dft;if(!D)return true;if(!await ask(D.n?"حذف مسودة «"+D.P.name+"»؟ لم تُحفظ بعد، ولا يمكن استرجاعها.":"تجاهل تعديلاتك على «"+D.P.name+"»؟ ترجع الخطة كما كانت قبل التعديل.",D.n?"حذف المسودة":"تجاهل التعديلات"))return false;if(dft==D){dft=null;dfS()}return true}
+/* مسودة واحدة في كل مرة، حتى لا تتداخل الخطط */
+async function dfFree(){if(!dfD()){dft=null;return true}const v=await dlg(`<div class="dm">عندك مسودة لم تُحفظ: «${esc(dft.P.name)}»<div class="mu" style="font-weight:400;margin-top:6px">أكملها أولاً حتى لا تتداخل الخطط.</div></div><button class="btn" data-d="go" style="margin:0 0 8px">أكمل المسودة</button><button class="btn d" data-d="rm" style="margin:0 0 8px">${dft.n?"حذف المسودة":"تجاهل تعديلاتها"}</button><button class="btn s" data-d="0" style="width:100%">إلغاء</button>`);
+  if(v=="go"){pdy="";edBk="plans";go("pedit");return false}return v=="rm"&&await dfDrop()}
+async function openEd(id,bk){const P=plans.find(p=>p.id==id);if(dfD()&&dft.P.id==id){pdy="";edBk=bk;go("pedit");return}if(!P||!await dfFree())return;const c=cln(P);dft={P:c,base:JSON.stringify(c),n:0};pdy="";edBk=bk;go("pedit")}
+async function dfSave(){const D=dft;if(!D)return;const N=cln(D.P),c=N.kind=="c",cid=c?curCard:curPlan,Y=plans.find(p=>p.id==cid);
+  if(!N.days.length){alert("أضف يوماً واحداً على الأقل، ثم احفظ الخطة");return}
+  const em=N.days.filter(d=>!d.ex.length);if(em.length&&!await ask((em.length==1?"يوم «"+em[0].name+"» بلا تمارين":em.length==N.days.length?"كل الأيام بلا تمارين":"أيام بلا تمارين: "+em.map(d=>d.name).join("، "))+". تحفظ الخطة هكذا؟ يمكنك إكمالها لاحقاً.","حفظ",true))return;
+  let on=!Y;if(D.n&&Y){const v=await dlg(`<div class="dm">حفظ «${esc(N.name)}»<div class="mu" style="font-weight:400;margin-top:6px;line-height:1.8">خطتك الحالية «${esc(Y.name)}». تبقى محفوظة في الحالتين.</div></div><button class="btn" data-d="on" style="margin:0 0 8px">احفظها واستخدمها الآن</button><button class="btn" data-d="ok" style="margin:0 0 8px;background:var(--s2)">احفظها فقط</button><button class="btn s" data-d="0" style="width:100%">رجوع</button>`);if(!v)return;on=v=="on"}
+  if(dft!=D)return;
+  /* الخطة تغيّرت أثناء التعديل (إضافة من المكتبة أو من جهاز آخر): نجمع الاثنين */
+  const L=plans.find(p=>p.id==N.id),B=D.base?JSON.parse(D.base):null,has=(a,x)=>a.some(y=>y.id==x.id);
+  if(L&&B&&JSON.stringify(L)!=D.base)L.days.forEach(l=>{const b=B.days.find(y=>y.id==l.id),n=N.days.find(y=>y.id==l.id);if(!b&&!n)N.days.push(cln(l));else if(b&&n){l.ex.forEach(x=>{if(!has(b.ex,x)&&!has(n.ex,x))n.ex.push(cln(x))});n.ex=n.ex.filter(x=>!has(b.ex,x)||has(l.ex,x))}});
+  const o=plans,op=curPlan,oc=curCard;await go("plans");pcat=c?"c":"r";
+  if(await trTx(b=>{dft=null;dfS();
+    if(L)L.days.forEach((l,i)=>{const n=N.days.find(y=>y.id==l.id);if(!n)trAdd(b,{k:"pd",t:l.name,pid:N.id,pn:N.name,i,v:l});else l.ex.forEach((x,j)=>{if(!has(n.ex,x))trAdd(b,{k:"px",t:exT(x),pid:N.id,pn:N.name,di:l.id,dn:n.name,i:j,v:x})})});
+    plans=L?o.map(p=>p==L?N:p):o.concat([N]);putP(b,N);if(on&&cid!=N.id){if(c)curCard=N.id;else curPlan=N.id;putCfg(b)}},
+    ()=>{plans=o;curPlan=op;curCard=oc;if(!dft){dft=D;dfS()}}))toast("حُفظت «"+N.name+"» ✓"+(on&&cid!=N.id?" وهي خطتك الحالية":""))}
+async function dfLeave(){const bk=edBk;if(!dfD()){dft=null;dfS();go(bk);return}
+  const v=await dlg(`<div class="dm">لم تحفظ «${esc(dft.P.name)}» بعد</div><button class="btn" data-d="s" style="margin:0 0 8px">حفظ الخطة</button><button class="btn" data-d="l" style="margin:0 0 8px;background:var(--s2)">أكملها لاحقاً</button><button class="btn d" data-d="x" style="margin:0 0 8px">${dft.n?"حذف المسودة":"تجاهل التعديلات"}</button><button class="btn s" data-d="0" style="width:100%">البقاء هنا</button>`);
+  if(v=="s")dfSave();else if(v=="l"){await go(bk);toast("مسودتك محفوظة في هذا الجهاز، تجدها في التمارين")}else if(v=="x"&&await dfDrop())go(bk)}
+const dfCard=()=>dfD()?`<div class="card" style="border-color:var(--am)"><div class="nv"><div style="min-width:0"><span class="mu" style="color:var(--am)">${dft.n?"خطة جديدة لم تُحفظ بعد":"تعديل لم يُحفظ بعد"}</span><br><b style="font-size:17px;overflow-wrap:anywhere">${esc(dft.P.name)}</b></div><button class="btn s on" data-k="dfo" style="padding:12px 18px;font-size:14px">أكملها</button></div></div>`:"";
+const dfA=bk=>({dfo:()=>{pdy="";edBk=bk;go("pedit")}});
 function vPlans(){
-  if(!pcat){shell(`<a class="lk" data-k="bk0">→ رجوع</a><h1>الخطط</h1><div class="sub">اختر نوع الخطة</div>${[["r","مقاومة","دفع، سحب، أرجل وغيرها"],["c","كارديو","مشي، جري، دراجة وغيرها"]].map(([k,t,u])=>`<div class="card ex" data-k="pc" data-v="${k}" style="padding:18px"><div style="flex:1"><div style="font-weight:800;font-size:18px">${t}</div><div class="mu" style="margin-top:3px">${u} · ${plans.filter(p=>(p.kind=="c")==(k=="c")).length} خطط</div></div><span class="mu" style="font-size:20px">‹</span></div>`).join("")}`);act({bk0:()=>{tmode=null;go("train")},pc:s=>{pcat=s.v;draw()}});return}
-  const c=pcat=="c",TP=c?TPLC:TPL,L=plans.filter(p=>(p.kind=="c")==c),cur=c?curCard:curPlan;
-  shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>خطط ${c?"الكارديو":"المقاومة"}</h1><div class="sub">ارسم خطتك، ثم فعّلها من إعدادات التمارين</div>
-  <div class="card"><h2>خطة جديدة</h2><label>اسم الخطة</label><input id="pn" placeholder="${c?"مثال: كارديو الصيف":"مثال: بوش بول ليقز"}"><label>تاريخ البداية</label><input id="ps" type="date" value="${T0()}"><label>قالب الأيام</label><select id="pt">${Object.entries(TP).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select><button class="btn" data-k="mk">إنشاء الخطة</button></div>
-  ${L.slice().sort((a,b)=>(b.start||"").localeCompare(a.start||"")).map(p=>`<div class="card"><div class="li" style="border:0;padding-top:0"><div><b>${esc(p.name)}</b><div class="mu">تبدأ ${fmt(p.start)} · ${p.days.length} أيام</div></div>${p.id==cur?'<span class="tag up">الفعّالة</span>':""}</div><div class="row"><button class="btn s" data-k="ed" data-i="${p.id}">تعديل</button><button class="btn s d" data-k="rm" data-i="${p.id}">حذف</button></div></div>`).join("")||'<div class="mu">لا توجد خطط بعد</div>'}
-  <a class="lk" data-k="st">⚙ تفعيل الخطة الحالية من إعدادات التمارين</a><br>${trLink()}`);
-  act({bk:()=>{pcat=null;draw()},st:()=>go("tset"),
-    mk:async()=>{const t=TP[$("#pt").value],p={id:rid("p"),kind:c?"c":"r",name:$("#pn").value.trim()||(t[1].length?t[0]:"خطة جديدة"),start:$("#ps").value||T0(),days:t[1].map(([n,g])=>({id:rid("d"),name:n,wd:-1,g,ex:[]})),created:Date.now()};
-      plans.push(p);await savePlan(p);if(c&&!curCard){curCard=p.id;await saveCfg()}else if(!c&&!curPlan){curPlan=p.id;await saveCfg()}editP=p.id;go("pedit")},
-    ed:s=>{editP=s.i;go("pedit")},
-    rm:async s=>{const P=plans.find(p=>p.id==s.i);if(P&&await ask("حذف خطة «"+P.name+"»؟ تنتقل إلى سجل المحذوف ويمكنك استرجاعها. سجل تمارينك السابق يبقى محفوظاً."))delP(P)}});
+  const c=pnew?pnew.c:pcat=="c",TP=c?TPLC:TPL,L=plans.filter(p=>(p.kind=="c")==c).sort((a,b)=>(b.start||"").localeCompare(a.start||"")),cid=c?curCard:curPlan,Y=L.find(p=>p.id==cid);
+  if(pnew){shell(`<a class="lk" data-k="bn">→ رجوع</a><h1>خطة ${c?"كارديو":"مقاومة"} جديدة</h1><div class="sub">خطوة 1 من 2: الاسم والأيام</div>
+    <div class="card"><label style="margin-top:0">اسم الخطة</label><input data-c="nn" maxlength="40" value="${esc(pnew.n)}" placeholder="${c?"مثال: كارديو الصيف":"مثال: خطة الشتاء"}"></div>
+    <div class="card"><h2>كيف تقسّم أيامك؟</h2>${Object.entries(TP).sort((a,b)=>(a[0]?0:1)-(b[0]?0:1)).map(([k,v])=>`<div class="li" data-k="tp" data-v="${k}" role="button" aria-pressed="${pnew.t===k}" style="cursor:pointer"><div><b>${k?(k=="muscle"?"كل عضلة بيوم":v[0]):"أبدأ من الصفر"}</b><div class="mu">${k?v[1].map(x=>x[0]).join(" · "):"أضيف الأيام بنفسي"}</div></div><span class="rd ${pnew.t===k?"on":""}">${pnew.t===k?"✓":""}</span></div>`).join("")}<div class="mu" style="margin-top:8px">تقدر تغيّر الأيام وأسماءها بعدها.</div></div>
+    <div class="svb"><button class="btn" data-k="nx">التالي: أضف التمارين</button></div>`);
+    act({bn:()=>{pnk=pnew.n.trim()?pnew:null;pnew=null;draw()},tp:s=>{pnew.t=s.v;draw()},
+      nx:()=>{const t=TP[pnew.t],P={id:rid("p"),kind:c?"c":"r",name:pnew.n.trim()||(pnew.t=="muscle"?"كل عضلة بيوم":pnew.t?t[0]:"خطة جديدة"),start:T0(),days:t[1].map(([n,g])=>({id:rid("d"),name:n,wd:-1,g,ex:[]})),created:Date.now()};pnew=pnk=null;dft={P,base:"",n:1};dfS();pdy="";edBk="plans";go("pedit")}},(s,v)=>{if(s.c=="nn")pnew.n=v});return}
+  const card=(p,on)=>`<div class="card" ${on?'style="border-color:var(--gr)"':""}>${on?'<span class="tag up">✓ خطتك الحالية</span>':""}<div style="${on?"margin-top:10px":""}"><b style="font-size:18px;overflow-wrap:anywhere">${esc(p.name)}</b><div class="mu" style="margin-top:4px;line-height:1.7">${dSum(p)}</div></div>
+    ${on?"":`<button class="btn" data-k="us" data-i="${p.id}">استخدم هذه الخطة</button>`}<div class="row" style="margin-top:12px"><button class="btn s" data-k="ed" data-i="${p.id}" style="padding:11px 6px">تعديل</button><button class="btn s" data-k="cp" data-i="${p.id}" style="padding:11px 6px">نسخ</button><button class="btn s d" data-k="rm" data-i="${p.id}" style="padding:11px 6px">حذف</button></div></div>`,O=L.filter(p=>p!=Y);
+  shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>الخطط</h1><div class="seg" style="margin:12px 0 14px">${[["r","مقاومة"],["c","كارديو"]].map(([k,l])=>`<a data-k="pc" data-v="${k}" role="button" aria-pressed="${(k=="c")==c}" class="${(k=="c")==c?"on":""}">${l}</a>`).join("")}</div>
+  ${dfCard()}<button class="btn" data-k="nw" style="margin:0 0 14px">+ خطة جديدة</button>
+  ${Y?card(Y,1):L.length?'<div class="warn">لا توجد خطة مستخدمة الآن. اختر واحدة من خططك.</div>':`<div class="card"><b>لا توجد خطط ${c?"كارديو":"مقاومة"} بعد</b><div class="mu" style="margin-top:6px;line-height:1.8">اضغط «+ خطة جديدة»: تسمّيها، ثم تضيف تمارين كل يوم، ثم تحفظها.</div></div>`}
+  ${O.length?`<div class="mu" style="margin:18px 4px 8px">${Y?"خطط أخرى محفوظة، لا تُستخدم الآن":"خططك المحفوظة"}</div>${O.map(p=>card(p,0)).join("")}`:""}${trLink()}`);
+  act({...dfA("plans"),bk:()=>{tmode=null;go("train")},pc:s=>{pcat=s.v;pnk=null;draw()},nw:async()=>{if(!await dfFree())return;pnew=pnk&&pnk.c==c?pnk:{n:"",t:c?"c1":"ppl",c};draw();scrollTo(0,0)},ed:s=>openEd(s.i,"plans"),
+    us:async s=>{const p=plans.find(x=>x.id==s.i);if(!p||!await ask("استخدام «"+p.name+"» من الآن؟"+(Y?" «"+Y.name+"» تبقى محفوظة، وتقدر ترجع لها.":"")+" سجل تمارينك لا يتغير.","استخدمها",true))return;const a=curPlan,b0=curCard;if(await trTx(b=>{if(c)curCard=p.id;else curPlan=p.id;putCfg(b)},()=>{curPlan=a;curCard=b0}))toast("خطتك الحالية: "+p.name+" ✓")},
+    cp:async s=>{const p=plans.find(x=>x.id==s.i);if(!p||!await dfFree())return;const P=cln(p);P.id=rid("p");P.name=("نسخة من "+p.name).slice(0,60);P.start=T0();P.created=Date.now();P.days.forEach(d=>{d.id=rid("d")});dft={P,base:"",n:1};dfS();pdy="";edBk="plans";go("pedit")},
+    rm:async s=>{const P=plans.find(p=>p.id==s.i);if(P&&await ask("حذف خطة «"+P.name+"»؟"+(P==Y?" هذه خطتك الحالية!":"")+" تنتقل إلى سجل المحذوف ويمكنك استرجاعها. سجل تمارينك السابق يبقى محفوظاً.")&&plans.includes(P)){if(dft&&!dft.n&&dft.P.id==P.id){dft=null;dfS()}delP(P)}}});
 }
+let pnk=null;
 function vPEdit(){
-  const P=plans.find(x=>x.id==editP);if(!P){go("plans");return}
-  const dc=(d,i)=>`<div class="card"><div class="row" style="align-items:flex-end"><div style="flex:2"><label>اسم اليوم</label><input data-c="dn" data-i="${i}" value="${esc(d.name)}"></div><div><label>يوم الأسبوع</label><select data-c="dw" data-i="${i}"><option value="-1">بدون</option>${WDO.map(w=>`<option value="${w}" ${d.wd==w?"selected":""}>${WDN[w]}</option>`).join("")}</select></div></div>
-  ${d.ex.map((x,j)=>`<div style="border-top:1px solid var(--bd);margin-top:10px;padding-top:8px"><div style="font-weight:700;font-size:14px">${esc(nm(x.id))}</div><div class="row" style="align-items:flex-end">${P.kind=="c"?"":`<div><label>مجموعات</label><input type="number" inputmode="numeric" data-c="xs" data-i="${i}" data-j="${j}" value="${x.s}"></div>`}<div><label>${P.kind=="c"?"المدة (دقيقة)":"تكرارات (10 أو 8-12)"}</label><input data-c="xr" data-i="${i}" data-j="${j}" value="${esc(x.r)}"></div><div style="flex:none;display:flex;gap:4px"><button class="btn s" data-k="xu" data-i="${i}" data-j="${j}">↑</button><button class="btn s" data-k="xd" data-i="${i}" data-j="${j}">↓</button><button class="btn s d" data-k="xx" data-i="${i}" data-j="${j}">✕</button></div></div></div>`).join("")}
-  <button class="btn" data-k="pk" data-i="${i}">${P.kind=="c"?"+ إضافة كارديو":"+ إضافة تمرين من المكتبة"}</button>
-  <div class="row" style="margin-top:8px"><button class="btn s" data-k="du" data-i="${i}">↑ تقديم</button><button class="btn s" data-k="dd" data-i="${i}">↓ تأخير</button><button class="btn s d" data-k="dx" data-i="${i}">حذف اليوم</button></div></div>`;
-  shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>تعديل الخطة</h1><div class="sub">يُحفظ كل تعديل تلقائياً</div>
-  <div class="card"><label>اسم الخطة</label><input data-c="pn" value="${esc(P.name)}"><label>تاريخ البداية</label><input type="date" data-c="ps" value="${esc(P.start)}"></div>
-  ${P.days.map(dc).join("")||'<div class="mu" style="margin-bottom:8px">أضف أول يوم للخطة</div>'}
-  <button class="btn" data-k="ad">+ إضافة يوم</button><div style="margin-top:8px">${trLink()}</div>`);
-  const sv=async()=>{await savePlan(P);draw()};
-  act({bk:async()=>{await savePlan(P);go("plans")},
-    ad:async()=>{const n=await askIn("اسم اليوم (مثال: صدر، دفع، أرجل)","");if(n===null)return;const t=n.trim();P.days.push({id:rid("d"),name:t||"يوم "+(P.days.length+1),wd:-1,g:GN.includes(t)?t:"",ex:[]});await sv()},
-    pk:async s=>{await savePlan(P);const d=P.days[+s.i];if(P.kind=="c"){cpk={p:P.id,d:d.id};go("cpick");return}pick={p:P.id,d:d.id};if(d.g)grp=d.g;q="";lim=30;go("lib")},
-    xu:s=>{mv(P.days[+s.i].ex,+s.j,-1);sv()},xd:s=>{mv(P.days[+s.i].ex,+s.j,1);sv()},
-    xx:async s=>{const d=P.days[+s.i],x=d.ex[+s.j];if(await ask("حذف «"+exT(x)+"» من يوم «"+d.name+"»؟ ينتقل إلى سجل المحذوف، ويمكنك استرجاعه منه.")&&d.ex.includes(x))delPX(P,d,d.ex.indexOf(x))},
-    du:s=>{mv(P.days,+s.i,-1);sv()},dd:s=>{mv(P.days,+s.i,1);sv()},
-    dx:async s=>{const x=P.days[+s.i];if(await ask("حذف يوم «"+x.name+"» مع تمارينه؟ ينتقل إلى سجل المحذوف، ويمكنك استرجاعه منه."))delPD(P,P.days.indexOf(x))}},
-  (s,v,fin)=>{const d=P.days[+s.i];
-    if(s.c=="pn"){P.name=v.trim()||P.name}else if(s.c=="ps"){if(v)P.start=v}
-    else if(s.c=="dn"){d.name=v.trim()||d.name}else if(s.c=="dw")d.wd=+v;
-    else if(s.c=="xs")d.ex[+s.j].s=Math.max(1,Math.round(+v)||1);else if(s.c=="xr")d.ex[+s.j].r=v.trim()||"10";
-    if(fin)savePlan(P)});
+  if(!dft){go("plans");return}
+  const D=dft,P=D.P,c=P.kind=="c",di=P.days.findIndex(d=>d.id==pdy),d=P.days[di],ch=()=>{dfS();draw()},dirty=dfD();if(!d)pdy="";
+  const undo=(t,f)=>{ch();toast(t,()=>{if(dft==D){f();dfS();if(page=="pedit")draw()}})};
+  if(d){const nx=P.days[di+1],same=d.wd>=0&&P.days.find(y=>y!=d&&y.wd==d.wd);
+    shell(`<a class="lk" data-k="bd">→ كل الأيام</a><div class="mu">${esc(P.name)} · يوم ${di+1} من ${P.days.length}</div><h1>${esc(d.name)}</h1>
+    <div class="card" style="margin-top:12px"><h2>${d.ex.length?nEx0(d.ex.length):"التمارين"}</h2>${d.ex.map((x,j)=>`<div style="padding:12px 0;border-bottom:1px solid var(--bd2)"><div class="nv" style="gap:8px"><b style="font-size:15px;min-width:0;overflow-wrap:anywhere">${esc(nm(x.id))}</b><div style="flex:none;display:flex;gap:6px">${j?`<button class="btn s" data-k="xu" data-j="${j}" aria-label="تقديم" style="padding:11px 13px">↑</button>`:""}<button class="btn s d" data-k="xx" data-j="${j}" aria-label="حذف" style="padding:11px 13px">✕</button></div></div><button class="btn s" data-k="xe" data-j="${j}" style="padding:10px 13px;font-size:13px;margin-top:8px">${c?esc(x.r)+" دقيقة":`${nSet(+x.s||1)} × <span dir="ltr">${esc(x.r)}</span>`} ✎</button></div>`).join("")||`<div class="mu">لا توجد تمارين في هذا اليوم بعد.</div>`}
+      <button class="btn" data-k="pk">${c?"+ إضافة كارديو":"+ إضافة تمارين"}</button></div>
+    <div class="card"><label style="margin-top:0">اسم اليوم</label><input data-c="dn" maxlength="30" value="${esc(d.name)}"><label>يوم الأسبوع</label><select data-c="dw"><option value="-1">أي يوم</option>${WDO.map(w=>`<option value="${w}" ${d.wd==w?"selected":""}>${WDN[w]}</option>`).join("")}</select>${same?`<div class="mu" style="color:var(--am);margin-top:8px">«${esc(same.name)}» في نفس يوم الأسبوع أيضاً.</div>`:""}<a data-k="dx" role="button" style="display:inline-block;color:var(--rd);padding:14px 0 2px;cursor:pointer;font-size:14px">حذف هذا اليوم</a></div>
+    <div class="svb"><div class="row"><button class="btn s ${nx?"":"on"}" data-k="bd">تم</button>${nx?`<button class="btn s on" data-k="nd" style="flex:1.6">التالي: ${esc(nx.name)}</button>`:""}</div></div>`);
+  }else shell(`<a class="lk" data-k="bk">→ رجوع</a><h1>${D.n?"خطة جديدة":"تعديل الخطة"}</h1><div class="sub">${D.n?"خطوة 2 من 2: اضغط كل يوم وأضف تمارينه":P.id==(c?curCard:curPlan)?"خطتك الحالية · لا تتغير إلا بعد الحفظ":"لا تتغير إلا بعد الحفظ"}</div>
+    <div class="card"><label style="margin-top:0">اسم الخطة</label><input data-c="pn" maxlength="60" value="${esc(P.name)}"></div>
+    <div class="card"><h2>أيام الخطة</h2>${P.days.map((y,i)=>`<div class="li"><div data-k="od" data-i="${y.id}" role="button" style="flex:1;min-width:0;cursor:pointer;padding:6px 0"><b style="font-size:16px;overflow-wrap:anywhere">${esc(y.name)}</b><div class="mu" ${y.ex.length?"":'style="color:var(--am)"'}>${y.ex.length?nEx0(y.ex.length):"أضف تمارينه"}${y.wd>=0?" · "+WDN[y.wd]:""}</div></div>${i?`<button class="btn s" data-k="du" data-i="${i}" aria-label="تقديم اليوم" style="padding:11px 13px">↑</button>`:""}<span class="mu" data-k="od" data-i="${y.id}" style="font-size:20px;padding:8px;cursor:pointer">‹</span></div>`).join("")||'<div class="mu">لا توجد أيام بعد. أضف أول يوم.</div>'}<button class="btn" data-k="ad" style="background:var(--s2)">+ إضافة يوم</button></div>
+    <div class="card"><label style="margin-top:0">تاريخ البداية</label><input type="date" data-c="ps" value="${esc(P.start||T0())}"><div class="mu" style="margin-top:8px">لمقارنة تقدمك منذ بداية الخطة</div></div>
+    <div class="svb"><div class="mu" id="dfm" style="text-align:center;margin-bottom:8px;color:var(${dirty?"--am":"--mu"})">${dirty?"لم تُحفظ بعد":"لا توجد تعديلات"}</div><button class="btn" id="dfb" data-k="sv" style="margin:0" ${dirty?"":"disabled"}>حفظ الخطة</button></div>`);
+  act({bk:dfLeave,sv:dfSave,bd:()=>{pdy="";draw();scrollTo(0,0)},od:s=>{pdy=s.i;draw();scrollTo(0,0)},nd:()=>{pdy=P.days[di+1].id;draw();scrollTo(0,0)},
+    ad:async()=>{const n=await askIn("اسم اليوم (مثال: صدر، دفع، أرجل)","");if(n===null||dft!=D)return;const t=n.trim().slice(0,30);P.days.push({id:rid("d"),name:t||"يوم "+(P.days.length+1),wd:-1,g:GN.includes(t)?t:"",ex:[]});ch()},
+    pk:()=>{if(c){cpk={d:d.id};go("cpick");return}pick={p:P.id,d:d.id,dr:1};if(d.g)grp=d.g;q="";lim=30;go("lib")},
+    xe:async s=>{const x=d.ex[+s.j];if(!c){openAddEx(x.id,d.name,(n,r)=>{x.s=n;x.r=r;if(dft==D)ch()},x);return}const v=await askIn("مدة «"+nm(x.id)+"» بالدقائق",x.r);if(v===null)return;const m=Math.round(+v.replace(/[٠-٩]/g,z=>"٠١٢٣٤٥٦٧٨٩".indexOf(z)));if(!(m>0&&m<1000)){alert("اكتب عدد الدقائق، مثل 30");return}x.r=String(m);if(dft==D)ch()},
+    xu:s=>{mv(d.ex,+s.j,-1);ch()},du:s=>{mv(P.days,+s.i,-1);ch()},
+    xx:async s=>{const x=d.ex[+s.j];if(!await ask("حذف «"+exT(x)+"» من يوم «"+d.name+"»؟"))return;const j=d.ex.indexOf(x);if(j<0||dft!=D)return;d.ex.splice(j,1);undo("حُذف «"+exT(x)+"»",()=>d.ex.splice(j,0,x))},
+    dx:async()=>{if(!await ask("حذف يوم «"+d.name+"»"+(d.ex.length?" مع تمارينه ("+nEx0(d.ex.length)+")":"")+"؟"))return;const i=P.days.indexOf(d);if(i<0||dft!=D)return;P.days.splice(i,1);pdy="";undo("حُذف يوم «"+d.name+"»",()=>P.days.splice(i,0,d))}},
+  (s,v,fin)=>{if(s.c=="pn")P.name=v.trim()||P.name;else if(s.c=="ps"){if(v)P.start=v}else if(s.c=="dn")d.name=v.trim()||d.name;else if(s.c=="dw")d.wd=+v;
+    dfS();const b=$("#dfb");if(b){const x=dfD();b.disabled=!x;$("#dfm").textContent=x?"لم تُحفظ بعد":"لا توجد تعديلات";$("#dfm").style.color=`var(${x?"--am":"--mu"})`}if(fin&&s.c=="dw")draw()});
 }
 
 /* ---------- المكتبة ---------- */
@@ -945,7 +983,7 @@ const STR="الإطالات",CRD="كارديو وقفز",LS=[...GN,CRD,STR];
 const SUBM={"الأرجل":[["quadriceps","أمامية"],["hamstrings","خلفية"],["calves","سمانة"],["adductors","داخلية"]],"الظهر":[["lats","الظهر العريض"],["middle back","المنتصف"],["lower back","أسفل الظهر"],["traps","الترابيس"]]};
 let subm="",addN={};
 /* يوم الإضافة: من الخطة (pick)، أو لليوم فقط (today). on التمرين مضاف، rm يمكن إزالته من هنا */
-const pkD=()=>{const P=pick&&plans.find(p=>p.id==pick.p),d=P&&P.days.find(y=>y.id==pick.d);return d?{P,d,L:pick.mode=="today"?wlogs[pick.key]:null}:null};
+const pkD=()=>{const P=pick&&(pick.dr?dft&&dft.P:plans.find(p=>p.id==pick.p)),d=P&&P.days.find(y=>y.id==pick.d);return d?{P,d,L:pick.mode=="today"?wlogs[pick.key]:null}:null};
 const pkS=(D,id)=>{const a=((D.L||{}).add||[]).find(z=>z.id==id),e=D.d.ex.find(z=>z.id==id);return{on:!!(a||e),rm:pick.mode=="today"?a:e}};
 const pkB=(D,id)=>{const s=pkS(D,id);return !s.on?`<button class="btn s" data-k="add" data-i="${esc(id)}">+ إضافة</button>`:s.rm?`<button class="btn s" data-k="rma" data-i="${esc(id)}" style="color:var(--gr)">✓ مضاف <span style="color:var(--mu);font-weight:400">· إزالة</span></button>`:'<span style="color:var(--gr);font-weight:700;font-size:13px">✓ موجود في هذا اليوم</span>'};
 const subOn=()=>(SUBM[grp]||[]).some(x=>x[0]==subm)?subm:"";
@@ -1000,28 +1038,29 @@ function sheetInfo(){
   return `<div class="sheet" data-k="icl"><div data-k="no">${infoTop(x)}${infoSteps(x)}</div></div>`}
 function vLib(){
   if(!LIB&&!libErr){shell(`<h1>مكتبة التمارين</h1><div class="sub">جاري تحميل التمارين…</div>`);act({});return}
-  const pp=pick&&plans.find(p=>p.id==pick.p),pd=pp&&pp.days.find(d=>d.id==pick.d);
+  const pD=pkD(),pp=pD&&pD.P,pd=pD&&pD.d;
   shell(`${pd?"":'<a class="lk" data-k="bk0">→ رجوع</a>'}<h1>مكتبة التمارين</h1>
   ${libErr?'<div class="warn">تعذر تحميل المكتبة. تأكد من الاتصال ثم أعد المحاولة.</div><button class="btn s" data-k="rt">إعادة المحاولة</button>':""}
-  ${pd?`<div class="card" style="border-color:var(--act)"><div class="mu">تضيف تمارين إلى</div><b>${esc(pd.name)}</b> <span class="mu">· ${esc(pp.name)}</span><button class="btn" data-k="dn">تم</button></div>`:'<div class="sub">اضغط على تمرين لرؤية التفاصيل وإضافته لخطتك</div>'}
+  ${pd?`<div class="card" style="border-color:var(--act)"><div class="mu">تضيف تمارين إلى</div><b>${esc(pd.name)}</b> <span class="mu">· ${esc(pp.name)}</span></div>`:'<div class="sub">اضغط على تمرين لرؤية التفاصيل وإضافته لخطتك</div>'}
   <input id="q" placeholder="ابحث بالعربي أو الإنجليزي..." value="${esc(q)}" style="margin-bottom:10px">
   <div class="chips">${LS.map(g=>`<a class="chip ${!q.trim()&&g==grp?"on":""}" data-k="grp" data-v="${g}">${g}</a>`).join("")}</div>
   ${SUBM[grp]?`<div class="chips" id="sbs" style="${q.trim()?"display:none":""}">${[["","الكل"],...SUBM[grp]].map(([k,n])=>`<a class="chip ${subOn()==k?"on":""}" data-k="sbm" data-v="${k}" style="font-size:12.5px;padding:7px 12px">${n}</a>`).join("")}</div>`:""}
   <select data-c="eq" style="margin-bottom:10px"><option value="">كل الأدوات</option>${Object.entries(EQAR).filter(([k])=>k).map(([k,v])=>`<option value="${k}" ${eqf==k?"selected":""}>${v}</option>`).join("")}</select>
   <div id="lst">${libList()}</div>
   <div class="card" style="margin-top:10px"><a class="lk" data-k="tc">${addc?"إخفاء":"+ تمرين غير موجود؟ أضفه بنفسك"}</a>${addc?`<label>اسم التمرين</label><input id="cn"><label>العضلة</label><select id="cg">${GN.map(g=>`<option ${g==grp?"selected":""}>${g}</option>`).join("")}</select><button class="btn" data-k="ca">إضافة التمرين</button>`:""}</div>${Object.values(trash).some(x=>["x","px","pa"].includes(x.k))?`<div style="text-align:center">${trLink()}</div>`:""}
-  ${sheetDet()}`);
+  ${pd?`<div class="svb"><button class="btn" data-k="dn" style="margin:0">تم${pick.dr&&pd.ex.length?` · في «${esc(pd.name)}» ${nEx0(pd.ex.length)}`:""}</button></div>`:""}${sheetDet()}`);
   $("#q").oninput=e=>{q=e.target.value;lim=30;$("#lst").innerHTML=libList();document.querySelectorAll(".chip[data-k=grp]").forEach(c=>c.classList.toggle("on",!q.trim()&&c.dataset.v==grp));if($("#sbs"))$("#sbs").style.display=q.trim()?"none":""};
   const cl=()=>{det=null;dmsg="";draw()};
   act({bk0:()=>{tmode=null;go(mbk||"train")},rt:async()=>{libErr=false;draw();await loadLib();if(page=="lib")draw()},
-    dn:()=>{const b=pick.back,id=pick.p;pick=null;if(b=="wk")go("wk");else{editP=id;go("pedit")}},
+    dn:()=>{const b=pick.back;pick=null;go(b=="wk"?"wk":"pedit")},
     grp:(s,t)=>{const x=t.parentNode.scrollLeft;grp=s.v;subm="";q="";lim=30;draw();$(".chips").scrollLeft=x},sbm:s=>{subm=s.v;lim=30;draw()},more:()=>{lim+=30;$("#lst").innerHTML=libList()},
     det:s=>{det=s.i;dmsg="";draw()},cl:(s,t,)=>cl(),icl:()=>cl(),no:()=>{},mvp:(s,t)=>t.classList.toggle("ps"),cpn:(s,t)=>copyTxt(enN(s.i)||s.i,t),
     add:s=>{const D=pkD();if(!D)return;openAddEx(s.i,D.d.name,(n,r)=>{if(pkS(D,s.i).on)return;
+      if(pick.dr){const e=exOf(s.i)||{};D.d.ex.push({id:s.i,n:e.n||s.i,g:e.g||"",s:n,r});dfS();draw();return}
       if(pick.mode=="today"){const L=D.L,e=exOf(s.i)||{};if(!L)return;(L.add=L.add||[]).push({id:s.i,n:e.n||s.i,g:e.g||"",s:n,r});saveL(L,pick.key)}else addEx(pick.p,pick.d,s.i,n,r);
       addN[pick.p+pick.d+s.i]=1;draw()})},
     /* ما أضيف الآن يُزال بضغطة، وما كان في الخطة من قبل يحتاج تأكيداً. كلاهما ينتقل إلى سجل المحذوف */
-    rma:async s=>{const D=pkD(),x=D&&pkS(D,s.i).rm;if(!x)return;if(!addN[pick.p+pick.d+s.i]&&!await ask("إزالة «"+exT(x)+"» من «"+D.d.name+"»؟ ينتقل إلى سجل المحذوف، ويمكنك استرجاعه منه.","إزالة"))return;
+    rma:async s=>{const D=pkD(),x=D&&pkS(D,s.i).rm;if(!x)return;if(pick.dr){const j=D.d.ex.indexOf(x),o=dft;D.d.ex.splice(j,1);dfS();draw();toast("أُزيل «"+exT(x)+"»",()=>{if(dft==o&&!D.d.ex.some(y=>y.id==x.id)){D.d.ex.splice(j,0,x);dfS();draw()}});return}if(!addN[pick.p+pick.d+s.i]&&!await ask("إزالة «"+exT(x)+"» من «"+D.d.name+"»؟ ينتقل إلى سجل المحذوف، ويمكنك استرجاعه منه.","إزالة"))return;
       if(pick.mode=="today"){if((D.L.add||[]).includes(x))delPA(D.L,pick.key,x,D.d.name)}else if(D.d.ex.includes(x))delPX(D.P,D.d,D.d.ex.indexOf(x))},
     rmsel:async s=>{const P=curP(),d=P&&P.days[dsel],x=d&&d.ex.find(e=>e.id==s.i);if(!x)return;if(!addN[P.id+d.id+s.i]&&!await ask("إزالة «"+exT(x)+"» من «"+d.name+"»؟ ينتقل إلى سجل المحذوف، ويمكنك استرجاعه منه.","إزالة"))return;if(d.ex.includes(x)){dmsg="";delPX(P,d,d.ex.indexOf(x))}},
     cg:async s=>{const c=custom.find(y=>y.id==s.i);if(!c)return;const g=await dlg(`<div class="dm">عضلة «${esc(nm(c.id))}»</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${GN.map(x=>`<button class="btn s ${x==c.g?"on":""}" data-d="${x}" style="padding:13px">${x}</button>`).join("")}</div><button class="btn s" data-d="0" style="width:100%;margin-top:12px;padding:13px">إلغاء</button>`);
@@ -1753,7 +1792,8 @@ async function start(){const u=auth.currentUser;U=u;const em=(u.email||"").toLow
   try{await Promise.race([oxRun(),new Promise(r=>setTimeout(r,8000))]);await load()}catch(e){R.innerHTML='<div class="center"><p>تعذر تحميل البيانات. تأكد من الاتصال وقواعد Firestore.</p></div>';return}
   if(shareDoc)regUid();syncShare();go("home")}
 async function logout(){flushL();for(let i=0;i<30&&pend&&navigator.onLine;i++)await new Promise(r=>setTimeout(r,100));
-  if((pend||Object.keys(jR()).length||oxR().length)&&!await ask("آخر ما سجّلته لم يُحفظ بعد بسبب الاتصال، وسيضيع إذا خرجت الآن. هل تريد الخروج؟","خروج"))return;try{localStorage.removeItem(bkK());localStorage.removeItem(jK());localStorage.removeItem(oxK())}catch(e){}signOut(auth)}
+  if(dfD()&&!await ask("عندك مسودة خطة «"+dft.P.name+"» لم تُحفظ، وستضيع إذا خرجت الآن. هل تريد الخروج؟","خروج"))return;
+  if((pend||Object.keys(jR()).length||oxR().length)&&!await ask("آخر ما سجّلته لم يُحفظ بعد بسبب الاتصال، وسيضيع إذا خرجت الآن. هل تريد الخروج؟","خروج"))return;try{localStorage.removeItem(bkK());localStorage.removeItem(dfK());localStorage.removeItem(jK());localStorage.removeItem(oxK())}catch(e){}signOut(auth)}
 /* عند الخروج أو تبديل الحساب تبدأ الصفحة من جديد، حتى لا تبقى بيانات حساب لحساب آخر */
 let lastU=null;
 /* التطبيق يبقى مفتوحاً في الخلفية بلا زر تحديث: عند العودة في يوم جديد أو بعد 6 ساعات نعيد التحميل.

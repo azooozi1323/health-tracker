@@ -1,6 +1,6 @@
 {
-  "name": "ATHAR",
-  "short_name": "ATHAR",
+  "name": "MIRAS",
+  "short_name": "MIRAS",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "health-tracker.html",
@@ -9,7 +9,7 @@
   "background_color": "#0e1317",
   "theme_color": "#0e1317",
   "icons": [
-    {"src": "icon-180.png?v=3", "sizes": "180x180", "type": "image/png"},
-    {"src": "icon-512.png?v=3", "sizes": "512x512", "type": "image/png"}
+    {"src": "icon-180.png?v=4", "sizes": "180x180", "type": "image/png"},
+    {"src": "icon-512.png?v=4", "sizes": "512x512", "type": "image/png"}
   ]
 }

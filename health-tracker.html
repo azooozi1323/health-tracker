@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ATHAR</title>
-<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=3">
-<link rel="icon" type="image/png" sizes="180x180" href="icon-180.png?v=3">
-<link rel="manifest" href="manifest.webmanifest?v=3">
+<title>MIRAS</title>
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=4">
+<link rel="icon" type="image/png" sizes="180x180" href="icon-180.png?v=4">
+<link rel="manifest" href="manifest.webmanifest?v=4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ATHAR">
+<meta name="apple-mobile-web-app-title" content="MIRAS">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" id="thc" content="#0e1317">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -161,7 +161,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where,writeBatch as writeBatch0,deleteField as deleteField0} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const VER="4.1.1"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
+const VER="4.1.2"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -236,14 +236,14 @@ function goalsCard(op){const ws=rvS(T0()),S=wkStat(ws),ds=Array.from({length:7},
   return R.length?fold("goals","أهداف الأسبوع",nb?`<span class="mu">تحقق ${m} من ${nb}</span>`:"",body+`<a class="lk" data-k="ge">تعديل الأهداف ‹</a>`):""}
 
 const IC={report:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>',home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',weight:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 10a4 4 0 018 0M12 10l2-2"/>',food:'<path d="M7 3v8a2 2 0 004 0V3M9 11v10M17 3c-2 2-2 8 0 9v9"/>',train:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',lib:'<path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/>',plans:'<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>',meas:'<path d="M4 17L17 4l3 3L7 20zM9 11l2 2M12 8l2 2"/>',friends:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-5.5 6-5.5s6 2 6 5.5M16 14.5c3 0 5 1.8 5 4.5"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',admin:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/>'};
-const LGO='<svg viewBox="112 66 288 256" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M159 302L255 88L353 302" stroke="var(--tx)" stroke-width="34"/><path d="M134 237H213L237 198L266 268L292 237H378" stroke="var(--bg)" stroke-width="52"/><path d="M134 237H213L237 198L266 268L292 237H378" stroke="var(--act)" stroke-width="26"/></svg>';
+const LGO='<svg viewBox="96 70 320 250" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M150 300V92L256 214L362 92V300" stroke="var(--tx)" stroke-width="34"/><path d="M114 246H200L226 206L262 282L292 246H398" stroke="var(--bg)" stroke-width="50"/><path d="M114 246H200L226 206L262 282L292 246H398" stroke="var(--act)" stroke-width="26"/></svg>';
 const NAME={home:"الرئيسية",weight:"الوزن",food:"الأكل",train:"التمارين",plans:"الخطط",lib:"المكتبة",meas:"القياسات",friends:"الأصدقاء",admin:"الإدارة",report:"التقرير",more:"المزيد"};
 /* صفحات تُفتح من «المزيد» أو «التقرير»، وزر الرجوع يعيدك إلى حيث كنت */
 const SUBP=["log","day","wk","lib","cardio","wsum","ai","wtrash","backup","set","goals","hset"];let mbk="",gbk="home";
 function shell(body){
   const ks=["home","weight","train","food","meas","report","friends","admin","more"],pg=page=="wtrash"?trb:page,sel=mbk&&pg!="wk"&&SUBP.includes(pg)?mbk:pg=="goals"||pg=="hset"?({set:"admin",cardio:"train"})[gbk]||gbk:"";
   const nav=ks.map(k=>`<a class="${(sel||{meals:"food",set:"admin",pedit:"train",prog:"train",cpick:"train",plans:"train",lib:"train",wk:"train",cw:"train",tset:"train",arch:"train",hist:"train",cardio:"train",wsum:"home",ai:"home",log:"more",day:"more",rev:"weight",revp:"weight",fr:"friends"}[pg]||pg)==k?"on":""}" data-p="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${k=="admin"&&!ADM?"الإعدادات":NAME[k]}${k=="friends"&&frRq().length?`<b class="bdg" aria-label="طلبات جديدة">${frRq().length}</b>`:""}</a>`).join("");
-  R.innerHTML=`<div class="app"><nav>${nav}<a style="margin-top:20px;font-size:10px;font-weight:600;opacity:.6;cursor:default">نسخة ${VER}</a></nav><main><div class="logo hd${page=="home"?" hm":""}">${LGO}<span>ATH<b>AR</b></span></div>${body}</main></div>`;
+  R.innerHTML=`<div class="app"><nav>${nav}<a style="margin-top:20px;font-size:10px;font-weight:600;opacity:.6;cursor:default">نسخة ${VER}</a></nav><main><div class="logo hd${page=="home"?" hm":""}">${LGO}<span>MIR<b>AS</b></span></div>${body}</main></div>`;
   document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>{mbk="";if(a.dataset.p=="lib")pick=null;if(a.dataset.p=="train")tmode=null;if(a.dataset.p=="plans")pcat=null;go(a.dataset.p=="admin"&&!ADM?"set":a.dataset.p)});
   document.querySelectorAll("[data-tr]").forEach(a=>a.onclick=openTr);document.querySelectorAll("[data-nx]").forEach(a=>a.onclick=openNx);document.querySelectorAll("[data-av]").forEach(a=>a.onclick=()=>a.dataset.av=="1"?openRev():openRevP(a.dataset.av));document.querySelectorAll("[data-po]").forEach(a=>a.onclick=openPost);document.querySelectorAll("main [data-ef]").forEach(a=>a.onclick=()=>openEff(a.dataset.ef));document.querySelectorAll("[data-ac]").forEach(a=>a.onclick=()=>{const k=a.dataset.ac;FO[k]=!FO[k];a.parentNode.classList.toggle("op",FO[k]);a.setAttribute("aria-expanded",FO[k]);try{localStorage.setItem("ht_fold",JSON.stringify(FO))}catch(e){}});enh();bindMeals();
 }
@@ -1849,7 +1849,7 @@ function vAdmin(){
 
 const ERR={"auth/email-already-in-use":"هذا البريد مسجل مسبقاً، سجّل الدخول.","auth/weak-password":"كلمة المرور ضعيفة (٦ أحرف على الأقل).","auth/invalid-email":"البريد غير صحيح.","auth/invalid-credential":"البريد أو كلمة المرور غير صحيحة.","auth/missing-password":"اكتب كلمة المرور.","auth/too-many-requests":"محاولات كثيرة، حاول لاحقاً."};
 function login(msg,mode){mode=mode||"in";const up=mode=="up";
-  R.innerHTML=`<div class="center"><div class="logo big">ATH<b>AR</b></div><i class="lg"></i><p class="mu">متابعة الوزن والأكل والتمارين</p>
+  R.innerHTML=`<div class="center"><div class="logo big">MIR<b>AS</b></div><i class="lg"></i><p class="mu">متابعة الوزن والأكل والتمارين</p>
   <div style="width:100%;max-width:320px;text-align:right"><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="email" inputmode="email"><label>كلمة المرور</label><input id="pw" type="password" autocomplete="${up?"new-password":"current-password"}">
   <button class="btn" id="eb">${up?"إنشاء حساب":"دخول"}</button>
   <p class="mu" style="text-align:center"><a id="sw" style="color:var(--act);cursor:pointer">${up?"لدي حساب":"إنشاء حساب جديد"}</a> · <a id="fp" style="color:var(--act);cursor:pointer">نسيت كلمة المرور</a></p>

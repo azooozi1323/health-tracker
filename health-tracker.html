@@ -154,7 +154,7 @@ body.an .rvl>*{animation:rvi .45s ease-out backwards}body.an .rvl>*:nth-child(2)
 @media (max-width:430px){.exc .sr{gap:5px}.exc .sr .w{width:48px}.exc .ck{width:40px}.wst a{width:34px}}
 @media (max-width:350px){main:has(.exc){padding-left:8px;padding-right:8px}.wkh{gap:6px}.wkh h1{font-size:19px}.exc{padding:14px 8px}.exc .sr{gap:4px}.exc .sr .n{width:12px}.exc .sr .w{width:38px}.wst a{width:29px}.exc .ck{width:38px}.sr input{font-size:16px}.tmr #tm>div{gap:6px!important}.tmr svg{width:46px;height:46px}.tmr b{font-size:14px!important}.tmr .btn.s{padding:9px 7px;font-size:12px}}
 @media print{#tst{display:none}}
-#net{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:536px;margin:0 auto;z-index:70;pointer-events:none;background:var(--dnb);color:var(--rd);border:1px solid var(--rd);border-radius:14px;padding:12px;font-size:13px;font-weight:600;line-height:1.6;text-align:center}#net.ok{background:var(--upb);color:var(--gr);border-color:var(--gr)}
+#net.tp{pointer-events:auto;cursor:pointer}body:has([data-sy]) #net{display:none}#net{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:536px;margin:0 auto;z-index:70;pointer-events:none;background:var(--dnb);color:var(--rd);border:1px solid var(--rd);border-radius:14px;padding:12px;font-size:13px;font-weight:600;line-height:1.6;text-align:center}#net.ok{background:var(--upb);color:var(--gr);border-color:var(--gr)}
 body:has(#net:not(.ok)){padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 </style></head><body>
 <div id="root"></div>
@@ -164,7 +164,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where,writeBatch as writeBatch0,deleteField as deleteField0} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const VER="4.1.8"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
+const VER="4.1.9"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -176,8 +176,8 @@ const f1=x=>(Math.round(x*10)/10).toString();
 /* تنبيه الاتصال: Firebase لا يعطي خطأ عند انقطاع النت بل ينتظر، فنتابع ما لم يصل بعد */
 /* pw: ما ينتظر وله نسخة في الجهاز، فلا يضيع بإغلاق الصفحة */
 let pend=0,pw=0,late=false,nbad=false,nokT=null;
-const track=(p,w=p.ox)=>{if(OFF)return p;pend++;if(w)pw++;const t=setTimeout(()=>{late=true;netBar()},4000);
-  p.catch(()=>{nbad=true}).then(()=>{clearTimeout(t);pend--;if(w)pw--;if(!pend){const ok=late&&!nbad;late=false;nbad=false;netBar(ok)}});if(!navigator.onLine)late=true;netBar();return p};
+const track=(p,w=p.ox)=>{if(OFF)return p;pend++;if(w)pw++;const t=setTimeout(()=>{late=true;wtU();netBar()},4000);
+  p.catch(()=>{nbad=true}).then(()=>{clearTimeout(t);pend--;if(w)pw--;if(!pend){const ok=late&&!nbad;late=false;nbad=false;netBar(ok)}});if(!navigator.onLine)late=true;if(late)wtU();netBar();return p};
 /* صندوق الصادر (ht_ox_): كل كتابة في بيانات المستخدم تُنسخ في الجهاز قبل وصولها، وتُمسح بعد وصولها أو رفضها. ما بقي يُرسل بترتيبه عند فتح الموقع (oxRun).
    سجل التمرين له نسخته الخاصة (keepL). والأكل والكارديو والمفضلة قوائم كاملة، فنحفظ معها ما بُنيت عليه (SV) حتى لا نمحو ما أضافه جهاز آخر */
 const DF=deleteField0(),deleteField=()=>DF,oxK=()=>"ht_ox_"+U.uid,oxR=()=>{try{const a=JSON.parse(localStorage.getItem(oxK())||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}};
@@ -191,8 +191,8 @@ function oxW(go,ops){let id=0,O=[],p=OFF?null:go();const pre=U?`users/${U.uid}/`
     O=ops.map(o=>{const k=o.r.path.slice(pre.length),e={p:k};if(o.d)e.d=1;else{e.v=enc(o.v);if(o.m)e.m=1;else if(svP.test(k)){e.b=SV[k]||null;SV[k]=cln(o.v)}}return e});
     const a=oxR();a.push({id,s:oxT,o:O});if(!oxS(a)){oxS(oxR());jOK=false;id=0}}
   const back=()=>O.forEach(e=>{if(e.b!==undefined&&can(SV[e.p])==can(e.v))SV[e.p]=e.b});
-  if(OFF){if(id)return Promise.resolve();back();return Promise.reject(Error("offline"))}
-  if(O.length)p=p.then(async r=>{await snPut(O);oxD(id,1);return r},e=>{oxD(id);back();throw e});
+  if(OFF){if(id){wtU();return Promise.resolve()}back();return Promise.reject(Error("offline"))}
+  if(O.length)p=p.then(async r=>{await snPut(O);oxD(id,1);return r},e=>{oxD(id);wtX(O);back();throw e});
   p.ox=id;return p}
 const setDoc=(r,v,o)=>track(oxW(()=>o?setDoc0(r,v,o):setDoc0(r,v),[{r,v,m:o&&o.merge}])),deleteDoc=r=>track(oxW(()=>deleteDoc0(r),[{r,d:1}]));
 const writeBatch=d=>{const b=writeBatch0(d),L=[];return{set(r,v,o){if(o)b.set(r,v,o);else b.set(r,v);L.push({r,v,m:o&&o.merge})},delete(r){b.delete(r);L.push({r,d:1})},update(r,v){b.update(r,v);L.push({r:{path:""}})},commit:()=>oxW(()=>b.commit(),L)}};
@@ -200,7 +200,7 @@ const writeBatch=d=>{const b=writeBatch0(d),L=[];return{set(r,v,o){if(o)b.set(r,
 function mix3(b,s,v){const r={...s};for(const k in v){if(Array.isArray(v[k])){const c=a=>(a||[]).map(can),B=c(b[k]),V=c(v[k]),S=(s[k]||[]).filter(x=>!(B.includes(can(x))&&!V.includes(can(x)))),H=c(S);r[k]=S.concat(v[k].filter(x=>!B.includes(can(x))&&!H.includes(can(x))))}else if(can(b[k])!=can(v[k]))r[k]=v[k]}return r}
 let oxP=null;const oxRun=()=>oxP||(oxP=oxRun0().finally(()=>{oxP=null}));
 async function oxRun0(){oxN=0;let bad=0;for(const e of oxR()){try{const b=writeBatch0(db),D=[];for(const o of e.o){const r=uref(o.p);if(o.d){b.delete(r);D.push(o);continue}let v=dec(o.v);if(o.b!==undefined){const q=await getDoc(r),s=q.exists()?q.data():null;if(s&&can(s)!=can(o.b))v=mix3(o.b||{},s,v)}D.push({p:o.p,m:o.m,v:enc(v)});if(o.m)b.set(r,v,{merge:true});else b.set(r,v)}
-    await track(b.commit(),1);await snPut(D);oxD(e.id);oxN++}catch(x){if(["permission-denied","invalid-argument","not-found"].includes(x&&x.code)){oxD(e.id);bad++}else break}}
+    await track(b.commit(),1);await snPut(D);oxD(e.id);oxN++;wtU()}catch(x){if(["permission-denied","invalid-argument","not-found"].includes(x&&x.code)){oxD(e.id);wtX(e.o);bad++}else break}}
   if(bad)alert("تعذر حفظ بعض ما سجّلته وقت انقطاع النت. راجع آخر ما أضفته.")}
 /* نسخة البيانات في الجهاز (IndexedDB، ht_off) لفتح الموقع بدون نت: كل وثيقة بمسارها كما هي في الخادم، و«!» صاحبها وصلاحياته، و«@share» مشاركتي.
    تُكتب كاملة بعد كل تحميل من النت (snAll)، ويُضاف إليها كل ما وصل إلى الخادم (snPut)، وتُمسح عند الخروج. ما لم يصل يبقى في ht_ox_ وht_wl_ ويُركّب فوقها عند الفتح */
@@ -217,9 +217,37 @@ const snClear=()=>snTx("readwrite",s=>{s.clear()});
 function netBar(ok,msg){const off=OFF||!navigator.onLine,w=pend&&(late||off);let b=$("#net");clearTimeout(nokT);
   if(!off&&!w&&!ok){if(b)b.remove();return}
   if(!b){b=document.createElement("div");b.id="net";b.setAttribute("role","status");document.body.appendChild(b)}
-  b.className=ok?"ok":"";b.textContent=msg||(OFF?(navigator.onLine?"⚠ الاتصال ضعيف. تشاهد آخر نسخة محفوظة، وما تسجّله يُحفظ في جهازك ويُرسل عند رجوع النت.":"⚠ لا يوجد اتصال. تشاهد آخر نسخة محفوظة، وما تسجّله يُحفظ في جهازك ويُرسل عند رجوع النت."):w&&pend==pw?"⚠ لا يوجد اتصال. ما سجّلته محفوظ في جهازك، ويُرسل عند رجوع النت.":w?"⚠ لم يُحفظ آخر ما سجّلته بسبب الاتصال. لا تغلق الصفحة، سيُحفظ عند رجوع النت.":ok?"✓ تم حفظ كل ما سجّلته":jOK&&page!="admin"?"⚠ لا يوجد اتصال. ما تسجّله يُحفظ في جهازك، ويُرسل عند رجوع النت.":"⚠ لا يوجد اتصال بالإنترنت. لن يُحفظ ما تسجّله حتى يرجع.");
-  if(ok)nokT=setTimeout(()=>netBar(),4000)}
-addEventListener("offline",()=>{if(pend)late=true;netBar()});addEventListener("online",()=>{netBar();reOn()});
+  const n=wtN(),up=ok&&!n&&Date.now()-upT<9000&&upC;b.className=(ok?"ok":"")+(n||up?" tp":"");b.onclick=n||up?openSy:null;
+  b.textContent=up?`✓ رُفع كل ما سجّلته بدون نت (${upC}) · عرض`:ok&&n?`✓ رجع الاتصال، وجارٍ رفع ما سجّلته (${n})`:msg||(OFF||off&&n?`⚠ ${navigator.onLine?"الاتصال ضعيف":"بدون نت"} · ${n?n+" بانتظار الرفع، محفوظة في جهازك · عرض":"تشاهد آخر نسخة محفوظة"}`:w&&pend==pw?"⚠ لا يوجد اتصال. ما سجّلته محفوظ في جهازك، ويُرسل عند رجوع النت.":w?"⚠ لم يُحفظ آخر ما سجّلته بسبب الاتصال. لا تغلق الصفحة، سيُحفظ عند رجوع النت.":ok?"✓ تم حفظ كل ما سجّلته":jOK&&page!="admin"?"⚠ لا يوجد اتصال. ما تسجّله يُحفظ في جهازك، ويُرسل عند رجوع النت.":"⚠ لا يوجد اتصال بالإنترنت. لن يُحفظ ما تسجّله حتى يرجع.");
+  if(ok)nokT=setTimeout(()=>netBar(),up?9000:4000)}
+/* متابعة الرفع (ht_wt_): w ما سُجّل بدون نت ولم يصل (المسار ← وصفه)، وd آخر ما وصل بوقته، أو رفضه الخادم (x).
+   المصدر هو الصندوقان ht_ox_ وht_wl_ نفسهما: ما خرج منهما بعد تأكيد الخادم يُنقل إلى d */
+let upT=0,upC=0;
+const wtK=()=>"ht_wt_"+U.uid,wtR=()=>{let x=null;try{x=JSON.parse(localStorage.getItem(wtK())||"null")}catch(e){}return isO(x)&&isO(x.w)&&Array.isArray(x.d)?x:{w:{},d:[]}},wtS=x=>{try{localStorage.setItem(wtK(),JSON.stringify(x))}catch(e){}};
+const wtN=()=>U?Object.keys(wtR().w).length:0;
+const WTL={plan:"أهداف الأكل",goals:"الأهداف والإعدادات",exlib:"إعدادات التمارين",meals:"الوجبات المفضلة",avg:"متوسط الوزن",ingr:"المكوّنات"};
+function wtL(o){const[c,k]=[o.p.split("/")[0],o.p.slice(o.p.indexOf("/")+1)],v=o.v||{},d=/^\d{4}-\d\d-\d\d/.test(k)?" · "+fmtY(k.slice(0,10)):"";
+  if(c=="trash")return "";if(c=="settings")return WTL[k]||"الإعدادات";
+  const n=c=="days"?[v.w>0?`وزن ${f1(v.w)} كغ`:"",typeof v.nt=="string"||Array.isArray(v.tg)?"ملاحظات":""].filter(Boolean).join(" و")||"وزن أو ملاحظات":c=="food"?`أكل (${(n=>n==1?"صنف واحد":n==2?"صنفان":n<11&&n?n+" أصناف":n+" صنفاً")((v.items||[]).length)})`:c=="cardio"?`كارديو (${(v.s||[]).reduce((a,x)=>a+(+x.m||0),0)} د)`:c=="meas"?"قياسات":c=="wlog"?(o.d?"تمرين":`«${lgN(v)}»`):`خطة${v.name?" «"+v.name+"»":""}`;
+  return (o.d?"حذف ":"")+n+d}
+function wtC(){const m={};for(const e of oxR())for(const o of e.o){const l=wtL(o);if(l)m[o.p]=o.m&&m[o.p]&&!o.d&&l.startsWith("وزن أو")?m[o.p]:l}const J=jR();for(const k in J)if(J[k]&&J[k].L)m["wlog/"+k]=wtL({p:"wlog/"+k,v:J[k].L});return m}
+/* all: عند الفتح، كل ما في الصندوقين كان ينتظر من قبل */
+function wtU(all){if(!U)return;const x=wtR(),c=wtC(),old=JSON.stringify(x);let n=0;
+  if(all||OFF||late||!navigator.onLine)for(const k in c)if(!all||!x.w[k])x.w[k]=c[k];
+  for(const k in x.w)if(!(k in c)){x.d.unshift({l:x.w[k],t:Date.now()});delete x.w[k];n++}
+  if(JSON.stringify(x)==old)return;x.d=x.d.slice(0,20);wtS(x);if(n){if(Date.now()-upT>6e4)upC=0;upC+=n;upT=Date.now()}syP();if(n&&!OFF&&!Object.keys(x.w).length)netBar(true);else if(OFF)netBar()}
+/* لم يقبله الخادم: لا يُكتب أنه رُفع */
+function wtX(O){if(!U)return;const x=wtR();let n=0;O.forEach(o=>{if(x.w[o.p]){x.d.unshift({l:x.w[o.p],t:Date.now(),x:1});delete x.w[o.p];n++}});if(n){wtS(x);syP()}}
+const syT=()=>{const n=wtN();return n?`<span style="color:var(--am)">${n} بانتظار الرفع ‹</span>`:OFF||!navigator.onLine?"":'<span style="color:var(--gr)">✓ كل بياناتك مرفوعة</span>'};
+const syP=()=>{const e=$("#syp");if(e)e.innerHTML=syT()};
+function openSy(){if($("[data-sy]"))return;const o=newSh();o.dataset.sy=1;const tm=t=>{const d=new Date(t),k=iso(d);return (k==T0()?"اليوم":k==addD(T0(),-1)?"أمس":fmt(k))+" "+fmtT(p2(d.getHours())+":"+p2(d.getMinutes()))};let h="";
+  const R2=()=>{const x=wtR(),W=Object.values(x.w),off=OFF||!navigator.onLine,z=`<div class="dbox"><div class="sht">رفع البيانات</div>
+    <div class="nv" style="gap:12px;justify-content:flex-start;background:var(--${W.length?"nb":"upb"});border-radius:14px;padding:14px"><b style="font-size:24px;color:var(--${W.length?"am":"gr"})">${W.length?"⏳":"✓"}</b><div><b>${W.length?`${W.length} بانتظار الرفع`:"كل بياناتك مرفوعة"}</b><div class="mu">${W.length?navigator.onLine?"تُرفع وحدها خلال ثوانٍ":"محفوظة في جهازك، وتُرفع وحدها عند رجوع النت":off?"لا يوجد شيء ينتظر في هذا الجهاز":"لا يوجد شيء ينتظر"}</div></div></div>
+    ${W.length?`<h2 style="margin:18px 0 4px">في جهازك، لم تُرفع بعد</h2>${W.map(l=>`<div class="li"><span style="min-width:0;overflow-wrap:anywhere">${esc(l)}</span><span style="color:var(--am)">⏳</span></div>`).join("")}`:""}
+    ${x.d.length?`<h2 style="margin:18px 0 4px">آخر ما رُفع بعد رجوع النت</h2>${x.d.map(e=>`<div class="li"><span style="min-width:0;overflow-wrap:anywhere">${esc(e.l)}</span><span style="flex:none;font-size:12px;color:var(--${e.x?"rd":"gr"})">${e.x?"✕ لم يُقبل":"✓"} ${tm(e.t)}</span></div>`).join("")}`:""}
+    <button class="btn" data-x="1" style="margin-top:16px">إغلاق</button></div>`;if(z==h)return;h=z;const y=o.firstElementChild?o.firstElementChild.scrollTop:0;o.innerHTML=z;o.firstElementChild.scrollTop=y};
+  R2();const t=setInterval(()=>{if(o.isConnected)R2();else clearInterval(t)},1000);o.onclick=e=>{if(e.target==o||e.target.closest("[data-x]"))o.remove()};pop(o);reOn()}
+addEventListener("offline",()=>{if(pend)late=true;wtU();netBar();syP()});addEventListener("online",()=>{netBar();syP();reOn()});
 addEventListener("beforeunload",e=>{if(pend>pw){e.preventDefault();e.returnValue=""}});
 /* OWN = المالك، ADM = المالك أو مدير عيّنه */
 let U=null,ADM=false,OWN=false,regd="",page="home",date=iso(new Date()),days={},plan={kcal:2200,p:160,c:230,f:70},food={items:[]},members=[];
@@ -306,14 +334,14 @@ function openSel(s,d){const o=newSh(),tt=lblOf(s);
   pop(o);
   o.onclick=e=>{const t=e.target.closest(".opt");if(t){s.selectedIndex=+t.dataset.i;d.firstChild.textContent=s.options[s.selectedIndex].text;s.dispatchEvent(new Event("input",{bubbles:true}));s.dispatchEvent(new Event("change",{bubbles:true}))}if(t||e.target==o)o.remove()}}
 /* أيقونات صفحة «المزيد» */
-const MIC={log:'<rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4M8 15h5"/>',wsum:'<path d="M5 20v-6M12 20V5M19 20v-9"/>',ai:'<path d="M12 3l2 6.5L20.5 12 14 14.5 12 21l-2-6.5L3.5 12 10 9.5z"/>',nm:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/>',set:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',backup:'<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M4 20h16"/>',wtrash:'<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>'};
+const MIC={log:'<rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4M8 15h5"/>',wsum:'<path d="M5 20v-6M12 20V5M19 20v-9"/>',ai:'<path d="M12 3l2 6.5L20.5 12 14 14.5 12 21l-2-6.5L3.5 12 10 9.5z"/>',nm:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/>',set:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',sync:'<path d="M7 18a4.5 4.5 0 01-.5-9 6 6 0 0111.4 1.5A3.8 3.8 0 0117.5 18M12 20v-8M9 14.5l3-3 3 3"/>',backup:'<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M4 20h16"/>',wtrash:'<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>'};
 function vMore(){
   const bk=goals.bk>0?iso(new Date(goals.bk)):"",bn=bk?dd(bk,T0()):0,tn=Object.keys(trash).length;
   const G=[["متابعتي",[["log","سجل الأيام والملاحظات","كل ما سجّلته في أي يوم"],["wsum","ملخص الأسبوع","أسبوعك مقارنة بالذي قبله"],["ai","تحليل بالذكاء الاصطناعي","انسخ ملخص 30 يوماً واسأل Claude"]]],
     ["حسابي",[["nm","اسمي",esc(dispName())],["set","الإعدادات","المظهر والأهداف وترتيب الرئيسية"]]],
-    ["بياناتي",[["backup","نسخة احتياطية",bk?`<span ${bn>30?'style="color:var(--am)"':""}>آخر نسخة: ${fmtY(bk)}${bn>30?" · حان وقت نسخة جديدة":""}</span>`:"لم تحفظ نسخة بعد"],["wtrash","سجل المحذوف",tn?`${tn} · يمكنك استرجاع ما حذفته`:"فارغ"]]]];
+    ["بياناتي",[["sync","رفع البيانات",wtN()?`<span style="color:var(--am)">${wtN()} بانتظار الرفع</span>`:"كل بياناتك مرفوعة"],["backup","نسخة احتياطية",bk?`<span ${bn>30?'style="color:var(--am)"':""}>آخر نسخة: ${fmtY(bk)}${bn>30?" · حان وقت نسخة جديدة":""}</span>`:"لم تحفظ نسخة بعد"],["wtrash","سجل المحذوف",tn?`${tn} · يمكنك استرجاع ما حذفته`:"فارغ"]]]];
   shell(`<h1>المزيد</h1><div class="sub" style="overflow-wrap:anywhere">${esc(U.email||"")}</div>${G.map(([t,L])=>`<div class="mu" style="margin:0 6px 7px;font-weight:600">${t}</div><div class="card" style="padding:2px 16px">${L.map(([k,l,s])=>`<div class="li mrl" data-k="g" data-v="${k}" role="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MIC[k]}</svg><div><b>${l}</b><div class="mu">${s}</div></div><span class="mu">‹</span></div>`).join("")}</div>`).join("")}<button class="btn d" data-k="lo">تسجيل خروج</button>`);
-  act({g:async s=>{if(s.v=="wtrash"){openTr();return}
+  act({g:async s=>{if(s.v=="sync"){openSy();return}if(s.v=="wtrash"){openTr();return}
     if(s.v=="nm"){const v=await askIn("الاسم الذي يظهر في الرئيسية ولأصدقائك",dispName());if(v===null)return;setNm(v);if(page=="more")draw();return}
     if(s.v=="log")lgf="a";if(s.v=="wsum")wsd=T0();mbk="more";go(s.v)},lo:async()=>{if(await ask("تسجيل الخروج من حسابك؟","خروج"))logout()}});
 }
@@ -813,9 +841,9 @@ async function savePlan(P){const{id,...r}=P;setDoc(doc(db,`users/${U.uid}/plans/
 const jK=()=>"ht_wl_"+U.uid,jR=()=>{try{const x=JSON.parse(localStorage.getItem(jK())||"{}");return x&&typeof x=="object"?x:{}}catch(e){return{}}};
 const jS=J=>{try{if(Object.keys(J).length)localStorage.setItem(jK(),JSON.stringify(J));else localStorage.removeItem(jK());return true}catch(e){return false}};
 let jb={};
-function keepL(L,k,q){const J=jR(),o=J[k];L.u=Math.max(Date.now(),(L.u||0)+1);J[k]={L:cln(L),n:L.u,b:o?[...o.b,o.n]:[k in jb?jb[k]:null],q:q?1:0};jOK=jS(J);return L.u}
-async function saveL(L,k,m){const u=keepL(L,k);if(OFF){if(!jOK&&!m)alert("تعذر حفظ التمرين في جهازك. لا تغلق الصفحة حتى يرجع النت.");return jOK}
-  try{const v=cln(L);await track(setDoc0(uref("wlog/"+k),v),jOK);jb[k]=u;await snPut([{p:"wlog/"+k,v}]);const J=jR();if(J[k]&&J[k].n==u){delete J[k];jS(J)}touch();return true}
+function keepL(L,k,q){const J=jR(),o=J[k];L.u=Math.max(Date.now(),(L.u||0)+1);J[k]={L:cln(L),n:L.u,b:o?[...o.b,o.n]:[k in jb?jb[k]:null],q:q?1:0};jOK=jS(J);if(q&&(OFF||late))wtU();return L.u}
+async function saveL(L,k,m){const u=keepL(L,k);if(OFF){wtU();if(!jOK&&!m)alert("تعذر حفظ التمرين في جهازك. لا تغلق الصفحة حتى يرجع النت.");return jOK}
+  try{const v=cln(L);await track(setDoc0(uref("wlog/"+k),v),jOK);jb[k]=u;await snPut([{p:"wlog/"+k,v}]);const J=jR();if(J[k]&&J[k].n==u){delete J[k];jS(J)}wtU();touch();return true}
   catch(e){if(!m)alert(jOK?"تعذر الحفظ في الموقع. تمرينك محفوظ في جهازك، وسنحاول من جديد عند فتح الموقع.":"تعذر الحفظ، تأكد من الاتصال");return false}}
 const flushL=()=>{if(OFF||!U||!wlogs)return;const J=jR();for(const k in J)if(J[k].q&&wlogs[k])saveL(wlogs[k],k,1)};
 /* تغيّر التمرين من جهاز آخر: نبقي نسخة الخادم ونكمل منها ما نقص فقط */
@@ -825,7 +853,7 @@ function backL(){jb={};for(const k in wlogs)jb[k]=wlogs[k].u||0;const J=jR(),S=[
   /* بدون نت: نعرضها فوق النسخة المحفوظة فقط، والحسم بينها وبين الخادم عند رجوع النت */
   if(OFF){for(const k in J){const e=J[k],s=wlogs[k];if(!e||!e.L||!e.L.ex||!Array.isArray(e.b))continue;const v=s?s.u||0:null;if(v===e.n)continue;if(e.b.includes(v))wlogs[k]=e.L;else if(s)wlogs[k]=mixL(s,e.L)}return}
   for(const k in J){const e=J[k],s=wlogs[k],v=s?s.u||0:null;if(!e||!e.L||!e.L.ex||!Array.isArray(e.b)||v===e.n){delete J[k];continue}
-    if(e.b.includes(v))wlogs[k]=e.L;else{delete J[k];if(!s)continue;wlogs[k]=mixL(s,e.L)}S.push(k)}
+    if(e.b.includes(v))wlogs[k]=e.L;else{delete J[k];if(!s){wtX([{p:"wlog/"+k}]);continue}wlogs[k]=mixL(s,e.L)}S.push(k)}
   jS(J);if(S.length||oxN)Promise.all(S.map(k=>saveL(wlogs[k],k,1))).then(a=>{if(a.every(x=>x)&&!pend)netBar(true,"✓ استرجعنا آخر ما سجّلته وحفظناه")});oxN=0}
 async function loadLogs(){if(wlogs)return;const m={};(await getDocs(collection(db,`users/${U.uid}/wlog`))).forEach(d=>m[d.id]=d.data());wlogs=m}
 /* رسم الجسم: f الأمام وb الخلف، ولكل عضلة مسارها. المصدر react-native-body-highlighter، MIT License, Copyright (c) 2022 ELABBASSI Hicham */
@@ -1369,10 +1397,10 @@ function vHome(){
   note:()=>{const o=days[T0()]||{},h=hasN(o);return `<div class="card"><div class="nv" style="gap:10px"><div><b style="font-size:15px">ملاحظات اليوم</b><br><a class="lk" data-k="lg" style="color:var(--act);font-size:13px;font-weight:600;display:inline-block;padding:6px 0 0;white-space:nowrap">الأيام السابقة ‹</a></div><button class="btn s" data-k="nte" style="flex:none;padding:12px 16px;font-size:14px">${h?"تعديل":"+ ملاحظة"}</button></div>${h?`<div style="margin-top:10px">${noteH(o)}</div>`:""}</div>`},
   friends:()=>perm.canView&&frOk().length?frHome():"",goals:()=>goalsCard()};
   const bn=dueH(false);
-  shell(`<div class="nv"><h1>مرحباً <span class="hn">${esc(dispName())}</span></h1></div><div class="sub">${fmt(T0())}</div>
+  shell(`<div class="nv"><h1>مرحباً <span class="hn">${esc(dispName())}</span></h1></div><div class="sub" style="display:flex;justify-content:space-between;gap:8px"><span>${fmt(T0())}</span><span id="syp" data-k="sy" role="button" style="cursor:pointer;font-weight:600">${syT()}</span></div>
   ${bn}${prB()}${goals.ord.filter(k=>!goals.hid[k]).map(k=>SEC[k]()).join("")}<button class="btn s" data-k="he" style="width:100%;padding:13px">تعديل الرئيسية</button>
   `);
-  act({nte:()=>openNote(T0()),lg:()=>{mbk="home";lgf="a";go("log")},ge:openGoals,he:()=>openSub("hset"),fhc:openFh,g0:startToday,g9:()=>{tmode=null;go("train")},qwe:()=>{qed=true;draw();$("#qw").focus()},g1:()=>go("weight"),g2:()=>go("food"),g4:()=>{wsd=T0();go("wsum")},...cAct("home"),g6:()=>go("ai"),fo:s=>{frI=+s.i;frBk="home";frT="";frO=-1;go("fr")},
+  act({sy:openSy,nte:()=>openNote(T0()),lg:()=>{mbk="home";lgf="a";go("log")},ge:openGoals,he:()=>openSub("hset"),fhc:openFh,g0:startToday,g9:()=>{tmode=null;go("train")},qwe:()=>{qed=true;draw();$("#qw").focus()},g1:()=>go("weight"),g2:()=>go("food"),g4:()=>{wsd=T0();go("wsum")},...cAct("home"),g6:()=>go("ai"),fo:s=>{frI=+s.i;frBk="home";frT="";frO=-1;go("fr")},
     fl:s=>{FO[s.v]=!FO[s.v];try{localStorage.setItem("ht_fold",JSON.stringify(FO))}catch(e){}draw()},
     bm:()=>{mdt=T0();go("meas")},bw:()=>{wsd=T0();go("wsum")},br:()=>{rp.f=rvS(T0());rp.t=T0();go("report")},
     qws:async()=>{const v=+$("#qw").value;if(!(v>0)){alert("اكتب الوزن");return}const od=days[T0()],o=od||{},s=putW(null,T0(),v,o.w==v?o:{tm:nowT(),wn:o.wn});qed=false;draw();try{await s;touch()}catch(e){putKey(days,T0(),od);if(page=="home")draw();warn()}},
@@ -1999,7 +2027,7 @@ async function start(){const u=auth.currentUser;U=u;let a;
   try{a=await perms(u)}
   catch(e){if(OFF||await opOff())return;R.innerHTML='<div class="center"><p>تعذر تحميل البيانات. تأكد من الاتصال.</p>'+(Object.keys(jR()).length+oxR().length?'<p class="mu">آخر ما سجّلته محفوظ في جهازك، وسيُرسل عند فتح الموقع بالنت.</p>':"")+'<button class="btn" id="rt" style="max-width:300px">إعادة المحاولة</button></div>';$("#rt").onclick=()=>location.reload();return}
   if(!a){noAcc();return}if(OFF)return;setPm(a);
-  try{await Promise.race([oxRun(),new Promise(r=>setTimeout(r,8000))]);if(OFF)return;const M=await ldGet();if(OFF)return;LD=true;snAll(M);ldSet(M)}catch(e){if(OFF||!LD&&await opOff())return;R.innerHTML='<div class="center"><p>تعذر تحميل البيانات. تأكد من الاتصال وقواعد Firestore.</p></div>';return}
+  wtU(1);try{await Promise.race([oxRun(),new Promise(r=>setTimeout(r,8000))]);if(OFF)return;const M=await ldGet();if(OFF)return;LD=true;snAll(M);ldSet(M)}catch(e){if(OFF||!LD&&await opOff())return;R.innerHTML='<div class="center"><p>تعذر تحميل البيانات. تأكد من الاتصال وقواعد Firestore.</p></div>';return}
   if(shareDoc)regUid();syncShare();go("home")}
 /* الفتح بدون نت: من نسخة الجهاز، وفوقها ما لم يُرسل بعد. يُستخدم فوراً إذا لا يوجد نت، وبعد 5 ثوان إذا كان ضعيفاً */
 const opOff=()=>opP||(opP=opOff0().catch(()=>false).finally(()=>{opP=null}));
@@ -2009,16 +2037,16 @@ async function opOff0(){if(LD||OFF)return OFF;const M=await snGet(),m=M&&M["!"];
   await go("home");netBar();clearInterval(reT);reT=setInterval(reOn,10000);reOn();return true}
 /* رجوع النت: يُرسل ما سُجّل، ثم تُقرأ البيانات من الخادم وتتبدل في مكانها دون إعادة فتح الصفحة، حتى لا يضيع مكانه أثناء التمرين.
    لا نبدّلها وهو يكتب أو في نافذة مفتوحة، ولا إذا سجّل شيئاً أثناء القراءة: نعيد من جديد */
-const idle=()=>!document.querySelector(".dlg")&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")&&!["pedit","rev","meals","cpick","lib"].includes(page);
-async function reOn(){if(!OFF||reB||!AU||!navigator.onLine||!idle())return;reB=true;
+const idle=()=>!document.querySelector(".dlg:not([data-sy])")&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")&&!["pedit","rev","meals","cpick","lib"].includes(page);
+async function reOn(){if(!OFF||reB||!AU||!navigator.onLine||!idle()&&!oxR().length)return;reB=true;
   try{const a=await perms(AU);if(!OFF)return;if(!a){noAcc();return}
-    for(let i=0;i<5&&OFF;i++){await oxRun();if(!OFF)return;const M=await ldGet();if(!OFF)return;if(oxR().length)continue;if(!idle())return;
+    for(let i=0;i<5&&OFF;i++){await oxRun();if(!OFF||!idle())return;const M=await ldGet();if(!OFF)return;if(oxR().length)continue;if(!idle())return;
       OFF=false;LD=true;clearInterval(reT);U=AU;setPm(a);snAll(M);const d=date;ldSet(M);food=foods[d]||{items:[]};if(!food.items)food.items=[];foods[d]=food;date=d;fsl="";
       netBar(true,"✓ رجع الاتصال");draw();if(shareDoc)regUid();syncShare();flt=Date.now();loadFriends().then(homeRe)}}
   catch(e){}finally{reB=false}}
 async function logout(){flushL();for(let i=0;i<30&&pend&&navigator.onLine;i++)await new Promise(r=>setTimeout(r,100));
   if(dfD()&&!await ask("عندك مسودة خطة «"+dft.P.name+"» لم تُحفظ، وستضيع إذا خرجت الآن. هل تريد الخروج؟","خروج"))return;
-  if((pend||Object.keys(jR()).length||oxR().length)&&!await ask("آخر ما سجّلته لم يُحفظ بعد بسبب الاتصال، وسيضيع إذا خرجت الآن. هل تريد الخروج؟","خروج"))return;try{localStorage.removeItem(bkK());localStorage.removeItem(dfK());localStorage.removeItem(jK());localStorage.removeItem(oxK())}catch(e){}await snClear();signOut(auth)}
+  if((pend||Object.keys(jR()).length||oxR().length)&&!await ask("آخر ما سجّلته لم يُحفظ بعد بسبب الاتصال، وسيضيع إذا خرجت الآن. هل تريد الخروج؟","خروج"))return;try{localStorage.removeItem(bkK());localStorage.removeItem(dfK());localStorage.removeItem(jK());localStorage.removeItem(oxK());localStorage.removeItem(wtK())}catch(e){}await snClear();signOut(auth)}
 /* عند الخروج أو تبديل الحساب تبدأ الصفحة من جديد، حتى لا تبقى بيانات حساب لحساب آخر */
 let lastU=null;
 /* التطبيق يبقى مفتوحاً في الخلفية بلا زر تحديث: عند العودة في يوم جديد أو بعد 6 ساعات نعيد التحميل.

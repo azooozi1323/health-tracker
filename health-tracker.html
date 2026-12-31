@@ -155,6 +155,7 @@ body.an .rvl>*{animation:rvi .45s ease-out backwards}body.an .rvl>*:nth-child(2)
 @media (max-width:350px){main:has(.exc){padding-left:8px;padding-right:8px}.wkh{gap:6px}.wkh h1{font-size:19px}.exc{padding:14px 8px}.exc .sr{gap:4px}.exc .sr .n{width:12px}.exc .sr .w{width:38px}.wst a{width:29px}.exc .ck{width:38px}.sr input{font-size:16px}.tmr #tm>div{gap:6px!important}.tmr svg{width:46px;height:46px}.tmr b{font-size:14px!important}.tmr .btn.s{padding:9px 7px;font-size:12px}}
 @media print{#tst{display:none}}
 #net{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:536px;margin:0 auto;z-index:70;pointer-events:none;background:var(--dnb);color:var(--rd);border:1px solid var(--rd);border-radius:14px;padding:12px;font-size:13px;font-weight:600;line-height:1.6;text-align:center}#net.ok{background:var(--upb);color:var(--gr);border-color:var(--gr)}
+body:has(#net:not(.ok)){padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 </style></head><body>
 <div id="root"></div>
 <script type="module">
@@ -163,7 +164,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStat
 import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where,writeBatch as writeBatch0,deleteField as deleteField0} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const VER="4.1.7"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
+const VER="4.1.8"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -175,7 +176,7 @@ const f1=x=>(Math.round(x*10)/10).toString();
 /* تنبيه الاتصال: Firebase لا يعطي خطأ عند انقطاع النت بل ينتظر، فنتابع ما لم يصل بعد */
 /* pw: ما ينتظر وله نسخة في الجهاز، فلا يضيع بإغلاق الصفحة */
 let pend=0,pw=0,late=false,nbad=false,nokT=null;
-const track=(p,w=p.ox)=>{pend++;if(w)pw++;const t=setTimeout(()=>{late=true;netBar()},4000);
+const track=(p,w=p.ox)=>{if(OFF)return p;pend++;if(w)pw++;const t=setTimeout(()=>{late=true;netBar()},4000);
   p.catch(()=>{nbad=true}).then(()=>{clearTimeout(t);pend--;if(w)pw--;if(!pend){const ok=late&&!nbad;late=false;nbad=false;netBar(ok)}});if(!navigator.onLine)late=true;netBar();return p};
 /* صندوق الصادر (ht_ox_): كل كتابة في بيانات المستخدم تُنسخ في الجهاز قبل وصولها، وتُمسح بعد وصولها أو رفضها. ما بقي يُرسل بترتيبه عند فتح الموقع (oxRun).
    سجل التمرين له نسخته الخاصة (keepL). والأكل والكارديو والمفضلة قوائم كاملة، فنحفظ معها ما بُنيت عليه (SV) حتى لا نمحو ما أضافه جهاز آخر */
@@ -184,25 +185,41 @@ const oxS=a=>{try{if(a.length)localStorage.setItem(oxK(),JSON.stringify(a));else
 const enc=x=>x===DF?{$del:1}:Array.isArray(x)?x.map(enc):x&&typeof x=="object"?Object.fromEntries(Object.entries(x).map(([k,v])=>[k,enc(v)])):x,dec=x=>Array.isArray(x)?x.map(dec):x&&typeof x=="object"?x.$del===1?DF:Object.fromEntries(Object.entries(x).map(([k,v])=>[k,dec(v)])):x;
 const can=x=>Array.isArray(x)?"["+x.map(can)+"]":x&&typeof x=="object"?"{"+Object.keys(x).filter(k=>x[k]!==undefined).sort().map(k=>k+":"+can(x[k]))+"}":JSON.stringify(x);
 let SV={},jOK=true,oxN=0;const svP=/^(food\/|cardio\/|settings\/meals$)/;
-function oxW(p,ops){let id=0;const pre=U?`users/${U.uid}/`:"";
+/* go يبدأ الإرسال. وفي وضع «بدون نت» (OFF) لا يُرسل شيء: يبقى في الصندوق حتى يرجع النت، وما ليس من بيانات المستخدم يُرفض */
+function oxW(go,ops){let id=0,O=[],p=OFF?null:go();const pre=U?`users/${U.uid}/`:"";
   if(U&&ops.length&&ops.every(o=>o.r.path.startsWith(pre))){id=Date.now()+"_"+Math.random().toString(36).slice(2,8);
-    const O=ops.map(o=>{const k=o.r.path.slice(pre.length),e={p:k};if(o.d)e.d=1;else{e.v=enc(o.v);if(o.m)e.m=1;else if(svP.test(k)){e.b=SV[k]||null;SV[k]=cln(o.v)}}return e});
-    const a=oxR();a.push({id,s:oxT,o:O});if(!oxS(a)){oxS(oxR());jOK=false;id=0}
-    const back=()=>O.forEach(e=>{if(e.b!==undefined&&can(SV[e.p])==can(e.v))SV[e.p]=e.b});p=p.then(r=>{oxD(id,1);return r},e=>{oxD(id);back();throw e})}
+    O=ops.map(o=>{const k=o.r.path.slice(pre.length),e={p:k};if(o.d)e.d=1;else{e.v=enc(o.v);if(o.m)e.m=1;else if(svP.test(k)){e.b=SV[k]||null;SV[k]=cln(o.v)}}return e});
+    const a=oxR();a.push({id,s:oxT,o:O});if(!oxS(a)){oxS(oxR());jOK=false;id=0}}
+  const back=()=>O.forEach(e=>{if(e.b!==undefined&&can(SV[e.p])==can(e.v))SV[e.p]=e.b});
+  if(OFF){if(id)return Promise.resolve();back();return Promise.reject(Error("offline"))}
+  if(O.length)p=p.then(async r=>{await snPut(O);oxD(id,1);return r},e=>{oxD(id);back();throw e});
   p.ox=id;return p}
-const setDoc=(r,v,o)=>track(oxW(o?setDoc0(r,v,o):setDoc0(r,v),[{r,v,m:o&&o.merge}])),deleteDoc=r=>track(oxW(deleteDoc0(r),[{r,d:1}]));
-const writeBatch=d=>{const b=writeBatch0(d),L=[];return{set(r,v,o){if(o)b.set(r,v,o);else b.set(r,v);L.push({r,v,m:o&&o.merge})},delete(r){b.delete(r);L.push({r,d:1})},update(r,v){b.update(r,v);L.push({r:{path:""}})},commit:()=>oxW(b.commit(),L)}};
+const setDoc=(r,v,o)=>track(oxW(()=>o?setDoc0(r,v,o):setDoc0(r,v),[{r,v,m:o&&o.merge}])),deleteDoc=r=>track(oxW(()=>deleteDoc0(r),[{r,d:1}]));
+const writeBatch=d=>{const b=writeBatch0(d),L=[];return{set(r,v,o){if(o)b.set(r,v,o);else b.set(r,v);L.push({r,v,m:o&&o.merge})},delete(r){b.delete(r);L.push({r,d:1})},update(r,v){b.update(r,v);L.push({r:{path:""}})},commit:()=>oxW(()=>b.commit(),L)}};
 /* b ما بُنيت عليه نسختنا، s ما في الخادم الآن، v نسختنا: نطبّق ما أضفناه وحذفناه فقط */
 function mix3(b,s,v){const r={...s};for(const k in v){if(Array.isArray(v[k])){const c=a=>(a||[]).map(can),B=c(b[k]),V=c(v[k]),S=(s[k]||[]).filter(x=>!(B.includes(can(x))&&!V.includes(can(x)))),H=c(S);r[k]=S.concat(v[k].filter(x=>!B.includes(can(x))&&!H.includes(can(x))))}else if(can(b[k])!=can(v[k]))r[k]=v[k]}return r}
-async function oxRun(){oxN=0;let bad=0;for(const e of oxR()){try{const b=writeBatch0(db);for(const o of e.o){const r=uref(o.p);if(o.d){b.delete(r);continue}let v=dec(o.v);if(o.b!==undefined){const q=await getDoc(r),s=q.exists()?q.data():null;if(s&&can(s)!=can(o.b))v=mix3(o.b||{},s,v)}if(o.m)b.set(r,v,{merge:true});else b.set(r,v)}
-    await track(b.commit(),1);oxD(e.id);oxN++}catch(x){if(["permission-denied","invalid-argument","not-found"].includes(x&&x.code)){oxD(e.id);bad++}else break}}
+let oxP=null;const oxRun=()=>oxP||(oxP=oxRun0().finally(()=>{oxP=null}));
+async function oxRun0(){oxN=0;let bad=0;for(const e of oxR()){try{const b=writeBatch0(db),D=[];for(const o of e.o){const r=uref(o.p);if(o.d){b.delete(r);D.push(o);continue}let v=dec(o.v);if(o.b!==undefined){const q=await getDoc(r),s=q.exists()?q.data():null;if(s&&can(s)!=can(o.b))v=mix3(o.b||{},s,v)}D.push({p:o.p,m:o.m,v:enc(v)});if(o.m)b.set(r,v,{merge:true});else b.set(r,v)}
+    await track(b.commit(),1);await snPut(D);oxD(e.id);oxN++}catch(x){if(["permission-denied","invalid-argument","not-found"].includes(x&&x.code)){oxD(e.id);bad++}else break}}
   if(bad)alert("تعذر حفظ بعض ما سجّلته وقت انقطاع النت. راجع آخر ما أضفته.")}
-function netBar(ok,msg){const off=!navigator.onLine,w=pend&&(late||off);let b=$("#net");clearTimeout(nokT);
+/* نسخة البيانات في الجهاز (IndexedDB، ht_off) لفتح الموقع بدون نت: كل وثيقة بمسارها كما هي في الخادم، و«!» صاحبها وصلاحياته، و«@share» مشاركتي.
+   تُكتب كاملة بعد كل تحميل من النت (snAll)، ويُضاف إليها كل ما وصل إلى الخادم (snPut)، وتُمسح عند الخروج. ما لم يصل يبقى في ht_ox_ وht_wl_ ويُركّب فوقها عند الفتح */
+let OFF=false,idP=null,snQ=Promise.resolve();
+const idb=()=>idP||(idP=new Promise((y,n)=>{const q=indexedDB.open("ht_off",1);q.onupgradeneeded=()=>q.result.createObjectStore("d");q.onsuccess=()=>{q.result.onclose=()=>{idP=null};y(q.result)};q.onerror=()=>n(q.error)}),idP.catch(()=>{idP=null}),idP);
+/* كل العمليات بالترتيب، ولا ينتظرها الموقع أكثر من t لأن قاعدة الجهاز قد تعلق في الآيفون */
+const snTx=(m,f,t=1000)=>{const p=snQ=snQ.catch(()=>{}).then(async()=>{const d=await idb();return new Promise((y,n)=>{let x;try{x=d.transaction("d",m)}catch(e){idP=null;n(e);return}let v;f(x.objectStore("d"),z=>{v=z});x.oncomplete=()=>y(v);x.onerror=x.onabort=()=>n(x.error)})});return Promise.race([p.catch(()=>null),new Promise(r=>setTimeout(()=>r(null),t))])};
+const mrg=(o,v)=>{const r={...o};for(const k in v){const x=v[k];if(x&&x.$del===1)delete r[k];else r[k]=isO(x)&&Object.keys(x).length?mrg(isO(r[k])?r[k]:{},x):x}return r};
+const snOp=(o,v)=>o.d?undefined:o.m?mrg(v||{},o.v):o.v;
+const snPut=O=>{const id=U&&U.uid;return snTx("readwrite",s=>{s.get("!").onsuccess=e=>{const m=e.target.result;if(!m||m.uid!=id)return;const f=i=>{const o=O[i];if(o)s.get(o.p).onsuccess=q=>{const v=snOp(o,q.target.result);if(v===undefined)s.delete(o.p);else s.put(cln(v),o.p);f(i+1)}};f(0)}})};
+const snAll=M0=>{const M=cln(M0),m={uid:U.uid,email:U.email||"",displayName:U.displayName||"",OWN,ADM,perm,regd,at:Date.now()};return snTx("readwrite",s=>{s.clear();s.put(m,"!");for(const k in M)s.put(M[k],k)})};
+const snGet=()=>snTx("readonly",(s,out)=>{const M={};out(M);s.openCursor().onsuccess=e=>{const c=e.target.result;if(c){M[c.key]=c.value;c.continue()}}},6000);
+const snClear=()=>snTx("readwrite",s=>{s.clear()});
+function netBar(ok,msg){const off=OFF||!navigator.onLine,w=pend&&(late||off);let b=$("#net");clearTimeout(nokT);
   if(!off&&!w&&!ok){if(b)b.remove();return}
   if(!b){b=document.createElement("div");b.id="net";b.setAttribute("role","status");document.body.appendChild(b)}
-  b.className=ok?"ok":"";b.textContent=msg||(w&&pend==pw?"⚠ لا يوجد اتصال. ما سجّلته محفوظ في جهازك، ويُرسل عند رجوع النت.":w?"⚠ لم يُحفظ آخر ما سجّلته بسبب الاتصال. لا تغلق الصفحة، سيُحفظ عند رجوع النت.":ok?"✓ تم حفظ كل ما سجّلته":jOK&&page!="admin"?"⚠ لا يوجد اتصال. ما تسجّله يُحفظ في جهازك، ويُرسل عند رجوع النت.":"⚠ لا يوجد اتصال بالإنترنت. لن يُحفظ ما تسجّله حتى يرجع.");
+  b.className=ok?"ok":"";b.textContent=msg||(OFF?(navigator.onLine?"⚠ الاتصال ضعيف. تشاهد آخر نسخة محفوظة، وما تسجّله يُحفظ في جهازك ويُرسل عند رجوع النت.":"⚠ لا يوجد اتصال. تشاهد آخر نسخة محفوظة، وما تسجّله يُحفظ في جهازك ويُرسل عند رجوع النت."):w&&pend==pw?"⚠ لا يوجد اتصال. ما سجّلته محفوظ في جهازك، ويُرسل عند رجوع النت.":w?"⚠ لم يُحفظ آخر ما سجّلته بسبب الاتصال. لا تغلق الصفحة، سيُحفظ عند رجوع النت.":ok?"✓ تم حفظ كل ما سجّلته":jOK&&page!="admin"?"⚠ لا يوجد اتصال. ما تسجّله يُحفظ في جهازك، ويُرسل عند رجوع النت.":"⚠ لا يوجد اتصال بالإنترنت. لن يُحفظ ما تسجّله حتى يرجع.");
   if(ok)nokT=setTimeout(()=>netBar(),4000)}
-addEventListener("offline",()=>{if(pend)late=true;netBar()});addEventListener("online",()=>netBar());
+addEventListener("offline",()=>{if(pend)late=true;netBar()});addEventListener("online",()=>{netBar();reOn()});
 addEventListener("beforeunload",e=>{if(pend>pw){e.preventDefault();e.returnValue=""}});
 /* OWN = المالك، ADM = المالك أو مدير عيّنه */
 let U=null,ADM=false,OWN=false,regd="",page="home",date=iso(new Date()),days={},plan={kcal:2200,p:160,c:230,f:70},food={items:[]},members=[];
@@ -303,7 +320,7 @@ function vMore(){
 /* النسخة الاحتياطية: تُقرأ من الخادم مباشرة، ولا تشمل المشاركة ولا بريد الأصدقاء */
 const BKC=["days","food","meas","cardio","wlog","plans","trash"],BKS=["plan","goals","exlib","meals","avg","ingr"],BKN={food:"أيام أكل",meas:"قياسات",cardio:"أيام كارديو",wlog:"تمارين",plans:"خطط",trash:"محذوفات"};
 let bkUrl="";
-async function bkRead(){const R={},q=await Promise.all([...BKC,"settings"].map(c=>getDocs(collection(db,`users/${U.uid}/${c}`))));
+async function bkRead(){if(OFF)throw Error("offline");const R={},q=await Promise.all([...BKC,"settings"].map(c=>getDocs(collection(db,`users/${U.uid}/${c}`))));
   if(q.some(x=>x.metadata&&x.metadata.fromCache))throw Error("offline");[...BKC,"settings"].forEach((c,i)=>{R[c]={};q[i].forEach(d=>{if(c!="settings"||BKS.includes(d.id))R[c][d.id]=d.data()})});return R}
 /* يرفض الملف التالف قبل كتابة أي شيء، لأن بياناً ناقص الشكل يمنع الموقع من الفتح */
 const isO=v=>!!v&&typeof v=="object"&&!Array.isArray(v),arO=(a,f)=>Array.isArray(a)&&a.every(x=>isO(x)&&(!f||f(x))),opt=(v,f)=>v===undefined||f(v);
@@ -381,9 +398,15 @@ function ring(v,mx,col,val,lab,sz){const p=Math.min(v/(mx||1),1)*100;return `<di
 function bar(l,v,mx,col){return `<div style="margin-bottom:9px"><div class="row" style="justify-content:space-between;font-size:12px;margin-bottom:4px"><span>${l}</span><span class="mu" style="text-align:left">${Math.round(v)} / ${mx} غ</span></div><div class="bar"><i style="width:${Math.min(v/(mx||1),1)*100}%;background:${col}"></i></div></div>`}
 function tag(d){if(d==null)return "";const r=Math.round(d*10)/10;return r<0?`<span class="tag up">▼ −${f1(Math.abs(r))}</span>`:r>0?`<span class="tag dn">▲ +${f1(r)}</span>`:`<span class="tag eq">= نفسه</span>`}
 
-async function load(){
-  const C=n=>getDocs(collection(db,`users/${U.uid}/${n}`)),S1=n=>getDoc(doc(db,`users/${U.uid}/settings/${n}`)),O=(q,o)=>{q.forEach(d=>o[d.id]=d.data());return o};
-  const [dS,pS,gS,fS,eS,cS,mS,wS,plS,shS,mlS,tS,avS,inS]=await Promise.all([C("days"),S1("plan"),S1("goals"),C("food"),S1("exlib"),C("cardio"),C("meas"),C("wlog"),C("plans"),getDoc(doc(db,`share/${U.uid}`)).catch(()=>null),S1("meals"),C("trash"),S1("avg"),S1("ingr").catch(e=>{if(e.code=="permission-denied")return null;throw e})]);trash=O(tS,{});setAv(avS);{const x=inS&&inS.exists()?inS.data():{};ingC=x.m||{};ingH=x.h||{}}
+/* ldGet يقرأ كل البيانات من الخادم (M: المسار ← القيمة)، وldSet يضعها في الصفحة: من الخادم أو من نسخة الجهاز */
+const LDC=["days","food","cardio","meas","wlog","plans","trash"],LDS=["plan","goals","exlib","meals","avg","ingr"];
+async function ldGet(){const M={},id=U.uid;
+  await Promise.all([...LDC.map(async c=>{const q=await getDocs(collection(db,`users/${id}/${c}`));if(q.metadata&&q.metadata.fromCache)throw Error("offline");q.forEach(d=>{M[c+"/"+d.id]=d.data()})}),
+    ...LDS.map(async n=>{let q;try{q=await getDoc(doc(db,`users/${id}/settings/${n}`))}catch(e){if(n=="ingr"&&e.code=="permission-denied")return;throw e}if(q.exists())M["settings/"+n]=q.data()}),
+    getDoc(doc(db,`share/${id}`)).then(q=>{if(q.exists())M["@share"]=q.data()},e=>{if(e.code!="permission-denied")throw e})]);return M}
+function ldSet(M){
+  const D=(id,v)=>({id,exists:()=>v!==undefined,data:()=>v}),C=c=>Object.keys(M).filter(k=>k.startsWith(c+"/")).map(k=>D(k.slice(c.length+1),M[k])),S1=n=>D(n,M["settings/"+n]),O=(q,o)=>{q.forEach(d=>o[d.id]=d.data());return o};
+  const [dS,pS,gS,fS,eS,cS,mS,wS,plS,shS,mlS,tS,avS,inS]=[C("days"),S1("plan"),S1("goals"),C("food"),S1("exlib"),C("cardio"),C("meas"),C("wlog"),C("plans"),D("",M["@share"]),S1("meals"),C("trash"),S1("avg"),S1("ingr")];trash=O(tS,{});setAv(avS);{const x=inS&&inS.exists()?inS.data():{};ingC=x.m||{};ingH=x.h||{}}
   days=O(dS,{});if(pS.exists())plan={...plan,...pS.data()};
   if(gS.exists()){const x=gS.data();goals={...DG,...x,on:{...DG.on,...x.on},v:{...DG.v,...x.v},wt:{...DG.wt,...x.wt},hid:{...x.hid},ord:(x.ord&&x.ord.includes("wq"))?[...x.ord.filter(k=>DG.ord.includes(k)),...DG.ord.filter(k=>!x.ord.includes(k))]:DG.ord.slice()};if(goals.hid.fq&&!goals.hid.rings)goals.hid.fq=false;goals.hid.rings=true;if(x.ord&&!x.ord.includes("cardio")){const o=goals.ord.filter(k=>k!="cardio");o.splice(o.indexOf("start")+1,0,"cardio");goals.ord=o}
   /* 4.0.9: الأصدقاء والأهداف أول الرئيسية، مرة واحدة ثم يبقى ترتيبه هو */
@@ -398,7 +421,7 @@ async function load(){
 }
 /* التاريخ والأكل يتغيران معاً بعد نجاح التحميل فقط، حتى لا يُحفظ أكل يوم فوق يوم آخر */
 let fseq=0,fto="",fsl="",qed=false;
-async function loadFood(d){const n=++fseq,s=await getDoc(doc(db,`users/${U.uid}/food/${d}`));if(n!=fseq)return false;const x=s.exists()?s.data():{items:[]};if(s.exists())SV["food/"+d]=cln(x);if(!x.items)x.items=[];foods[d]=x;food=x;date=d;return true}
+async function loadFood(d){const n=++fseq;if(OFF){if(!foods[d])foods[d]={items:[]};food=foods[d];if(!food.items)food.items=[];date=d;return true}const s=await getDoc(doc(db,`users/${U.uid}/food/${d}`));if(n!=fseq)return false;const x=s.exists()?s.data():{items:[]};if(s.exists())SV["food/"+d]=cln(x);if(!x.items)x.items=[];foods[d]=x;food=x;date=d;return true}
 async function foodDay(k){const d=addD(fto||date,k);if(d>T0())return;fto=d;const n=fseq+1;
   try{if(await loadFood(d)){fto="";draw()}}catch(e){if(n==fseq){fto="";alert("تعذر التحميل، تأكد من الاتصال")}}}
 const tot=()=>food.items.reduce((a,i)=>({k:a.k+i.k,p:a.p+i.p,c:a.c+i.c,f:a.f+i.f}),{k:0,p:0,c:0,f:0});
@@ -412,7 +435,7 @@ async function go(p){flushL();
   page=p;if($("#net:not(.ok)"))netBar();document.body.classList.add("an");clearTimeout(window._an);window._an=setTimeout(()=>document.body.classList.remove("an"),2000);draw();scrollTo(0,0);
   if(["lib","wk","prog","hist","arch","fpl"].includes(p)&&!LIB){await loadLib();if(page==p)draw()}
   if(p=="train"&&!LIB){await loadLib();const e=document.getElementById("dmp"),x=e&&tw0();if(LIB&&x)e.innerHTML=dayMap(x.d)}}
-async function loadMembers(){members=[];(await getDocs(collection(db,"allowed"))).forEach(d=>members.push({e:d.id,...d.data()}))}
+async function loadMembers(){if(OFF)throw Error("offline");const q=await getDocs(collection(db,"allowed"));if(q.metadata&&q.metadata.fromCache)throw Error("offline");members=[];q.forEach(d=>members.push({e:d.id,...d.data()}))}
 function draw(){const y=window.scrollY;({home:vHome,set:vSet,goals:vGoals,hset:vHset,weight:vWeight,food:vFood,admin:vAdmin,train:vTrain,plans:vPlans,pedit:vPEdit,report:vReport,meals:vMeals,lib:vLib,wk:vWk,hist:vHist,prog:vProg,meas:vMeas,cardio:vCardio,wsum:vWsum,friends:vFriends,fr:vFriend,ai:vAi,more:vMore,wtrash:vTrash,backup:vBackup,log:vLog,day:vDay,rev:vRev,revp:vRevP,tset:vTSet,arch:vArch,fpl:vFpl,cw:vCw,cpick:vCPick})[page]();window.scrollTo(0,y)}
 
 function weeks(){const m={};for(const[k,v]of Object.entries(days))if(v.w>0){const s=rvS(k);(m[s]=m[s]||[]).push(v.w)}
@@ -468,7 +491,7 @@ async function trBack(id){const x=trash[id];if(!x)return;const d=x.d,v=x.v&&cln(
     if(trash[id])trTx(b=>{if(o)trAdd(b,{k:"m",d,v:o});meas[d]=v;b.set(uref("meas/"+d),v);trDel(b,id)},()=>putKey(meas,d,o))}
   else if(x.k=="f"){
     /* آخر نسخة من ذلك اليوم أولاً، حتى لا يُكتب فوق أكل أضيف من جهاز آخر */
-    if(d!=date||!foods[d]){try{const q=await getDoc(uref("food/"+d));foods[d]=q.exists()?q.data():{items:[]};if(q.exists())SV["food/"+d]=cln(foods[d])}catch(e){alert("تعذر التحميل، تأكد من الاتصال");return}if(d==date)food=foods[d];if(!trash[id])return}
+    if(OFF){if(!foods[d])foods[d]={items:[]}}else if(d!=date||!foods[d]){try{const q=await getDoc(uref("food/"+d));foods[d]=q.exists()?q.data():{items:[]};if(q.exists())SV["food/"+d]=cln(foods[d])}catch(e){alert("تعذر التحميل، تأكد من الاتصال");return}if(d==date)food=foods[d];if(!trash[id])return}
     const a=foods[d].items||(foods[d].items=[]);trTx(b=>{a.push(v);putF(b,d);trDel(b,id)},()=>a.splice(a.indexOf(v),1))}
   else if(x.k=="c"){const o=cardio[d];trTx(b=>{cardio[d]={s:((o||{}).s||[]).concat([v]),gym:(o||{}).gym||0};b.set(uref("cardio/"+d),cardio[d]);trDel(b,id)},()=>putKey(cardio,d,o))}
   else if(x.k=="p"){const o=plans,c=curPlan,cc=curCard;trTx(b=>{plans=plans.filter(p=>p.id!=v.id).concat([v]);putP(b,v);if(x.on&&v.kind=="c"&&!curCard){curCard=v.id;putCfg(b)}else if(x.on&&v.kind!="c"&&!curPlan){curPlan=v.id;putCfg(b)}trDel(b,id)},()=>{plans=o;curPlan=c;curCard=cc})}
@@ -554,7 +577,7 @@ function vRev(){const S=avSt(),t=T0(),tw0=(days[t]||{}).w>0,l=avL().pop(),cur=me
   act({bk:()=>go("weight"),go:saveRev},(s,v)=>{rvF[s.c]=v})}
 async function saveRev(){if(rvB)return;rvB=true;
   try{const F=rvF,t=T0(),M={};MEAS.forEach(([k])=>{if(+F[k]>0)M[k]=+F[k]});
-    try{/* آخر نسخة من الخادم، حتى لا يفوت ما سُجّل من جهاز آخر */
+    if(!OFF)try{/* آخر نسخة من الخادم، حتى لا يفوت ما سُجّل من جهاز آخر */
       const[q,g,z]=await Promise.race([Promise.all([getDocs(collection(db,`users/${U.uid}/days`)),getDoc(uref("settings/avg")),getDoc(uref("meas/"+t))]),new Promise((_,j)=>setTimeout(j,3000))]);
       if(!pend&&!(q.metadata&&q.metadata.fromCache)){const n={};q.forEach(d=>n[d.id]=d.data());days=n;setAv(g);if(z.exists())meas[t]=z.data()}}catch(e){}
     if(page!="rev")return;
@@ -791,13 +814,16 @@ const jK=()=>"ht_wl_"+U.uid,jR=()=>{try{const x=JSON.parse(localStorage.getItem(
 const jS=J=>{try{if(Object.keys(J).length)localStorage.setItem(jK(),JSON.stringify(J));else localStorage.removeItem(jK());return true}catch(e){return false}};
 let jb={};
 function keepL(L,k,q){const J=jR(),o=J[k];L.u=Math.max(Date.now(),(L.u||0)+1);J[k]={L:cln(L),n:L.u,b:o?[...o.b,o.n]:[k in jb?jb[k]:null],q:q?1:0};jOK=jS(J);return L.u}
-async function saveL(L,k,m){const u=keepL(L,k);try{await track(setDoc0(uref("wlog/"+k),cln(L)),jOK);jb[k]=u;const J=jR();if(J[k]&&J[k].n==u){delete J[k];jS(J)}touch();return true}
+async function saveL(L,k,m){const u=keepL(L,k);if(OFF){if(!jOK&&!m)alert("تعذر حفظ التمرين في جهازك. لا تغلق الصفحة حتى يرجع النت.");return jOK}
+  try{const v=cln(L);await track(setDoc0(uref("wlog/"+k),v),jOK);jb[k]=u;await snPut([{p:"wlog/"+k,v}]);const J=jR();if(J[k]&&J[k].n==u){delete J[k];jS(J)}touch();return true}
   catch(e){if(!m)alert(jOK?"تعذر الحفظ في الموقع. تمرينك محفوظ في جهازك، وسنحاول من جديد عند فتح الموقع.":"تعذر الحفظ، تأكد من الاتصال");return false}}
-const flushL=()=>{if(!U||!wlogs)return;const J=jR();for(const k in J)if(J[k].q&&wlogs[k])saveL(wlogs[k],k,1)};
+const flushL=()=>{if(OFF||!U||!wlogs)return;const J=jR();for(const k in J)if(J[k].q&&wlogs[k])saveL(wlogs[k],k,1)};
 /* تغيّر التمرين من جهاز آخر: نبقي نسخة الخادم ونكمل منها ما نقص فقط */
 function mixL(s,l){const r=cln(s);for(const id in l.ex){const a=r.ex[id],b=l.ex[id];if(!a){r.ex[id]=b;continue}(b.sets||[]).forEach((z,i)=>{a.sets=a.sets||[];while(a.sets.length<i)a.sets.push({w:"",r:"",k:0});if(!a.sets[i]||(!isDone(a.sets[i])&&isDone(z)))a.sets[i]=z});if(!a.note&&b.note)a.note=b.note;if(!a.rpe&&b.rpe)a.rpe=b.rpe}
   (l.add||[]).forEach(x=>{if(!(r.add||[]).some(y=>y.id==x.id))(r.add=r.add||[]).push(x)});["st","en","ef","kc","fn","mn"].forEach(z=>{if(r[z]===undefined&&l[z]!==undefined)r[z]=l[z]});return r}
 function backL(){jb={};for(const k in wlogs)jb[k]=wlogs[k].u||0;const J=jR(),S=[];
+  /* بدون نت: نعرضها فوق النسخة المحفوظة فقط، والحسم بينها وبين الخادم عند رجوع النت */
+  if(OFF){for(const k in J){const e=J[k],s=wlogs[k];if(!e||!e.L||!e.L.ex||!Array.isArray(e.b))continue;const v=s?s.u||0:null;if(v===e.n)continue;if(e.b.includes(v))wlogs[k]=e.L;else if(s)wlogs[k]=mixL(s,e.L)}return}
   for(const k in J){const e=J[k],s=wlogs[k],v=s?s.u||0:null;if(!e||!e.L||!e.L.ex||!Array.isArray(e.b)||v===e.n){delete J[k];continue}
     if(e.b.includes(v))wlogs[k]=e.L;else{delete J[k];if(!s)continue;wlogs[k]=mixL(s,e.L)}S.push(k)}
   jS(J);if(S.length||oxN)Promise.all(S.map(k=>saveL(wlogs[k],k,1))).then(a=>{if(a.every(x=>x)&&!pend)netBar(true,"✓ استرجعنا آخر ما سجّلته وحفظناه")});oxN=0}
@@ -1279,7 +1305,7 @@ const nt=d=>Math.abs(d)<0.05?"":`<span class="tag eq">${d>0?"▲ +":"▼ −"}${
 /* ----- المشاركة ----- */
 function ensureShare(){if(!shareDoc)shareDoc={viewers:[],name:"",priv:{...DEFP}};if(!shareDoc.viewers)shareDoc.viewers=[];shareDoc.priv={...DEFP,...(shareDoc.priv||{})}}
 async function syncShare(){
-  if(!shareDoc||!perm.canShare)return true;ensureShare();
+  if(!shareDoc||!perm.canShare)return true;if(OFF)return false;ensureShare();
   const pv=shareDoc.priv,t=T0(),ds=[];
   for(let i=13;i>=0;i--){const d=addD(t,-i),o={t:d};
     if(pv.gym)o.g=(cardio[d]||{}).gym||Object.values(wlogs||{}).some(l=>l.date==d&&hasSets(l))?1:0;
@@ -1294,7 +1320,7 @@ async function syncShare(){
   /* الإضافات: بريدي (by) ليعرف صديقي أنني أشاركه، وخطتي وتماريني. إن رفضتها قواعد الحماية نرسل الباقي دونها، حتى لا تتوقف المشاركة كلها */
   const ex={...out,by:(U.email||"").toLowerCase()};if(pv.pl&&out.viewers.length){const P=curP();if(P)ex.pl={n:P.name,...(P.nt?{nt:P.nt}:{}),d:P.days.map(d=>({n:d.name||"",g:d.g||"",ex:d.ex.map(x=>({i:x.id,g:x.g||"",...(custom.some(c=>c.id==x.id)?{u:1}:{}),n:nmP(x),...(x.nt?{nt:x.nt}:{}),s:+x.s||0,r:String(x.r||"")}))}))}}
   if(pv.lg&&out.viewers.length)ex.lg=Object.values(wlogs||{}).filter(l=>l.date>=addD(t,-60)&&l.date<=t&&hasSets(l)).sort((a,b)=>a.date<b.date?1:-1).slice(0,30).map(l=>({t:l.date,n:lgN(l),mn:durM(l)||0,ex:Object.entries(l.ex).filter(([,e])=>okSets(e).length).map(([i,e])=>({i,n:nm(i),s:okSets(e)}))}));
-  const put=async o=>{await setDoc(doc(db,`share/${U.uid}`),o);shareDoc=o;await regUid();return true};
+  const put=async o=>{await setDoc(doc(db,`share/${U.uid}`),o);shareDoc=o;snPut([{p:"@share",v:o}]);await regUid();return true};
   if(!shLim)try{return await put(ex)}catch(e){if(e.code!="permission-denied")return false}
   const{pl,lg,...bp}=pv;try{await put({...out,priv:bp});shLim=true;return true}catch(e){return false}}
 let shLim=false;
@@ -1304,7 +1330,7 @@ async function shChg(f,m){ensureShare();const v=shareDoc.viewers.slice(),p={...s
 /* يسجّل رقم الحساب ليتمكن المدير من إخفاء المشاركة دون أن يقرأها */
 async function regUid(){if(OWN||!U||regd==U.uid)return;const id=U.uid;try{await setDoc(doc(db,"allowed",(U.email||"").toLowerCase()),{uid:id},{merge:true});regd=id}catch(e){}}
 async function loadFriends(){if(!perm.canView){friends=[];friendsErr=false;return}
-  try{const a=[];(await getDocs(query(collection(db,"share"),where("viewers","array-contains",(U.email||"").toLowerCase())))).forEach(d=>a.push({id:d.id,...d.data()}));friends=a;friendsErr=false}catch(e){friendsErr=true}}
+  try{if(OFF)throw 0;const a=[],q=await getDocs(query(collection(db,"share"),where("viewers","array-contains",(U.email||"").toLowerCase())));if(q.metadata&&q.metadata.fromCache)throw 0;q.forEach(d=>a.push({id:d.id,...d.data()}));friends=a;friendsErr=false}catch(e){friendsErr=true}}
 /* من أضافني ولم أضفه هو طلب ينتظر قراري. goals.fr: n رفضته، w أرى بياناته ولا أشاركه */
 const frSt=f=>!f.by||!perm.canShare||shareDoc&&shareDoc.viewers.includes(f.by)?"ok":{n:"no",w:"ok"}[(goals.fr||{})[f.id]]||"rq";
 const frRq=()=>perm.canView?friends.filter(f=>frSt(f)=="rq"):[],frOk=()=>friends.filter(f=>frSt(f)=="ok");
@@ -1533,7 +1559,7 @@ let ldy=T0(),lgf="a",lgn=14;
 /* يقرأ آخر نسخة من ملاحظات اليوم قبل التعديل، حتى لا يُكتب فوق ما سُجّل من جهاز آخر */
 let nOp=false;
 async function openNote(d){if(nOp)return;nOp=true;
-  try{const q=await Promise.race([getDoc(uref("days/"+d)),new Promise((_,j)=>setTimeout(j,2500))]);if(!pend&&q.exists())days[d]=q.data()}catch(e){}
+  if(!OFF)try{const q=await Promise.race([getDoc(uref("days/"+d)),new Promise((_,j)=>setTimeout(j,2500))]);if(!pend&&q.exists())days[d]=q.data()}catch(e){}
   nOp=false;const od=days[d]||{},sel=new Set(od.tg||[]),t0=od.nt||"",o=newSh();o.style.zIndex=45;
   o.innerHTML=`<div class="dbox"><div class="sht">ملاحظات ${wkd(d)} ${fmtY(d)}</div><label style="font-size:13px;margin:0 0 7px">ملاحظات (اختياري)</label><textarea maxlength="2000" style="min-height:130px" placeholder="اكتب ملاحظتك بكلامك">${esc(t0)}</textarea><div class="tgs" style="margin-top:12px">${Object.entries(TGN).map(([k,l])=>`<a class="chip ${sel.has(k)?"on":""}" data-t="${k}">${l}</a>`).join("")}</div>
     <button class="btn" data-s="1">حفظ</button><div class="row" style="margin-top:8px"><button class="btn s" data-x="1" style="padding:12px">إغلاق</button>${hasN(od)?'<button class="btn s d" data-r="1" style="padding:12px">حذف</button>':""}</div></div>`;
@@ -1959,22 +1985,48 @@ function verify(){R.innerHTML=`<div class="center"><h1>تحقق من بريدك<
   $("#so3").onclick=()=>signOut(auth)}
 function denied(){R.innerHTML=`<div class="center"><h1>حسابك غير مفعّل</h1><p class="mu">هذا الموقع خاص. تواصل مع المشرف لتفعيل حسابك.<br>${esc(U.email)}</p><button class="btn" id="so" style="max-width:300px">تسجيل خروج</button></div>`;$("#so").onclick=()=>signOut(auth)}
 
-async function start(){const u=auth.currentUser;U=u;const em=(u.email||"").toLowerCase();OWN=false;ADM=false;regd="";perm={canShare:true,canView:true};let mine={},s;
-  /* قواعد Firebase تسمح بقراءة قائمة المستخدمين للمالك والمدير فقط، ومن يقرؤها وهو غير معيّن مديراً فهو المالك */
-  try{const [a,l]=await Promise.all([getDoc(doc(db,"allowed",em)),getDocs(collection(db,"allowed")).then(q=>!(q.metadata&&q.metadata.fromCache),e=>{if(e.code=="permission-denied")return false;throw e})]);s=a;if(l&&!(s.exists()&&s.data().admin===true))OWN=ADM=true}
-  catch(e){if(e.code=="permission-denied"){denied();return}R.innerHTML='<div class="center"><p>تعذر تحميل البيانات. تأكد من الاتصال.</p>'+(Object.keys(jR()).length+oxR().length?'<p class="mu">آخر ما سجّلته محفوظ في جهازك، وسيُرسل عند فتح الموقع بالنت.</p>':"")+'<button class="btn" id="rt" style="max-width:300px">إعادة المحاولة</button></div>';$("#rt").onclick=()=>location.reload();return}
-  if(!ADM){if(!s.exists()||!s.data().active){denied();return}mine=s.data();ADM=mine.admin===true;regd=mine.uid||"";perm={canShare:mine.canShare!==false,canView:mine.canView!==false}}
-  try{await Promise.race([oxRun(),new Promise(r=>setTimeout(r,8000))]);await load()}catch(e){R.innerHTML='<div class="center"><p>تعذر تحميل البيانات. تأكد من الاتصال وقواعد Firestore.</p></div>';return}
+/* الصلاحيات من الخادم. null = الحساب غير مفعّل، وانقطاع النت خطأ.
+   قواعد Firebase تسمح بقراءة قائمة المستخدمين للمالك والمدير فقط، ومن يقرؤها وهو غير معيّن مديراً فهو المالك */
+async function perms(u){const em=(u.email||"").toLowerCase();
+  try{const [s,l]=await Promise.all([getDoc(doc(db,"allowed",em)),getDocs(collection(db,"allowed")).then(q=>{if(q.metadata&&q.metadata.fromCache)throw Error("offline");return true},e=>{if(e.code=="permission-denied")return false;throw e})]),m=s.exists()?s.data():null;
+    if(l&&!(m&&m.admin===true))return{OWN:true,ADM:true,regd:"",perm:{canShare:true,canView:true}};
+    if(!m||!m.active)return null;return{OWN:false,ADM:m.admin===true,regd:m.uid||"",perm:{canShare:m.canShare!==false,canView:m.canView!==false}}}
+  catch(e){if(e.code=="permission-denied")return null;throw e}}
+const setPm=a=>{({OWN,ADM,regd,perm}=a)};
+let LD=false,AU=null,opP=null,reB=false,reT=null;
+function noAcc(){OFF=false;clearInterval(reT);snClear();netBar();denied()}
+async function start(){const u=auth.currentUser;U=u;let a;
+  try{a=await perms(u)}
+  catch(e){if(OFF||await opOff())return;R.innerHTML='<div class="center"><p>تعذر تحميل البيانات. تأكد من الاتصال.</p>'+(Object.keys(jR()).length+oxR().length?'<p class="mu">آخر ما سجّلته محفوظ في جهازك، وسيُرسل عند فتح الموقع بالنت.</p>':"")+'<button class="btn" id="rt" style="max-width:300px">إعادة المحاولة</button></div>';$("#rt").onclick=()=>location.reload();return}
+  if(!a){noAcc();return}if(OFF)return;setPm(a);
+  try{await Promise.race([oxRun(),new Promise(r=>setTimeout(r,8000))]);if(OFF)return;const M=await ldGet();if(OFF)return;LD=true;snAll(M);ldSet(M)}catch(e){if(OFF||!LD&&await opOff())return;R.innerHTML='<div class="center"><p>تعذر تحميل البيانات. تأكد من الاتصال وقواعد Firestore.</p></div>';return}
   if(shareDoc)regUid();syncShare();go("home")}
+/* الفتح بدون نت: من نسخة الجهاز، وفوقها ما لم يُرسل بعد. يُستخدم فوراً إذا لا يوجد نت، وبعد 5 ثوان إذا كان ضعيفاً */
+const opOff=()=>opP||(opP=opOff0().catch(()=>false).finally(()=>{opP=null}));
+async function opOff0(){if(LD||OFF)return OFF;const M=await snGet(),m=M&&M["!"];if(!m||LD||AU&&AU.uid!=m.uid)return false;
+  U=AU||{uid:m.uid,email:m.email,displayName:m.displayName};setPm(m);lastU=m.uid;OFF=true;delete M["!"];
+  try{for(const e of oxR())for(const o of e.o){const v=snOp(o,M[o.p]);if(v===undefined)delete M[o.p];else M[o.p]=v}ldSet(M)}catch(e){OFF=false;return false}
+  await go("home");netBar();clearInterval(reT);reT=setInterval(reOn,10000);reOn();return true}
+/* رجوع النت: يُرسل ما سُجّل، ثم تُقرأ البيانات من الخادم وتتبدل في مكانها دون إعادة فتح الصفحة، حتى لا يضيع مكانه أثناء التمرين.
+   لا نبدّلها وهو يكتب أو في نافذة مفتوحة، ولا إذا سجّل شيئاً أثناء القراءة: نعيد من جديد */
+const idle=()=>!document.querySelector(".dlg")&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")&&!["pedit","rev","meals","cpick","lib"].includes(page);
+async function reOn(){if(!OFF||reB||!AU||!navigator.onLine||!idle())return;reB=true;
+  try{const a=await perms(AU);if(!OFF)return;if(!a){noAcc();return}
+    for(let i=0;i<5&&OFF;i++){await oxRun();if(!OFF)return;const M=await ldGet();if(!OFF)return;if(oxR().length)continue;if(!idle())return;
+      OFF=false;LD=true;clearInterval(reT);U=AU;setPm(a);snAll(M);const d=date;ldSet(M);food=foods[d]||{items:[]};if(!food.items)food.items=[];foods[d]=food;date=d;fsl="";
+      netBar(true,"✓ رجع الاتصال");draw();if(shareDoc)regUid();syncShare();flt=Date.now();loadFriends().then(homeRe)}}
+  catch(e){}finally{reB=false}}
 async function logout(){flushL();for(let i=0;i<30&&pend&&navigator.onLine;i++)await new Promise(r=>setTimeout(r,100));
   if(dfD()&&!await ask("عندك مسودة خطة «"+dft.P.name+"» لم تُحفظ، وستضيع إذا خرجت الآن. هل تريد الخروج؟","خروج"))return;
-  if((pend||Object.keys(jR()).length||oxR().length)&&!await ask("آخر ما سجّلته لم يُحفظ بعد بسبب الاتصال، وسيضيع إذا خرجت الآن. هل تريد الخروج؟","خروج"))return;try{localStorage.removeItem(bkK());localStorage.removeItem(dfK());localStorage.removeItem(jK());localStorage.removeItem(oxK())}catch(e){}signOut(auth)}
+  if((pend||Object.keys(jR()).length||oxR().length)&&!await ask("آخر ما سجّلته لم يُحفظ بعد بسبب الاتصال، وسيضيع إذا خرجت الآن. هل تريد الخروج؟","خروج"))return;try{localStorage.removeItem(bkK());localStorage.removeItem(dfK());localStorage.removeItem(jK());localStorage.removeItem(oxK())}catch(e){}await snClear();signOut(auth)}
 /* عند الخروج أو تبديل الحساب تبدأ الصفحة من جديد، حتى لا تبقى بيانات حساب لحساب آخر */
 let lastU=null;
 /* التطبيق يبقى مفتوحاً في الخلفية بلا زر تحديث: عند العودة في يوم جديد أو بعد 6 ساعات نعيد التحميل.
    لا نعيده مع انقطاع النت أو حفظ لم يكتمل أو نافذة مفتوحة، حتى لا يضيع شيء */
 let hidT=0;const bootD=T0();
-document.addEventListener("visibilitychange",()=>{if(document.hidden){hidT=Date.now();flushL();return}
-  if(hidT&&(T0()!=bootD||Date.now()-hidT>216e5)&&navigator.onLine&&!pend&&!late&&!document.querySelector(".dlg"))location.reload()});
-onAuthStateChanged(auth,u=>{if(lastU&&(u?u.uid!=lastU:navigator.onLine)){pend=0;location.reload();return}if(u)lastU=u.uid;clearTimeout(stT);U=u;if(!u){login();return}if(!u.emailVerified){verify();return}start()});
+if(!navigator.onLine)opOff();else setTimeout(opOff,5000);
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){hidT=Date.now();flushL();return}reOn();
+  if(!OFF&&hidT&&(T0()!=bootD||Date.now()-hidT>216e5)&&navigator.onLine&&!pend&&!late&&!document.querySelector(".dlg"))location.reload()});
+onAuthStateChanged(auth,u=>{AU=u&&u.emailVerified?u:null;if(!u)snClear();if(OFF&&u&&u.uid==lastU&&AU){U=u;reOn();return}if(OFF){OFF=false;clearInterval(reT);netBar()}if(lastU&&(u?u.uid!=lastU:navigator.onLine)){pend=0;location.reload();return}if(u)lastU=u.uid;clearTimeout(stT);U=u;if(!u){login();return}if(!u.emailVerified){verify();return}start()});
 </script></body></html>

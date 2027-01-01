@@ -167,7 +167,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut,cr
 import {getFirestore,doc,getDoc,setDoc as setDoc0,deleteDoc as deleteDoc0,collection,getDocs,query,where,writeBatch as writeBatch0,deleteField as deleteField0} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={apiKey:"AIzaSyBMz3jtElIjJ2-w8i7fHDZN-sD6-v_-IZU",authDomain:"fit-tracker-13ff7.firebaseapp.com",projectId:"fit-tracker-13ff7",storageBucket:"fit-tracker-13ff7.firebasestorage.app",messagingSenderId:"92559995114",appId:"1:92559995114:web:f476c13877d3a5548ae793"};
-const VER="4.2.1"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
+const VER="4.2.2"; /* يُرفع مع كل تحديث؛ التحديث البسيط يغيّر الرقم الثالث */
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const $=s=>document.querySelector(s),R=$("#root");
@@ -292,7 +292,7 @@ const NAME={home:"الرئيسية",weight:"الوزن",food:"الأكل",train:
 const SUBP=["log","day","wk","lib","cardio","wsum","ai","wtrash","backup","set","goals","hset"];let mbk="",gbk="home";
 function shell(body){
   const ks=["home","weight","train","food","meas","report","friends","admin","more"],pg=page=="wtrash"?trb:page,sel=mbk&&pg!="wk"&&SUBP.includes(pg)?mbk:pg=="goals"||pg=="hset"?({set:"admin",cardio:"train"})[gbk]||gbk:"";
-  const nav=ks.map(k=>`<a class="${(sel||{meals:"food",set:"admin",pedit:"train",prog:"train",cpick:"train",plans:"train",lib:"train",wk:"train",cw:"train",tset:"train",arch:"train",fpl:"train",hist:"train",cardio:"train",wsum:"home",ai:"home",log:"more",day:"more",rev:"weight",revp:"weight",fr:"friends"}[pg]||pg)==k?"on":""}" data-p="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${k=="admin"&&!ADM?"الإعدادات":NAME[k]}${k=="friends"&&frRq().length?`<b class="bdg" aria-label="طلبات جديدة">${frRq().length}</b>`:""}</a>`).join("");
+  const nav=ks.map(k=>`<a class="${(sel||{meals:"food",set:"admin",pedit:"train",prog:"train",cpick:"train",plans:"train",lib:"train",wk:"train",cw:"train",tset:"train",arch:"train",fpl:"train",hist:"train",cardio:"train",wsum:"home",ai:"home",log:"more",day:"more",rev:"weight",revp:"weight",fr:"friends"}[pg]||pg)==k?"on":""}" data-p="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${k=="admin"&&!ADM?"الإعدادات":NAME[k]}${k=="friends"&&frRq().length?`<b class="bdg" aria-label="طلبات جديدة">${frRq().length}</b>`:""}${k=="admin"&&rqN().length?`<b class="bdg" aria-label="طلبات تفعيل">${rqN().length}</b>`:""}</a>`).join("");
   R.innerHTML=`<div class="app"><nav>${nav}<a style="margin-top:20px;font-size:10px;font-weight:600;opacity:.6;cursor:default">نسخة ${VER}</a></nav><main>${page=="wk"?"":`<div class="logo hd${page=="home"?" hm":""}">${LGO}<span>MIR<b>AS</b></span></div>`}${body}</main></div>`;
   document.querySelectorAll("nav a[data-p]").forEach(a=>a.onclick=()=>{mbk="";if(a.dataset.p=="lib")pick=null;if(a.dataset.p=="train")tmode=null;if(a.dataset.p=="plans")pcat=null;go(a.dataset.p=="admin"&&!ADM?"set":a.dataset.p)});
   document.querySelectorAll("[data-tr]").forEach(a=>a.onclick=openTr);document.querySelectorAll("[data-nx]").forEach(a=>a.onclick=openNx);document.querySelectorAll("[data-av]").forEach(a=>a.onclick=()=>a.dataset.av=="1"?openRev():openRevP(a.dataset.av));document.querySelectorAll("[data-po]").forEach(a=>a.onclick=openPost);document.querySelectorAll("main [data-nm]").forEach(a=>a.onclick=()=>openNum(a.dataset.nm));document.querySelectorAll("main [data-ef]").forEach(a=>a.onclick=()=>openEff(a.dataset.ef));document.querySelectorAll("[data-ac]").forEach(a=>a.onclick=()=>{const k=a.dataset.ac;FO[k]=!FO[k];a.parentNode.classList.toggle("op",FO[k]);a.setAttribute("aria-expanded",FO[k]);try{localStorage.setItem("ht_fold",JSON.stringify(FO))}catch(e){}});enh();bindMeals();
@@ -477,7 +477,7 @@ let flt=0;
 function homeRe(){if(page!="home")return;const q=$("#qw");if(q&&document.activeElement==q){q.addEventListener("blur",()=>setTimeout(homeRe,300),{once:true});return}
   const v=q?q.value:"";draw();const n=$("#qw");if(n&&v)n.value=v}
 async function go(p){flushL();
-  if(bkUrl){URL.revokeObjectURL(bkUrl);bkUrl=""}inf=null;fseq++;fto="";if(!SUBP.includes(p))mbk="";if(!["wk","lib","hist"].includes(p))wkB="";fsl="";qed=false;if($("#tst"))$("#tst").remove();if(p=="weight"){wtd="";wrn=10;wed=false}if(p=="meas"){mdt=T0();mrn=10}try{if(p=="home"){const d=T0();if(foods[d]){date=d;food=foods[d]}else if(!await loadFood(d))return;if(Date.now()-flt>6e4){flt=Date.now();loadFriends().then(homeRe)}}if(p=="friends"){await loadFriends()}if(p=="admin")await loadMembers();
+  if(bkUrl){URL.revokeObjectURL(bkUrl);bkUrl=""}inf=null;fseq++;fto="";if(!SUBP.includes(p))mbk="";if(!["wk","lib","hist"].includes(p))wkB="";fsl="";qed=false;if($("#tst"))$("#tst").remove();if(p=="weight"){wtd="";wrn=10;wed=false}if(p=="meas"){mdt=T0();mrn=10}try{if(p=="home"){const d=T0();if(foods[d]){date=d;food=foods[d]}else if(!await loadFood(d))return;if(Date.now()-flt>6e4){flt=Date.now();Promise.all([loadFriends(),loadReq()]).then(homeRe)}}if(p=="friends"){await loadFriends()}if(p=="admin")await Promise.all([loadMembers(),loadReq()]);
     if(["train","plans","pedit","wk","hist","cw","prog","arch"].includes(p))await loadLogs();if(p=="fpl"){await loadFriends();if(!wlogs)await loadLogs()}}catch(e){alert("تعذر التحميل، تأكد من الاتصال");return}
   page=p;if($("#net:not(.ok)"))netBar();document.body.classList.add("an");clearTimeout(window._an);window._an=setTimeout(()=>document.body.classList.remove("an"),2000);draw();scrollTo(0,0);
   if(["lib","wk","prog","hist","arch","fpl"].includes(p)&&!LIB){await loadLib();if(page==p)draw()}
@@ -1450,9 +1450,9 @@ function vHome(){
   friends:()=>perm.canView&&frOk().length?frHome():"",goals:()=>goalsCard()};
   const bn=dueH(false);
   shell(`<div class="nv"><h1>مرحباً <span class="hn">${esc(dispName())}</span></h1></div><div class="sub" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>${fmt(T0())}</span><span id="syp" data-k="sy" role="button" style="cursor:pointer;display:flex;padding:9px 6px 9px 4px;margin:-9px 0">${syT()}</span></div>
-  ${goals.hid.day?"":dayStrip()}${bn}${prB()}${goals.ord.filter(k=>!goals.hid[k]).map(k=>SEC[k]()).join("")}<button class="btn s" data-k="he" style="width:100%;padding:13px">تعديل الرئيسية</button>
+  ${rqH()}${goals.hid.day?"":dayStrip()}${bn}${prB()}${goals.ord.filter(k=>!goals.hid[k]).map(k=>SEC[k]()).join("")}<button class="btn s" data-k="he" style="width:100%;padding:13px">تعديل الرئيسية</button>
   `);
-  act({sy:openSy,nte:()=>openNote(T0()),lg:()=>{mbk="home";lgf="a";go("log")},ge:openGoals,he:()=>openSub("hset"),fhc:openFh,g0:startToday,g9:()=>{tmode=null;go("train")},qwe:()=>{qed=true;draw();$("#qw").focus()},g1:()=>go("weight"),g2:()=>go("food"),g4:()=>{wsd=T0();go("wsum")},...cAct("home"),g6:()=>go("ai"),fo:s=>{frI=+s.i;frBk="home";frT="";frO=-1;go("fr")},
+  act({sy:openSy,rqo:()=>go("admin"),nte:()=>openNote(T0()),lg:()=>{mbk="home";lgf="a";go("log")},ge:openGoals,he:()=>openSub("hset"),fhc:openFh,g0:startToday,g9:()=>{tmode=null;go("train")},qwe:()=>{qed=true;draw();$("#qw").focus()},g1:()=>go("weight"),g2:()=>go("food"),g4:()=>{wsd=T0();go("wsum")},...cAct("home"),g6:()=>go("ai"),fo:s=>{frI=+s.i;frBk="home";frT="";frO=-1;go("fr")},
     fl:s=>{FO[s.v]=!FO[s.v];try{localStorage.setItem("ht_fold",JSON.stringify(FO))}catch(e){}draw()},
     bm:()=>{mdt=T0();go("meas")},bw:()=>{wsd=T0();go("wsum")},br:()=>{rp.f=rvS(T0());rp.t=T0();go("report")},
     qws:async()=>{const v=+$("#qw").value;if(!(v>0)){alert("اكتب الوزن");return}const od=days[T0()],o=od||{},s=putW(null,T0(),v,o.w==v?o:{tm:nowT(),wn:o.wn});qed=false;draw();try{await s;touch()}catch(e){putKey(days,T0(),od);if(page=="home")draw();warn()}},
@@ -1705,7 +1705,7 @@ function vWsum(){
 async function askActv(e){if(!ADM)return false;let q;try{q=await getDoc(doc(db,"allowed",e))}catch(x){return false}
   const m=q.exists()?q.data():null;if(m&&(m.active||m.admin&&!OWN))return false;
   if(!await ask((m?"حساب "+e+" موقوف":"حساب "+e+" غير مفعّل")+"، فلا يستطيع دخول الموقع. هل تفعّله الآن؟"+(OWN?"":" إن كان هذا بريد المالك فلا يحتاج تفعيلاً."),"تفعيل",true))return true;
-  try{await setDoc(doc(db,"allowed",e),m?{active:true}:{active:true,canShare:true,canView:true,added:Date.now()},{merge:true});toast("فُعّل حسابه ✓ يغلق الموقع ويفتحه")}catch(x){alert("تعذر التفعيل. فعّله من صفحة «الإدارة».")}return true}
+  try{await actv(e,m);toast("فُعّل حسابه ✓ يغلق الموقع ويفتحه")}catch(x){alert("تعذر التفعيل. فعّله من صفحة «الإدارة».")}return true}
 /* رسالة جاهزة يرسلها لصديقه من قائمة المشاركة في جهازه */
 async function sendInv(e){const t=`أضفتك في موقع متابعة الوزن والتمارين.\n1) افتح ${location.origin+location.pathname}\n2) ادخل ببريدك: ${e}\n3) افتح «الأصدقاء»${shLim?" ثم «+ إضافة صديق» واكتب بريدي":"، واضغط «قبول» على طلبي"}: ${(U.email||"").toLowerCase()}\n4) في «ما الذي أشاركه» شغّل ما تحب أن أراه، مثل خطتك وتمارينك وأوزانك.`;
   if(navigator.share){try{await navigator.share({text:t})}catch(x){}return}
@@ -2022,6 +2022,22 @@ function vMeals(){
       if(!its.length){alert("اكتب صنفاً واحداً على الأقل");return}const n=(md.n||"").trim()||its[0].n;if(ed)Object.assign(ed,{n,items:its});else meals.push({id:rid("m"),n,items:its});md=null;mEd=null;await saveMeals();draw()}},
   (s,v)=>{if(s.c=="mn")md.n=v;else if(s.c=="mi"){const z=md.items[+s.i];z[s.f]=v;delete z.ii;delete z.iq}});
 }
+/* طلبات التفعيل: يقرؤها المالك والمدير فقط. تُقرأ عند فتح الرئيسية والإدارة والرجوع إلى التطبيق */
+let reqs=[];const rqN=()=>ADM?reqs.filter(x=>!x.no):[];
+async function loadReq(h){if(!ADM||OFF)return;try{const a=[],q=await getDocs(collection(db,"requests"));if(q.metadata&&q.metadata.fromCache)return;q.forEach(d=>{const v=d.data();if(typeof v.n=="string"&&v.at>0)a.push({e:d.id,n:v.n.slice(0,40),at:v.at,no:!!v.no})});
+  a.sort((x,y)=>x.at-y.at);const c=can(a)!=can(reqs);reqs=a;if(c&&h)homeRe()}catch(e){}}
+/* تفعيل مستخدم، ومعه حذف طلبه إن وُجد، في عملية واحدة */
+function actv(e,m){const b=writeBatch(db),q=reqs.some(x=>x.e==e);b.set(doc(db,"allowed",e),m?{active:true}:{active:true,canShare:true,canView:true,added:Date.now()},{merge:true});if(q)b.delete(rqR(e));return track(b.commit()).then(()=>{reqs=reqs.filter(x=>x.e!=e)})}
+const rqH=()=>{const a=rqN();return a.length?`<div class="card" style="border-color:var(--am)"><div class="nv" style="gap:10px"><div style="min-width:0"><b style="font-size:16px;overflow-wrap:anywhere">${a.length==1?esc(a[0].n)+" يطلب تفعيل حسابه":a.length==2?"طلبا تفعيل جديدان":a.length+(a.length<11?" طلبات":" طلباً")+" تفعيل جديدة"}</b><div class="mu" style="margin-top:3px">${frUp({upd:a[a.length-1].at})}</div></div><button class="btn s on" data-k="rqo" style="flex:none;padding:12px 18px;font-size:14px">عرض</button></div></div>`:""};
+function rqC(){const a=rqN(),n=reqs.filter(x=>x.no),fr=e=>perm.canShare&&!(shareDoc&&shareDoc.viewers||[]).includes(e)&&(shareDoc&&shareDoc.viewers||[]).length<MAXV,st=e=>members.some(m=>m.e==e&&!m.active)?" · موقوف حالياً":"";
+  return (a.length?`<div class="card" style="border-color:var(--am)"><h2>طلبات التفعيل <span class="mu">(${a.length})</span></h2>${a.map((x,i)=>`<div style="${i?"border-top:1px solid var(--bd2);margin-top:14px;padding-top:14px":""}"><b style="font-size:17px;overflow-wrap:anywhere">${esc(x.n)}</b><div class="mu" style="overflow-wrap:anywhere;margin-top:2px">${esc(x.e)}</div><div class="mu" style="margin-top:2px">${frUp({upd:x.at})}${st(x.e)}</div>${fr(x.e)?`<button class="btn" data-rq="f" data-e="${esc(x.e)}">تفعيل وإضافته صديقاً</button>`:""}<div class="row" style="margin-top:8px"><button class="btn s" data-rq="a" data-e="${esc(x.e)}" style="padding:13px">${fr(x.e)?"تفعيل فقط":"تفعيل"}</button><button class="btn s d" data-rq="n" data-e="${esc(x.e)}" style="padding:13px">رفض</button></div></div>`).join("")}${a.some(x=>fr(x.e))?'<div class="mu" style="margin-top:12px;line-height:1.7">إذا أضفته صديقاً يرى ما تشاركه، وترى بياناته بعد أن يقبل طلبك.</div>':""}</div>`:"")
+  +(n.length?`<div class="card acc">${acc("rqx","طلبات رفضتها",n.length,n.map(x=>`<div class="li"><div style="min-width:0;overflow-wrap:anywhere">${esc(x.n)}<div class="mu">${esc(x.e)}</div></div><a data-rq="a" data-e="${esc(x.e)}" role="button" style="color:var(--act);padding:8px;cursor:pointer;white-space:nowrap">تفعيل</a></div>`).join(""))}</div>`:"")}
+async function rqDo(a,e){const x=reqs.find(y=>y.e==e);if(!x)return;
+  if(a=="n"){if(!await ask("رفض طلب "+x.n+"؟ لن يدخل الموقع، وتقدر تفعّله لاحقاً من «طلبات رفضتها».","رفض"))return;try{const b=writeBatch(db);b.update(rqR(e),{no:true});await track(b.commit());x.no=true;if(page=="admin")draw()}catch(z){alert("تعذر الرفض، ولم يتغير شيء.")}return}
+  try{await actv(e,members.find(m=>m.e==e))}catch(z){alert("تعذر التفعيل، ولم يتغير شيء. تأكد من الاتصال ثم أعد المحاولة.");return}
+  try{await loadMembers()}catch(z){}if(page=="admin")draw();
+  if(a=="f"){ensureShare();if(!shareDoc.viewers.includes(e))await shChg(d=>d.viewers.push(e),()=>"فُعّل حسابه، لكن تعذرت إضافته صديقاً. أضفه من صفحة «الأصدقاء».");if(!shareDoc.viewers.includes(e))return}
+  toast("فُعّل حساب "+x.n+" ✓"+(a=="f"?" ووصله طلب صداقتك":""))}
 /* patch=null يعني حذف المستخدم؛ hide يخفي مشاركته عن أصدقائه وتبقى بياناته محفوظة */
 function admSave(m,patch,hide){const b=writeBatch(db),a=doc(db,"allowed",m.e);if(patch)b.set(a,patch,{merge:true});else b.delete(a);
   if(hide&&m.uid)b.update(doc(db,"share",m.uid),{viewers:[]});return track(b.commit())}
@@ -2029,21 +2045,21 @@ const hideNote=m=>{if(!m.uid)alert("تم الحفظ، لكن لم يُخفَ ش�
 const askHide=(t,ok)=>dlg(`<div class="dm">${esc(t)}<div class="mu" style="font-weight:400;margin-top:6px">ماذا يحدث لما شاركه مع أصدقائه؟ بياناته لا تُحذف في الحالتين.</div></div><button class="btn d" data-d="hide" style="margin:0 0 8px">${ok} وإخفاء ما شاركه</button><button class="btn" data-d="keep" style="margin:0 0 8px;background:var(--s2)">${ok} وإبقاء ما شاركه ظاهراً</button><button class="btn s" data-d="0" style="width:100%">إلغاء</button>`);
 function vAdmin(){
   const sw=(on,a,e,l)=>`<button class="btn s" data-a="${a}" data-e="${esc(e)}">${l}: ${on?"مفتوح":"مقفول"}</button>`;
-  shell(`<h1>الإدارة</h1><div class="sub">الإعدادات والمستخدمون</div><div class="card ex" id="gset" style="padding:16px"><div style="flex:1"><b style="font-size:17px">الإعدادات</b><div class="mu" style="margin-top:3px">الأهداف والخطة الغذائية وهدف الوزن وترتيب الرئيسية</div></div><span class="mu" style="font-size:20px">‹</span></div><h2 style="margin:6px 0 10px">المستخدمون</h2>
+  shell(`<h1>الإدارة</h1><div class="sub">الإعدادات والمستخدمون</div><div class="card ex" id="gset" style="padding:16px"><div style="flex:1"><b style="font-size:17px">الإعدادات</b><div class="mu" style="margin-top:3px">الأهداف والخطة الغذائية وهدف الوزن وترتيب الرئيسية</div></div><span class="mu" style="font-size:20px">‹</span></div>${rqC()}<h2 style="margin:6px 0 10px">المستخدمون</h2>
   <div class="card"><label>بريد Gmail للصديق</label><input id="me" type="email" placeholder="name@gmail.com"><button class="btn" id="am">إضافة وتفعيل</button></div>
   ${members.map(m=>`<div class="card"><div class="li" style="border:0"><b style="word-break:break-all">${esc(m.e)}</b><span style="display:flex;gap:6px">${m.admin?'<span class="tag eq">مدير</span>':""}<span class="tag ${m.active?"up":"dn"}">${m.active?"مفعّل":"موقوف"}</span></span></div>
   ${m.admin&&!OWN?'<div class="mu">لا يعدّل حساب المدير إلا المالك.</div>':`<div class="row" style="flex-wrap:wrap;margin-top:6px"><button class="btn s ${m.active?"d":""}" data-a="active" data-e="${esc(m.e)}">${m.active?"إيقاف":"تفعيل"}</button>${sw(m.canShare!==false,"canShare",m.e,"مشاركة بياناته")}${sw(m.canView!==false,"canView",m.e,"رؤية الأصدقاء")}${OWN&&m.e!=(U.email||"").toLowerCase()?`<button class="btn s" data-a="admin" data-e="${esc(m.e)}">${m.admin?"سحب الإدارة":"اجعله مديراً"}</button>`:""}<button class="btn s d" data-a="del" data-e="${esc(m.e)}">حذف</button></div>${m.canShare===false?'<div class="mu" style="margin-top:8px">إذا فتحت مشاركته، تعود بياناته لأصدقائه عند دخوله الموقع.</div>':""}`}</div>`).join("")||'<div class="mu">لم تضف أحداً بعد</div>'}`);
-  $("#gset").onclick=()=>go("set");
+  $("#gset").onclick=()=>go("set");document.querySelectorAll("[data-rq]").forEach(b=>b.onclick=async()=>{if(b.disabled)return;const A=document.querySelectorAll("[data-rq]");A.forEach(x=>{x.disabled=true});await rqDo(b.dataset.rq,b.dataset.e);A.forEach(x=>{x.disabled=false})});
   $("#am").onclick=async()=>{const e=$("#me").value.trim().toLowerCase();if(!e.includes("@")){alert("اكتب بريداً صحيحاً");return}
     if(e==(U.email||"").toLowerCase()){alert("هذا بريدك أنت، ولا يحتاج إضافة.");return}
     if(members.some(m=>m.e==e)){alert("هذا البريد مضاف من قبل. عدّله من القائمة.");return}
-    try{await setDoc(doc(db,"allowed",e),{active:true,canShare:true,canView:true,added:Date.now()},{merge:true});await loadMembers();draw()}catch(x){alert("تعذر الحفظ")}};
+    try{await actv(e);await loadMembers();draw()}catch(x){alert("تعذر الحفظ")}};
   document.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{const e=b.dataset.e,a=b.dataset.a,m=members.find(x=>x.e==e);let v,h=false;
     try{if(a=="del"){v=await askHide("حذف "+e+" من المستخدمين؟","حذف");if(!v)return;h=v=="hide";await admSave(m,null,h)}
       else if(a=="active"&&m.active){v=await askHide("إيقاف "+e+"؟","إيقاف");if(!v)return;h=v=="hide";await admSave(m,{active:false},h)}
       else if(a=="canShare"&&m.canShare!==false){if(!await ask("إيقاف مشاركة "+e+"؟ تختفي بياناته عن أصدقائه، وتبقى محفوظة في حسابه.","إيقاف"))return;h=true;await admSave(m,{canShare:false},h)}
       else if(a=="admin"){if(!await ask(m.admin?"سحب الإدارة من "+e+"؟":"تعيين "+e+" مديراً؟ يستطيع إضافة المستخدمين وإيقافهم وحذفهم وإخفاء مشاركاتهم. لا يستطيع تعيين مدير، ولا يرى بيانات المستخدمين الخاصة.",m.admin?"سحب":"تعيين",!m.admin))return;await admSave(m,{admin:!m.admin})}
-      else await admSave(m,{[a]:a=="active"?true:m[a]===false});
+      else if(a=="active")await actv(e,m);else await admSave(m,{[a]:m[a]===false});
       await loadMembers();if(page=="admin")draw();if(h)hideNote(m)}catch(x){alert("تعذر الحفظ")}});
 }
 
@@ -2069,7 +2085,23 @@ function verify(){R.innerHTML=`<div class="center"><h1>تحقق من بريدك<
   $("#vd").onclick=async()=>{await U.reload();await U.getIdToken(true);if(auth.currentUser.emailVerified)start();else $("#ms").textContent="لم يتم التحقق بعد."};
   $("#rs").onclick=async()=>{try{await sendEmailVerification(U);$("#ms").textContent="تم إرسال الرابط."}catch(e){$("#ms").textContent="انتظر قليلاً ثم أعد المحاولة."}};
   $("#so3").onclick=()=>signOut(auth)}
-function denied(){R.innerHTML=`<div class="center"><h1>حسابك غير مفعّل</h1><p class="mu">هذا الموقع خاص. تواصل مع المشرف لتفعيل حسابك.<br>${esc(U.email)}</p><button class="btn" id="so" style="max-width:300px">تسجيل خروج</button></div>`;$("#so").onclick=()=>signOut(auth)}
+/* الحساب غير مفعّل: يرسل طلباً للمشرف (requests/{البريد}: n الاسم، at الوقت، no مرفوض)، وينتظر هنا حتى يُفعّل فيدخل وحده.
+   الكتابة مباشرة (setDoc0) لأن صندوق الصادر لبيانات المستخدم فقط. إن منعتها القواعد يبقى النص القديم */
+let rqT=null;const rqR=e=>doc(db,"requests",e),rnK=()=>"ht_rn_"+U.uid,tmO=(p,t)=>Promise.race([p,new Promise((_,x)=>setTimeout(()=>x(Error("timeout")),t))]);
+function denied(x){const me=U,em=(U.email||"").toLowerCase(),on=()=>U==me&&!!$("#dnd");clearInterval(rqT);
+  const H={f:`<p class="mu">هذا الموقع خاص، ويحتاج موافقة المشرف.</p><div style="width:100%;max-width:300px;text-align:right"><label>اسمك، ليعرفك المشرف</label><input id="rn" maxlength="40" autocomplete="name" value="${esc((U.displayName||"").slice(0,40))}"><button class="btn" id="rq">أرسل طلب التفعيل</button></div>`,
+    w:`<div style="margin:18px 0 4px">${okC(54,2.6)}</div><p style="max-width:300px;line-height:1.8"><b>أُرسل طلبك</b><br><span class="mu">يدخلك الموقع وحده بعد موافقة المشرف.</span></p><button class="btn" id="rc" style="max-width:300px">تحقق الآن</button>`,
+    n:'<p class="mu" style="max-width:300px;line-height:1.8">لم يوافق المشرف على طلبك. تواصل معه إن كان ذلك بالخطأ.</p><button class="btn" id="rc" style="max-width:300px">تحقق الآن</button>',
+    o:'<p class="mu">هذا الموقع خاص. تواصل مع المشرف لتفعيل حسابك.</p>',l:'<p class="mu">لحظة…</p>'};
+  R.innerHTML=`<div class="center" id="dnd"><h1>حسابك غير مفعّل</h1><p class="mu" dir="ltr" style="margin:0;overflow-wrap:anywhere">${esc(U.email)}</p>${H[x||"l"]}<p class="mu" id="ms" style="min-height:20px"></p><button class="btn s" id="so" style="width:100%;max-width:300px;padding:13px">تسجيل خروج</button></div>`;
+  $("#so").onclick=()=>signOut(auth);const say=t=>{if(on())$("#ms").textContent=t};
+  const st=async()=>{try{const q=await tmO(getDoc(rqR(em)),1e4);if(!on())return;const d=q.exists()&&q.data();denied(!d?"f":d.no?"n":"w")}catch(e){if(on())denied("o")}};
+  const ck=async q=>{try{const a=await tmO(perms(me),1e4);if(!on())return;if(a){clearInterval(rqT);start();return}if(q)say("لم يُفعّل حسابك بعد.")}catch(e){if(q)say("تأكد من الاتصال ثم أعد المحاولة.")}};
+  if(!x){st();return}rqT=setInterval(()=>{if(!on())clearInterval(rqT);else if(!document.hidden)ck()},3e4);
+  if($("#rc"))$("#rc").onclick=()=>{say("");ck(1)};
+  if($("#rq"))$("#rq").onclick=async()=>{const n=$("#rn").value.trim(),b=$("#rq");if(!n){say("اكتب اسمك.");return}b.disabled=true;say("");try{localStorage.setItem(rnK(),n)}catch(e){}
+    try{await tmO(setDoc0(rqR(em),{n,at:Date.now(),uid:me.uid}),12e3);if(on())denied("w")}
+    catch(e){if(!on())return;b.disabled=false;if(e.code=="permission-denied")denied();else say("تعذر الإرسال. تأكد من الاتصال ثم أعد المحاولة.")}}}
 
 /* الصلاحيات من الخادم. null = الحساب غير مفعّل، وانقطاع النت خطأ.
    قواعد Firebase تسمح بقراءة قائمة المستخدمين للمالك والمدير فقط، ومن يقرؤها وهو غير معيّن مديراً فهو المالك */
@@ -2085,7 +2117,7 @@ async function start(){const u=auth.currentUser;U=u;let a;
   try{a=await perms(u)}
   catch(e){if(OFF||await opOff())return;R.innerHTML='<div class="center"><p>تعذر تحميل البيانات. تأكد من الاتصال.</p>'+(Object.keys(jR()).length+oxR().length?'<p class="mu">آخر ما سجّلته محفوظ في جهازك، وسيُرسل عند فتح الموقع بالنت.</p>':"")+'<button class="btn" id="rt" style="max-width:300px">إعادة المحاولة</button></div>';$("#rt").onclick=()=>location.reload();return}
   if(!a){noAcc();return}if(OFF)return;setPm(a);
-  wtU(1);try{await Promise.race([oxRun(),new Promise(r=>setTimeout(r,8000))]);if(OFF)return;const M=await ldGet();if(OFF)return;LD=true;snAll(M);ldSet(M)}catch(e){if(OFF||!LD&&await opOff())return;R.innerHTML='<div class="center"><p>تعذر تحميل البيانات. تأكد من الاتصال وقواعد Firestore.</p></div>';return}
+  wtU(1);try{await Promise.race([oxRun(),new Promise(r=>setTimeout(r,8000))]);if(OFF)return;const M=await ldGet();if(OFF)return;LD=true;snAll(M);ldSet(M);try{const n=localStorage.getItem(rnK());if(n){localStorage.removeItem(rnK());if(!goals.nm){goals.nm=n;saveG()}}}catch(e){}}catch(e){if(OFF||!LD&&await opOff())return;R.innerHTML='<div class="center"><p>تعذر تحميل البيانات. تأكد من الاتصال وقواعد Firestore.</p></div>';return}
   if(shareDoc)regUid();syncShare();go("home")}
 /* الفتح بدون نت: من نسخة الجهاز، وفوقها ما لم يُرسل بعد. يُستخدم فوراً إذا لا يوجد نت، وبعد 5 ثوان إذا كان ضعيفاً */
 const opOff=()=>opP||(opP=opOff0().catch(()=>false).finally(()=>{opP=null}));
@@ -2100,7 +2132,7 @@ async function reOn(){if(!OFF||reB||!AU||!navigator.onLine||!idle()&&!oxR().leng
   try{const a=await perms(AU);if(!OFF)return;if(!a){noAcc();return}
     for(let i=0;i<5&&OFF;i++){await oxRun();if(!OFF||!idle())return;const M=await ldGet();if(!OFF)return;if(oxR().length)continue;if(!idle())return;
       OFF=false;LD=true;clearInterval(reT);U=AU;setPm(a);snAll(M);const d=date;ldSet(M);food=foods[d]||{items:[]};if(!food.items)food.items=[];foods[d]=food;date=d;fsl="";
-      netBar(true,"✓ رجع الاتصال");draw();if(shareDoc)regUid();syncShare();flt=Date.now();loadFriends().then(homeRe)}}
+      netBar(true,"✓ رجع الاتصال");draw();if(shareDoc)regUid();syncShare();flt=Date.now();Promise.all([loadFriends(),loadReq()]).then(homeRe)}}
   catch(e){}finally{reB=false}}
 async function logout(){flushL();for(let i=0;i<30&&pend&&navigator.onLine;i++)await new Promise(r=>setTimeout(r,100));
   if(dfD()&&!await ask("عندك مسودة خطة «"+dft.P.name+"» لم تُحفظ، وستضيع إذا خرجت الآن. هل تريد الخروج؟","خروج"))return;
@@ -2112,7 +2144,7 @@ let lastU=null;
 let hidT=0;const bootD=T0();
 if(!navigator.onLine)opOff();else setTimeout(opOff,5000);
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-document.addEventListener("visibilitychange",()=>{if(document.hidden){hidT=Date.now();flushL();return}reOn();
+document.addEventListener("visibilitychange",()=>{if(document.hidden){hidT=Date.now();flushL();return}reOn();if(LD&&!OFF)loadReq(1);
   if(!OFF&&hidT&&(T0()!=bootD||Date.now()-hidT>216e5)&&navigator.onLine&&!pend&&!late&&!document.querySelector(".dlg"))location.reload()});
 onAuthStateChanged(auth,u=>{AU=u&&u.emailVerified?u:null;if(!u)snClear();if(OFF&&u&&u.uid==lastU&&AU){U=u;reOn();return}if(OFF){OFF=false;clearInterval(reT);netBar()}if(lastU&&(u?u.uid!=lastU:navigator.onLine)){pend=0;location.reload();return}if(u)lastU=u.uid;clearTimeout(stT);U=u;if(!u){login();return}if(!u.emailVerified){verify();return}start()});
 </script></body></html>
